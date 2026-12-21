@@ -97,7 +97,7 @@ class Web(unittest.TestCase):
         self.cliente = app.test_client()
 
     def test_paginas(self):
-        for ruta in ["/", "/radar", "/static/estilos.css", "/static/agenda.js", "/static/cordoba.svg"]:
+        for ruta in ["/", "/radar", "/static/estilos.css", "/static/agenda.js", "/static/conversacion.webp"]:
             with self.cliente.get(ruta) as respuesta:
                 self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(self.cliente.get("/?corte=inexistente").status_code, 404)

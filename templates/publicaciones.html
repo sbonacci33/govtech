@@ -1,0 +1,46 @@
+{% for clave, tipo, entradas in [("informes", "Informe", informes), ("editoriales", "Editorial", editoriales)] %}
+  {% call pagina(clave, secciones[clave], clave, "listado") %}
+    <p class="rotulo">Archivo</p>
+    <h1>{{ secciones[clave] }}</h1>
+    {% for entrada in entradas %}
+      <article class="entrada">
+        {{ etiqueta(tipo, entrada) }}
+        <h2><a href="#{{ entrada.id }}">{{ entrada.titulo }}</a></h2>
+        <p>{{ entrada.bajada }}</p>
+        <a class="texto-boton" href="#{{ entrada.id }}">Leer {{ tipo|lower }}</a>
+      </article>
+    {% else %}
+      <p>Todavía no hay publicaciones en esta sección.</p>
+    {% endfor %}
+  {% endcall %}
+
+  {% for entrada in entradas %}
+    {% call pagina(entrada.id, entrada.titulo, clave, "lectura") %}
+      <article>
+        <a class="volver" href="#{{ clave }}">Archivo de {{ clave }}</a>
+        {{ etiqueta(tipo, entrada) }}
+        <h1>{{ entrada.titulo }}</h1>
+        {% if entrada.autor %}<p class="metadatos">Por {{ entrada.autor }}</p>{% endif %}
+        <p class="copete">{{ entrada.bajada }}</p>
+        {% if entrada.pdf %}
+          <p class="archivo-pdf"><a class="texto-boton" href="{{ entrada.pdf }}" target="_blank" rel="noopener noreferrer">Abrir PDF</a></p>
+        {% endif %}
+        <div class="prosa">
+          {% for parrafo in entrada.parrafos %}
+            {% if parrafo.startswith("## ") %}<h2>{{ parrafo[3:] }}</h2>
+            {% else %}<p>{{ parrafo }}</p>{% endif %}
+          {% endfor %}
+        </div>
+        {% if entrada.fuentes %}
+          <h2>Fuentes</h2>
+          <ul class="enlaces">
+            {% for fuente in entrada.fuentes %}
+              <li><a href="{{ fuente.url }}" rel="noopener noreferrer" target="_blank">{{ fuente.nombre }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </article>
+      <nav class="atajos"><a href="#inicio">Volver a la portada</a>{{ impresion() }}</nav>
+    {% endcall %}
+  {% endfor %}
+{% endfor %}

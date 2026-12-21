@@ -1,0 +1,33 @@
+{% for periodo, titulo in periodos.items() %}
+  {% set vista = datos[periodo] %}
+  {% set sufijo = "-semana" if periodo == "semana" else "" %}
+  {% call pagina("agenda" ~ sufijo, "Agenda · " ~ titulo, "agenda", "listado") %}
+    <p class="rotulo">Córdoba</p>
+    <h1>Agenda mediática</h1>
+    {{ cierre() }}
+    <div class="encabezado controles">
+      {{ intervalos(periodo, "agenda") }}
+      {% if cortes|length > 1 %}
+        <label class="selector">Ver otro corte
+          <select data-corte>
+            {% for corte in cortes %}
+              <option value="{{ corte }}" {% if corte == datos.corte %}selected{% endif %}>{{ corte[:10] }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      {% endif %}
+    </div>
+
+    <p class="alcance">Hasta 10 temas por cantidad de notas. El relevamiento incluye {{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}.</p>
+    <ol class="ranking">
+      {% for tema in vista.temas[:10] %}{{ fila(tema, loop.index, periodo) }}
+      {% else %}<li>Sin notas verificadas en este período.</li>{% endfor %}
+    </ol>
+    <p class="aclaracion">Estas cifras describen la cobertura de los medios relevados. No miden opinión pública ni audiencia.</p>
+    <nav class="atajos">
+      <a href="#medios{{ sufijo }}">Ver medios</a>
+      <a href="#metodo">Cómo se mide</a>
+      <a href="#inicio">Volver a la portada</a>
+    </nav>
+  {% endcall %}
+{% endfor %}

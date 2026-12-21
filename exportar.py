@@ -8,6 +8,7 @@ from pathlib import Path
 from flask import render_template
 
 from app import BASE, create_app, edicion_actual
+from lecturas import publicaciones
 
 
 def incrustar(ruta):
@@ -28,7 +29,7 @@ def exportar(destino):
         html = render_template(
             "index.html", datos=datos, cortes=[datos["corte"]],
             estilos=css + "\n/*\n" + "\n".join(licencias) + "\n*/",
-            interacciones=js, icono=incrustar("static/marca.svg"),
+            interacciones=js, icono=incrustar("static/marca.svg"), **publicaciones(),
         )
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(html, encoding="utf-8")

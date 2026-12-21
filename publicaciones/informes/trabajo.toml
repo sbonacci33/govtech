@@ -1,0 +1,44 @@
+titulo = "El trabajo, entre la cifra y la calle"
+fecha = 2026-12-19
+muestra = true
+bajada = "En menos de dos horas, Cadena 3 informó sobre una marcha gremial y publicó el índice de desocupación. ¿Qué une esas dos noticias?"
+
+texto = """
+El viernes 18 de diciembre, Cadena 3 publicó dos notas con menos de dos horas de diferencia. Una avisaba dónde iban a concentrarse los gremios el lunes. La otra ubicaba al Gran Córdoba entre los aglomerados con mayor desocupación del país. Un lector podía terminar la tarde sabiendo en qué esquina empezaba la marcha y qué puesto ocupaba la ciudad. Para conectar las dos noticias tenía que hacer su propia lectura.
+
+## Un mismo dato, dos comparaciones
+
+El Doce y Cadena 3 informaron el mismo valor para el Gran Córdoba, un 10,9 % de desocupación. El Doce puso junto a esa cifra el 8,3 % del país. Cadena 3 destacó el segundo lugar que ocupaba la región entre los aglomerados relevados.
+
+La primera comparación permite medir una distancia de 2,6 puntos porcentuales. La segunda permite ordenar ciudades. El puesto puede cambiar aunque la tasa local siga igual, si la situación varía en otros lugares. Por eso importa qué comparación llega al título.
+
+## De la estadística al reclamo
+
+En las tres notas sobre la convocatoria gremial aparece otro modo de contar el trabajo. Cba24n recupera los reclamos de las organizaciones y la consigna de la movilización. Cadena 3 da las coordenadas de la marcha hacia el PAMI. El foco pasa de cuántas personas buscan trabajo a quiénes llevan el reclamo a la calle y qué piden.
+
+Queda una pregunta para seguir la semana próxima. Cuando los medios vuelvan a la marcha, ¿qué lugar tendrán quienes están buscando trabajo y qué les preguntarán?
+
+## Qué se leyó
+
+Se seleccionaron dos notas sobre desocupación y tres sobre la convocatoria sindical entre trece publicaciones de cuatro medios relevadas para el corte del 19 de diciembre a las 10 h. Es una lectura de esas coberturas. La selección es demasiado pequeña para atribuirle una posición a cada medio o estimar las prioridades de la población.
+"""
+
+[[fuentes]]
+nombre = "Cadena 3 · El lugar del Gran Córdoba entre los aglomerados urbanos"
+url = "https://www.cadena3.com/noticia/politica-y-economia/desocupacion-gran-cordoba-registro-el-segundo-indice-mas-alto-del-pais-con-el-109_623159"
+
+[[fuentes]]
+nombre = "El Doce · La diferencia entre el Gran Córdoba y el promedio del país"
+url = "https://eldoce.tv/politica/2026/12/18/la-desocupacion-subio-al-83-en-argentina-y-en-el-gran-cordoba-escalo-al-109/"
+
+[[fuentes]]
+nombre = "Cadena 3 · Dónde se concentrarán los sindicatos el lunes"
+url = "https://www.cadena3.com/noticia/sociedad/los-gremios-de-cordoba-marcharan-el-lunes-a-la-sede-del-pami_623107"
+
+[[fuentes]]
+nombre = "Cba24n · Las organizaciones que participarán de la marcha"
+url = "https://www.cba24n.com.ar/cordoba/-por-una-navidad-sin-hambre---el-movimiento-obrero-convoca-a-una-movilizacion-_a6b25787175bb3736653db3f5"
+
+[[fuentes]]
+nombre = "Cba24n · Los reclamos detrás de la convocatoria sindical"
+url = "https://www.cba24n.com.ar/cordoba/-navidad-sin-hambre---gremios-de-cordoba-convocan-a-marchar-el-21-de-diciembre_a6b23e4ab814c4eae107cedd8"

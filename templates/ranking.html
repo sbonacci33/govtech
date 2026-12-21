@@ -1,38 +1,21 @@
-<section class="temas" aria-label="Temas ordenados por cantidad de notas" tabindex="-1">
-  <div class="titulo-seccion">
-    <h2>Temas más cubiertos</h2>
-    <button class="ayuda" aria-label="Cómo se ordenan los temas" data-modal="metodo">i</button>
-  </div>
-  <p class="fechas">Del {{ fecha(vista.desde) }} a las 10 h al {{ fecha(datos.corte) }} a las 10 h</p>
-  {% if vista.temas %}
-    <div class="cabecera-lista rotulo" aria-hidden="true">
-      <span>Tema</span><span>Medios</span><span>Notas</span>
-    </div>
-    <ol class="lista">
-      {% for tema in vista.temas %}
-        <li {% if loop.index > 5 %}hidden{% endif %}>
-          <button class="fila" data-ficha="{{ periodo }}-{{ loop.index }}" aria-controls="{{ periodo }}-{{ loop.index }}"
-                  aria-pressed="{{ 'true' if loop.first else 'false' }}">
-            <span class="puesto">{{ "%02d"|format(loop.index) }}</span>
-            <span class="nombre">{{ tema.nombre }}
-              <span class="barra" aria-hidden="true">
-                <span style="width:{{ (100 * tema.notas|length / vista.temas[0].notas|length)|round(2) }}%"></span>
-              </span>
-            </span>
-            <span class="cantidad">{{ tema.medios }}<span class="oculto"> medio{% if tema.medios != 1 %}s{% endif %}</span></span>
-            <strong>{{ tema.notas|length }}<span class="oculto"> nota{% if tema.notas|length != 1 %}s{% endif %}</span></strong>
-          </button>
-        </li>
-      {% endfor %}
-    </ol>
-    {% if vista.temas|length > 5 %}
-      <button class="desplegar" aria-expanded="false">
-        <span>Ver los {{ vista.temas|length }} temas</span>
-        <span hidden>Mostrar los 5 principales</span>
-        <i class="chevron"></i>
-      </button>
-    {% endif %}
-  {% else %}
-    <p class="vacio">No se registraron notas verificadas en estas 24 horas. Podés consultar la semana.</p>
-  {% endif %}
-</section>
+{% macro fila(tema, rango, periodo) %}
+  <li>
+    <a class="tema" href="#{{ periodo }}-{{ tema.id|urlencode }}">
+      <span class="puesto">{{ "%02d"|format(rango) }}</span>
+      <span class="nombre">{{ tema.nombre }}</span>
+      <span class="cuenta">{{ plural(tema.notas|length, "nota") }} · {{ plural(tema.medios, "medio") }}</span>
+    </a>
+  </li>
+{% endmacro %}
+
+{% macro cierre(lugar=false) %}
+  <p class="metadatos">{% if lugar %}Córdoba · {% endif %}{{ fecha(datos.corte) }} · Corte de las 10 h · {{ datos.estado }}</p>
+{% endmacro %}
+
+{% macro intervalos(periodo, base) %}
+  <nav class="intervalos" aria-label="Período">
+    {% for clave, nombre in periodos.items() %}
+      <a href="#{{ base }}{% if clave == 'semana' %}-semana{% endif %}" {% if clave == periodo %}aria-current="page"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+  </nav>
+{% endmacro %}

@@ -1,0 +1,20 @@
+titulo = "El colectivo que pasa lleno"
+fecha = 2026-12-20
+muestra = true
+bajada = "En un aula, una charla sobre llegar tarde puede terminar en una discusión sobre quién decide cuántos colectivos pasan por el barrio."
+
+texto = """
+Imaginemos una primera hora de clase. Entran tres estudiantes tarde. El primero dice que se durmió. La segunda, que el colectivo pasó lleno. El tercero se sienta y comenta, casi para sí, que a esa hora pasa lleno todos los días.
+
+Hay una pequeña diferencia entre las dos últimas frases. La segunda alcanza para explicar una llegada tarde. La tercera hace que otros levanten la vista.
+
+Alguien cuenta que su mamá empezó a salir media hora antes para poder subir. Una compañera pregunta si en todos los barrios pasa lo mismo. Desde el fondo proponen juntar firmas para pedir un refuerzo a la mañana. Otro dice que ya lo hicieron y que nadie contestó.
+
+## Escuchar dónde cambia la pregunta
+
+Si antes de la clase les hubiéramos pedido que levantaran la mano quienes tienen interés en la política, ¿cuántos de esos chicos la habrían levantado?
+
+Me interesa el momento en que una experiencia deja de necesitar una excusa y empieza a pedir una explicación. Hubo que escuchar a otra persona, reconocer algo en común y sospechar que alguien podría organizar el servicio de otra manera.
+
+También me interesa el compañero que dijo que ya habían juntado firmas. Para él, la conversación de ese día empezaba mucho antes. Habría que preguntarle qué pasó la primera vez.
+"""

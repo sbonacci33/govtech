@@ -1,34 +1,58 @@
-{% call ventana("medios", "Medios relevados") %}
-  <p>Consultá las notas que aportó cada medio al período seleccionado.</p>
-  {% for periodo in ("dia", "semana") %}
+{% call pagina("sobre", "Sobre Síntesis", "sobre", "lectura") %}
+  <p class="rotulo">Sobre Síntesis</p>
+  <h1>¿Cuándo se vuelve política una conversación?</h1>
+  <p class="copete">Una demora en la parada del colectivo, una discusión sobre el trabajo, un reclamo que junta firmas en un barrio. ¿Qué tiene que pasar para que esas historias lleguen a los medios y se conviertan en asuntos públicos?</p>
+  <div class="prosa">
+    <p>Síntesis es un proyecto de Santiago Bonacci, comunicador y docente en Córdoba. Parte de esa pregunta para seguir la relación entre la vida cotidiana, los medios y la política.</p>
+    <p>En la agenda se puede consultar qué temas recibieron más cobertura y leer las fuentes. Los informes comparan cómo se cuenta un mismo asunto en distintos medios. Las editoriales abren preguntas para seguir investigando.</p>
+    <h2>Contacto</h2>
+    <p>Si querés proponer un tema o conversar sobre una investigación, encontrá los datos de contacto de Santiago en su perfil profesional.</p>
+    <a class="texto-boton" href="https://sbonacci.pythonanywhere.com/" target="_blank" rel="noopener noreferrer">Perfil de Santiago Bonacci</a>
+  </div>
+{% endcall %}
+
+{% call pagina("metodo", "Metodología", "agenda", "lectura") %}
+  <p class="rotulo">Metodología</p>
+  <h1>Cómo se mide la agenda</h1>
+  <p class="copete">Seguimos noticias digitales sobre asuntos de interés público en la ciudad y la provincia de Córdoba. Incluimos temas nacionales cuando tienen consecuencias concretas en la provincia.</p>
+  <div class="prosa">
+    <h2>Qué se cuenta</h2>
+    <p>Cada artículo verificado se asigna a un tema principal. Una actualización de la misma nota cuenta una sola vez. Dos medios que cubren el mismo hecho aportan dos notas.</p>
+    <h2>Cómo se ordenan los temas</h2>
+    <p>Se comparan las cantidades de notas por tema. Ante un empate se prioriza la diversidad de medios, luego la publicación más reciente y, finalmente, el orden alfabético. En la portada se ven hasta tres temas del día. El ranking muestra hasta diez por período.</p>
+    <h2>Cuándo se hace el corte</h2>
+    <p>El cierre es a las 10 h de Córdoba. El día incluye las 24 horas previas y la semana, las 168 horas previas. Una publicación de las 10 h entra en el corte siguiente.</p>
+    <h2>Cómo leer una ficha</h2>
+    <p>Los resúmenes y los títulos descriptivos se elaboran con asistencia de IA. Los enlaces permiten consultar las noticias originales. Se indica cuándo un resumen se apoya en un solo medio.</p>
+    <h2>Alcance</h2>
+    <p>El registro permite comparar la atención que reciben distintos temas en los medios relevados. No permite estimar audiencias, adhesión política ni prioridades de la población.</p>
+    {% if datos %}<p>{{ datos.estado }} del {{ fecha(datos.corte) }} · {{ datos.revisados }} de {{ datos.medio|length }} medios revisados.</p>{% endif %}
+  </div>
+  <nav class="atajos"><a href="#agenda">Ver agenda</a>{% if datos %}<a href="#medios">Ver medios</a>{% endif %}</nav>
+{% endcall %}
+
+{% if datos %}
+  {% for periodo, titulo in periodos.items() %}
     {% set vista = datos[periodo] %}
-    <section data-vista="{{ periodo }}" {% if periodo == "semana" %}hidden{% endif %}>
-      <p class="rotulo">{{ "Últimas 24 h" if periodo == "dia" else "Últimos 7 días" }} · {{ plural(vista.cantidad, "nota") }}</p>
+    {% set sufijo = "-semana" if periodo == "semana" else "" %}
+    {% call pagina("medios" ~ sufijo, "Medios · " ~ titulo, "agenda", "listado") %}
+      <p class="rotulo">Agenda mediática</p>
+      <h1>Medios relevados</h1>
+      {{ cierre() }}
+      <div class="controles">{{ intervalos(periodo, "medios") }}</div>
+      <p class="alcance">{{ datos.revisados }} de {{ datos.medio|length }} medios revisados. Abrí cada medio para consultar sus notas.</p>
       {% for id, medio in datos.medio.items() %}
         {% set notas = datos.notas.values() | selectattr("medio", "equalto", id) | selectattr("fecha", "ge", vista.desde) | list %}
         {% if notas %}
-          <details class="medio">
-            <summary>{{ medio.nombre }} <small>{{ medio.sede }}</small> <b>{{ notas|length }}</b></summary>
+          <details>
+            <summary>{{ medio.nombre }} <span class="metadatos">{{ medio.sede }} · {{ plural(notas|length, "nota") }}</span></summary>
             <ul class="enlaces">{% for nota in notas %}{{ enlace(nota) }}{% endfor %}</ul>
           </details>
         {% else %}
           <p class="sin-notas">{{ medio.nombre }} · Sin notas incluidas</p>
         {% endif %}
       {% endfor %}
-    </section>
+      <nav class="atajos"><a href="#agenda{{ sufijo }}">Volver a la agenda</a></nav>
+    {% endcall %}
   {% endfor %}
-{% endcall %}
-
-{% call ventana("metodo", "Cómo se mide") %}
-  <p>Seguimos noticias digitales sobre asuntos de interés público en la ciudad y la provincia de Córdoba. Incluimos noticias nacionales cuando tienen consecuencias concretas en la provincia.</p>
-  <h3>Qué se cuenta</h3>
-  <p>Cada artículo verificado se asigna a un tema principal. Una actualización de la misma nota cuenta una sola vez. Dos medios que cubren el mismo hecho aportan dos notas.</p>
-  <h3>Cómo se ordenan los temas</h3>
-  <p>Primero se compara la cantidad de notas. En caso de empate, se prioriza la diversidad de medios y luego la publicación más reciente. Cada barra muestra el volumen de notas en relación con el primer tema.</p>
-  <h3>Cuándo se hace el corte</h3>
-  <p>A las 10 h de Córdoba. El día incluye las 24 horas previas y la semana, las 168 horas previas. Una publicación de las 10 h entra en el corte siguiente.</p>
-  <h3>Qué explica cada resumen</h3>
-  <p>Los textos y los títulos descriptivos se elaboran con asistencia de IA. Los enlaces permiten consultar las publicaciones originales. Indicamos cuándo un resumen se apoya en un solo medio.</p>
-  <h3>Qué representa la muestra</h3>
-  <p>Este registro permite comparar la atención que reciben distintos temas en los medios relevados. No permite estimar audiencias, adhesión política ni prioridades de la población.</p>
-{% endcall %}
+{% endif %}

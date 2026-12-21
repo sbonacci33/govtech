@@ -10,6 +10,7 @@ from flask import Flask, abort, jsonify, render_template, request
 
 from agenda import preparar
 from hoja import adaptar, cortes_disponibles, leer_google
+from lecturas import publicaciones
 
 BASE = Path(__file__).resolve().parent
 
@@ -58,10 +59,15 @@ def create_app():
             datos, cortes = edicion_actual(request.args.get("corte"))
         except (KeyError, IndexError, ValueError, TypeError, OSError, RuntimeError) as error:
             app.logger.warning("No se pudo preparar la agenda (%s)", type(error).__name__)
-            return fallo(503)
+            if request.path == "/api/datos":
+                return fallo(503)
+            # Un error de la planilla no debe ocultar los informes y editoriales.
+            return render_template(
+                "index.html", datos=None, cortes=[], **publicaciones()
+            ), 503
         if request.path == "/api/datos":
             return jsonify(datos)
-        return render_template("index.html", datos=datos, cortes=cortes)
+        return render_template("index.html", datos=datos, cortes=cortes, **publicaciones())
 
     def fallo(estado):
         texto = ("El corte solicitado no está disponible." if estado == 404
