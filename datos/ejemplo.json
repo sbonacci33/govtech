@@ -1,0 +1,190 @@
+{
+  "corte": "2026-12-19 10:00",
+  "estado": "muestra",
+  "medios": {
+    "eldoce": {
+      "nombre": "El Doce",
+      "dominio": "eldoce.tv",
+      "sede": "Córdoba"
+    },
+    "puntal": {
+      "nombre": "Puntal",
+      "dominio": "puntal.com.ar",
+      "sede": "Río Cuarto"
+    },
+    "cba": {
+      "nombre": "Cba24n",
+      "dominio": "cba24n.com.ar",
+      "sede": "Córdoba"
+    },
+    "cadena": {
+      "nombre": "Cadena 3",
+      "dominio": "cadena3.com",
+      "sede": "Córdoba"
+    }
+  },
+  "temas": {
+    "desempleo": {
+      "nombre": "Desocupación en el Gran Córdoba",
+      "area": "Empleo",
+      "resumen": {
+        "texto": "La desocupación llegó al 10,9 % en el Gran Córdoba durante el tercer trimestre. Los dos medios comparan ese dato con el promedio nacional del 8,3 %. Cadena 3 destaca que la región quedó segunda entre los aglomerados relevados."
+      }
+    },
+    "movilizacion": {
+      "nombre": "Marcha de los gremios al PAMI",
+      "area": "Trabajo",
+      "resumen": {
+        "texto": "Las centrales sindicales de Córdoba convocaron a una movilización para el lunes 21 de diciembre. El recorrido previsto termina en la sede del PAMI. Los reclamos incluyen los salarios y la situación del empleo."
+      }
+    },
+    "vacantes": {
+      "nombre": "Vacantes en la Justicia de Río Cuarto",
+      "area": "Justicia",
+      "resumen": {
+        "texto": "El Colegio de Abogados de Río Cuarto informó que hay ocho cargos vacantes en los tribunales. La cobertura recoge las gestiones ante el Poder Judicial y el Gobierno provincial para cubrirlos."
+      }
+    },
+    "residuos": {
+      "nombre": "Controles sobre basurales clandestinos",
+      "area": "Ambiente",
+      "resumen": {
+        "texto": "En la capital, inspectores municipales dispusieron el cierre preventivo de un comercio por el descarte irregular de residuos. La cobertura detalla cómo intervino el municipio y qué sanciones se analizan."
+      }
+    },
+    "lluvias": {
+      "nombre": "Crecientes en las sierras",
+      "area": "Ambiente",
+      "resumen": {
+        "texto": "La Provincia registró más de 50 milímetros de lluvia en once puntos de Córdoba. La cobertura incluye los registros de las cuencas serranas y el riesgo de crecientes en ríos y arroyos."
+      }
+    },
+    "transito": {
+      "nombre": "Tránsito y accesos al Kempes",
+      "area": "Movilidad",
+      "resumen": {
+        "texto": "El operativo por la final en el estadio Kempes incluye controles en las rutas de ingreso a la ciudad. La nota reúne los accesos y estacionamientos habilitados para cada hinchada."
+      }
+    },
+    "combustibles": {
+      "nombre": "Ley de biocombustibles",
+      "area": "Producción",
+      "resumen": {
+        "texto": "Diputados aprobó un nuevo régimen para la producción y el uso de biocombustibles. La cobertura local pone el foco en el impacto para las industrias de Córdoba que procesan maíz."
+      }
+    },
+    "dengue": {
+      "nombre": "Vacunación contra el dengue",
+      "area": "Salud",
+      "resumen": {
+        "texto": "La Municipalidad de Córdoba amplió a 36 los centros habilitados para vacunar contra el dengue. La noticia repasa dónde se sumaron puntos de atención en la ciudad."
+      }
+    }
+  },
+  "notas": [
+    {
+      "id": "n1",
+      "fecha": "2026-12-15 14:29",
+      "medio": "cba",
+      "tema": "dengue",
+      "titulo": "Nuevos puntos de vacunación en la capital",
+      "url": "https://www.cba24n.com.ar/cordoba/cordoba-amplia-la-vacunacion-contra-el-dengue--ya-hay-36-centros-de-salud-habilitados_a6b217376bec679513430617e"
+    },
+    {
+      "id": "n2",
+      "fecha": "2026-12-16 08:42",
+      "medio": "puntal",
+      "tema": "vacantes",
+      "titulo": "El pedido de nuevas designaciones en Río Cuarto",
+      "url": "https://www.puntal.com.ar/tribunales/tribunalesaseguran-que-se-cubriran-cargos-agilizar-el-servicio-justicia-rio-cuarto-n270029"
+    },
+    {
+      "id": "n3",
+      "fecha": "2026-12-17 06:00",
+      "medio": "cadena",
+      "tema": "combustibles",
+      "titulo": "Qué cambia con el régimen que aprobó Diputados",
+      "url": "https://www.cadena3.com/noticia/politica-y-economia/con-una-amplia-mayoria-diputados-convirtio-en-ley-el-nuevo-regimen-de-biocombustibles_622627"
+    },
+    {
+      "id": "n4",
+      "fecha": "2026-12-17 06:02",
+      "medio": "cba",
+      "tema": "combustibles",
+      "titulo": "La industria local analiza la nueva ley",
+      "url": "https://www.cba24n.com.ar/argentina/festejo-en-cordoba-por-biocombustibles--diputados-lo-aprobo-y-es-ley_a6b2280ce9e55ded27610e8aa"
+    },
+    {
+      "id": "n5",
+      "fecha": "2026-12-17 10:45",
+      "medio": "cba",
+      "tema": "movilizacion",
+      "titulo": "Los reclamos detrás de la convocatoria sindical",
+      "url": "https://www.cba24n.com.ar/cordoba/-navidad-sin-hambre---gremios-de-cordoba-convocan-a-marchar-el-21-de-diciembre_a6b23e4ab814c4eae107cedd8"
+    },
+    {
+      "id": "n6",
+      "fecha": "2026-12-18 10:56",
+      "medio": "eldoce",
+      "tema": "transito",
+      "titulo": "El operativo vial y los ingresos por sector del estadio",
+      "url": "https://eldoce.tv/deportes/2026/12/18/accesos-estacionamientos-y-operativo-de-seguridad-para-la-final-belgrano-river-en-el-kempes/"
+    },
+    {
+      "id": "n7",
+      "fecha": "2026-12-18 15:15",
+      "medio": "puntal",
+      "tema": "vacantes",
+      "titulo": "La carga de trabajo de los tribunales del sur provincial",
+      "url": "https://www.puntal.com.ar/poder-judicial/sistema-judicial-local-colapsado-este-ano-ingresaron-mas-11-mil-causas-y-se-resolvieron-900-n270201/amp"
+    },
+    {
+      "id": "n8",
+      "fecha": "2026-12-18 15:31",
+      "medio": "cba",
+      "tema": "movilizacion",
+      "titulo": "Las organizaciones que participarán de la marcha",
+      "url": "https://www.cba24n.com.ar/cordoba/-por-una-navidad-sin-hambre---el-movimiento-obrero-convoca-a-una-movilizacion-_a6b25787175bb3736653db3f5"
+    },
+    {
+      "id": "n9",
+      "fecha": "2026-12-18 17:02",
+      "medio": "cadena",
+      "tema": "movilizacion",
+      "titulo": "Dónde se concentrarán los sindicatos el lunes",
+      "url": "https://www.cadena3.com/noticia/sociedad/los-gremios-de-cordoba-marcharan-el-lunes-a-la-sede-del-pami_623107"
+    },
+    {
+      "id": "n10",
+      "fecha": "2026-12-18 18:02",
+      "medio": "eldoce",
+      "tema": "desempleo",
+      "titulo": "La diferencia entre el Gran Córdoba y el promedio del país",
+      "url": "https://eldoce.tv/politica/2026/12/18/la-desocupacion-subio-al-83-en-argentina-y-en-el-gran-cordoba-escalo-al-109/"
+    },
+    {
+      "id": "n11",
+      "fecha": "2026-12-18 18:23",
+      "medio": "eldoce",
+      "tema": "lluvias",
+      "titulo": "Los registros de lluvia en las cuencas de la provincia",
+      "url": "https://eldoce.tv/actualidad/2026/12/18/110-milimetros-en-24-horas-el-lugar-de-cordoba-donde-mas-llovio/"
+    },
+    {
+      "id": "n12",
+      "fecha": "2026-12-18 18:51",
+      "medio": "cadena",
+      "tema": "desempleo",
+      "titulo": "El lugar del Gran Córdoba entre los aglomerados urbanos",
+      "url": "https://www.cadena3.com/noticia/politica-y-economia/desocupacion-gran-cordoba-registro-el-segundo-indice-mas-alto-del-pais-con-el-109_623159"
+    },
+    {
+      "id": "n13",
+      "fecha": "2026-12-18 20:24",
+      "medio": "eldoce",
+      "tema": "residuos",
+      "titulo": "Una clausura por el arrojo de residuos en la ciudad",
+      "url": "https://eldoce.tv/actualidad/2026/12/18/clausuraron-una-carniceria-en-cordoba-por-tirar-restos-de-carne-podrida-en-un-basural-ilegal/"
+    }
+  ]
+}

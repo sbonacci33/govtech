@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 210">
+  <title>La Cañada y la Catedral de Córdoba</title>
+  <defs>
+    <pattern id="rayado" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0v4" stroke="#204c5b" stroke-width="1"/>
+    </pattern>
+    <g id="arbol">
+      <path fill="#194758" d="M-2 0l1-34-14-14 2-1 12 10v-17h3v20l14-14 2 2L2-31 3 0Z"/>
+      <path fill="#1a4a5a" d="M-17-42q-14-2-12-13-9-8 1-14-4-12 10-12 3-10 13-6 4-11 14-4 13-4 12 9 12 1 10 13 11 10-1 15 3 11-10 12-4 9-15 2-13 9-22-2Z"/>
+      <path d="M-24-67q6-5 12 0m4-12q2-4 8-2m6 18q5-7 14-3m-27 11l6 9m17-6L3-41m-11 0-9-9" fill="none" stroke="#faf7ee" stroke-width="1.6"/>
+    </g>
+    <g id="torre" stroke="#143f50" stroke-linejoin="round">
+      <path fill="#fcf9ef" stroke-width="2" d="M-17 176V95h3V68h3Q-9 57 0 52q10 5 11 16h3v27h3v81Z"/>
+      <path fill="#143f50" d="M-12 68Q-10 58 0 52q-4 7-5 16Zm2 26V75h3v19Zm0 36v-23h3v23Zm-3 8h4v38h-4Z"/>
+      <path fill="url(#rayado)" d="M6 69Q5 59 0 52q9 5 11 17Zm4 36h6v28h-6Zm-26 34h6v36h-6Z"/>
+      <path fill="none" stroke-width="2" d="M0 52V39m-4 6h8m-19 25h30m-30 4h30M-17 96h34m-35 5h36m-34 4h32m-34 28h36m-36 4h36M8 75v19M6 108v21"/>
+      <circle cx="0" cy="52" r="2.3" fill="#143f50"/>
+      <path fill="#143f50" d="M-4 93V82a4 4 0 0 1 8 0v11ZM-3 127v-11a4 4 0 0 1 8 0v11ZM-5 174v-19a5 5 0 0 1 10 0v19Z"/>
+      <path d="M-15 94V84m30 10V84m-28 46v-20m26 20v-20" stroke-width="1.6"/>
+    </g>
+    <g id="ventana" fill="#153e4e">
+      <path d="M0 0v-9a4 4 0 0 1 8 0V0Z"/>
+    </g>
+    <g id="arco" fill="#faf7ee" stroke="#153f50">
+      <path d="M0 30C3-3 57-3 60 30" stroke-width="6"/>
+      <path d="M-4 30C0-9 60-9 64 30" fill="none" stroke-width="1.4"/>
+    </g>
+  </defs>
+
+  <circle cx="405" cy="101" r="85" fill="#f0c668"/>
+  <path fill="none" stroke="#285564" stroke-width="1.8" stroke-linecap="round" d="M200 69q10-2 14 6 1-9 13-9m13-19q7 0 10 6 2-7 10-8m261 8q6-2 11 4 1-6 9-7"/>
+  <g fill="none" stroke="#93a49d" stroke-width="1.1">
+    <path d="M12 142h52l19-4 31 1 12-5 27 2 49-13 35 4 30-8 45 5 36-10M457 128l38-9 22 1 49-16 27 5 17-3 27 2"/>
+    <path d="M9 151h74v-4h17v-12h11v-10h14v21h7v-7h5v-23h11v21h12v-7h7v-20h5v-5h5v5h6v22h8v-14h16v26h11v-10h18v-16h8v-5h7v30h11v-13h29m183 14v-31h7v-9h8v27h5v-11h21v-11h9v-10h10v37h6v-9h18V96h7v-5h11v33h12v-7h23v17h12V98h12v37"/>
+  </g>
+
+  <g fill="#fcf9ef" stroke="#143f50" stroke-width="2" stroke-linejoin="round">
+    <!-- Cúpula, linterna y fachada -->
+    <path d="M359 134V97h6V83q0-31 28-46v-9h-2l6-9 7 9h-3v9q28 14 28 46v14h7v37Z"/>
+    <path fill="#164252" d="M365 82q0-33 28-45-17 19-18 45Zm30-42h4v41h-4Zm17 0q15 14 17 42h-8q0-19-9-42Z"/>
+    <path fill="none" d="M397 20V8m-4 5h8m-11 15h14m-12 9h10m-14 6q-6 11-6 37m24-37q7 14 7 37m-51 2h70m-72 4h74m-69 11h64"/>
+    <path fill="url(#rayado)" d="M368 88h58v8h-58Z"/>
+    <use href="#ventana" x="374" y="117"/>
+    <use href="#ventana" x="393" y="117"/>
+    <use href="#ventana" x="412" y="117"/>
+    <use href="#torre" x="344" y="0"/>
+    <use href="#torre" x="450" y="0"/>
+    <path d="M355 177v-46l42-21 42 21v46Z"/>
+    <path d="M352 129l45-23 45 23M355 133h84m-84 5h84m-77 0v36m8-36v36m13-36v36m28-36v36m12-36v36m9-36v36"/>
+    <path fill="#143f50" d="M386 178v-19a11 11 0 0 1 22 0v19Zm-14 0v-20a4 4 0 0 1 8 0v20Zm42 0v-20a4 4 0 0 1 8 0v20Z"/>
+    <circle cx="397" cy="122" r="4"/>
+    <path d="M397 107V93m-5 5h10"/>
+    <!-- Recova -->
+    <path d="M236 174v-37h23v-8h4v-4h20v4h4v8h40v37Zm232 0v-38h40v5h42v33Z"/>
+    <path d="M230 139h98m-92 4h92m139-3h41m-41 5h81"/>
+    <path d="M240 168v-13a5 5 0 0 1 10 0v13m4 0v-13a5 5 0 0 1 10 0v13m5 0v-13a5 5 0 0 1 10 0v13m4 0v-13a5 5 0 0 1 10 0v13m4 0v-13a5 5 0 0 1 10 0v13m4 0v-13a5 5 0 0 1 10 0v13m153 0v-13a5 5 0 0 1 10 0v13m6 0v-13a5 5 0 0 1 10 0v13"/>
+  </g>
+  <use href="#arbol" transform="translate(150 169) scale(.49)"/>
+  <use href="#arbol" transform="translate(188 169) scale(.8)"/>
+  <use href="#arbol" transform="translate(224 168) scale(.55)"/>
+  <use href="#arbol" transform="translate(514 168) scale(.7)"/>
+  <use href="#arbol" transform="translate(566 173) scale(1.18)"/>
+  <use href="#arbol" transform="translate(614 174) scale(.77)"/>
+  <g stroke="#143f50" fill="#faf7ee">
+    <path d="M2 173h63l41-11h533v35H85l-46 1" stroke-width="1.7"/>
+    <path d="M85 171h554v25H85Z" fill="url(#rayado)" stroke="none"/>
+    <path d="M88 166h551m-541-6h539" stroke-width="1.9"/>
+    <path d="M102 156h537" stroke-width="7" stroke-dasharray="2 5"/>
+    <path d="M102 152h537" stroke-width="1.5"/>
+    <g transform="translate(109 168)">
+      <use href="#arco"/><use href="#arco" x="77"/><use href="#arco" x="154"/>
+      <use href="#arco" x="231"/><use href="#arco" x="308"/><use href="#arco" x="385"/><use href="#arco" x="462"/>
+    </g>
+    <path stroke-width="1.5" d="M11 199h624m-568 4h108m34 2h126m53-2h158m17 3h67M27 193h48m102 16h95m93 0h62"/>
+    <path fill="#143f50" stroke="none" d="M17 192l55-16 43-4-24 24H8ZM0 187l27-7 35-4-55 14Z"/>
+  </g>
+</svg>

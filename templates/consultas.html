@@ -1,0 +1,34 @@
+{% call ventana("medios", "Medios relevados") %}
+  <p>Consultá las notas que aportó cada medio al período seleccionado.</p>
+  {% for periodo in ("dia", "semana") %}
+    {% set vista = datos[periodo] %}
+    <section data-vista="{{ periodo }}" {% if periodo == "semana" %}hidden{% endif %}>
+      <p class="rotulo">{{ "Últimas 24 h" if periodo == "dia" else "Últimos 7 días" }} · {{ plural(vista.cantidad, "nota") }}</p>
+      {% for id, medio in datos.medio.items() %}
+        {% set notas = datos.notas.values() | selectattr("medio", "equalto", id) | selectattr("fecha", "ge", vista.desde) | list %}
+        {% if notas %}
+          <details class="medio">
+            <summary>{{ medio.nombre }} <small>{{ medio.sede }}</small> <b>{{ notas|length }}</b></summary>
+            <ul class="enlaces">{% for nota in notas %}{{ enlace(nota) }}{% endfor %}</ul>
+          </details>
+        {% else %}
+          <p class="sin-notas">{{ medio.nombre }} · Sin notas incluidas</p>
+        {% endif %}
+      {% endfor %}
+    </section>
+  {% endfor %}
+{% endcall %}
+
+{% call ventana("metodo", "Cómo se mide") %}
+  <p>Seguimos noticias digitales sobre asuntos de interés público en la ciudad y la provincia de Córdoba. Incluimos noticias nacionales cuando tienen consecuencias concretas en la provincia.</p>
+  <h3>Qué se cuenta</h3>
+  <p>Cada artículo verificado se asigna a un tema principal. Una actualización de la misma nota cuenta una sola vez. Dos medios que cubren el mismo hecho aportan dos notas.</p>
+  <h3>Cómo se ordenan los temas</h3>
+  <p>Primero se compara la cantidad de notas. En caso de empate, se prioriza la diversidad de medios y luego la publicación más reciente. Cada barra muestra el volumen de notas en relación con el primer tema.</p>
+  <h3>Cuándo se hace el corte</h3>
+  <p>A las 10 h de Córdoba. El día incluye las 24 horas previas y la semana, las 168 horas previas. Una publicación de las 10 h entra en el corte siguiente.</p>
+  <h3>Qué explica cada resumen</h3>
+  <p>Los textos y los títulos descriptivos se elaboran con asistencia de IA. Los enlaces permiten consultar las publicaciones originales. Indicamos cuándo un resumen se apoya en un solo medio.</p>
+  <h3>Qué representa la muestra</h3>
+  <p>Este registro permite comparar la atención que reciben distintos temas en los medios relevados. No permite estimar audiencias, adhesión política ni prioridades de la población.</p>
+{% endcall %}

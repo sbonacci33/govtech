@@ -1,74 +1,81 @@
+"""Síntesis. Para editar el diseño, empezá por templates/index.html."""
+
 import json
 import os
-from datetime import timedelta
+from functools import lru_cache
 from pathlib import Path
+from time import monotonic
 
-from flask import Flask, jsonify, render_template
+from flask import Flask, abort, jsonify, render_template, request
 
+from agenda import preparar
+from hoja import adaptar, cortes_disponibles, leer_google
 
-FALLBACK_DATOS = [
-    {"Fecha": "2026-04-28", "Medio": "La Voz del Interior", "Titular": "Presupuesto provincial bajo revisión ante caída de recaudación", "Tema": "Economía", "Territorio": "Córdoba", "Tono": "neutro"},
-    {"Fecha": "2026-04-28", "Medio": "Cadena 3", "Titular": "Docentes anuncian paro para el miércoles por falta de acuerdo salarial", "Tema": "Educación", "Territorio": "Córdoba", "Tono": "negativo"},
-    {"Fecha": "2026-04-27", "Medio": "El Doce", "Titular": "Inseguridad en barrio Güemes: vecinos reclaman mayor presencia policial", "Tema": "Seguridad", "Territorio": "Córdoba Capital", "Tono": "negativo"},
-    {"Fecha": "2026-04-27", "Medio": "Infobae", "Titular": "Inflación de abril sorprende al mercado con baja mayor a la esperada", "Tema": "Economía", "Territorio": "Nacional", "Tono": "positivo"},
-    {"Fecha": "2026-04-26", "Medio": "La Mañana de Córdoba", "Titular": "Municipalidad inaugura obras de pavimentación en zona sur", "Tema": "Infraestructura", "Territorio": "Córdoba Capital", "Tono": "positivo"},
-    {"Fecha": "2026-04-26", "Medio": "Cadena 3", "Titular": "UEPC rechaza propuesta del gobierno y endurece postura", "Tema": "Educación", "Territorio": "Córdoba", "Tono": "negativo"},
-    {"Fecha": "2026-04-25", "Medio": "La Voz del Interior", "Titular": "Tarifas de transporte: el debate que vuelve a la agenda legislativa", "Tema": "Transporte", "Territorio": "Córdoba", "Tono": "neutro"},
-    {"Fecha": "2026-04-25", "Medio": "Télam", "Titular": "Casa Rosada define estrategia ante presión sindical nacional", "Tema": "Política", "Territorio": "Nacional", "Tono": "neutro"},
-]
+BASE = Path(__file__).resolve().parent
 
 
-def cargar_datos_radar() -> list[dict]:
-    ruta = Path(__file__).resolve().parent / "datos_radar.json"
-    if ruta.exists():
-        with ruta.open("r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-    else:
-        datos = FALLBACK_DATOS
-    return sorted(datos, key=lambda x: x.get("Fecha", ""), reverse=True)
+@lru_cache(maxsize=1)
+def hoja_en_cache(identificador, intervalo):
+    # Un pedido a Sheets por cada cinco minutos de actividad en cada proceso.
+    return leer_google(identificador)
 
 
-def create_app() -> Flask:
+def edicion_actual(fecha):
+    hoja = os.getenv("SINTESIS_HOJA")
+    archivo = os.getenv("SINTESIS_ARCHIVO")
+    if hoja or archivo:
+        tablas = (hoja_en_cache(hoja, int(monotonic() // 300)) if hoja
+                  else json.loads(Path(archivo).read_text(encoding="utf-8")))
+        disponibles = cortes_disponibles(tablas)
+        if not disponibles:
+            raise ValueError("No hay cortes cerrados.")
+        if fecha and fecha not in disponibles:
+            abort(404)
+        return preparar(adaptar(tablas, fecha or disponibles[0])), disponibles
+
+    ejemplo = json.loads((BASE / "datos/ejemplo.json").read_text(encoding="utf-8"))
+    if fecha and fecha != ejemplo["corte"]:
+        abort(404)
+    return preparar(ejemplo), [ejemplo["corte"]]
+
+
+def create_app():
     app = Flask(__name__)
-    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = timedelta(days=30)
 
-    @app.route("/")
-    def home() -> str:
-        return render_template("index.html")
+    @app.after_request
+    def cabeceras(respuesta):
+        if request.endpoint != "static":
+            respuesta.headers["Cache-Control"] = "private, no-store"
+        respuesta.headers["Referrer-Policy"] = "no-referrer"
+        respuesta.headers["X-Content-Type-Options"] = "nosniff"
+        return respuesta
 
-    @app.route("/radar")
-    def radar() -> str:
-        datos = cargar_datos_radar()
-        datos_json = json.dumps(datos, ensure_ascii=False)
-        return render_template("radar.html", datos_json=datos_json)
+    @app.get("/")
+    @app.get("/radar")
+    @app.get("/api/datos")
+    def agenda():
+        try:
+            datos, cortes = edicion_actual(request.args.get("corte"))
+        except (KeyError, IndexError, ValueError, TypeError, OSError, RuntimeError) as error:
+            app.logger.warning("No se pudo preparar la agenda (%s)", type(error).__name__)
+            return fallo(503)
+        if request.path == "/api/datos":
+            return jsonify(datos)
+        return render_template("index.html", datos=datos, cortes=cortes)
 
-    @app.route("/api/datos")
-    def api_datos():
-        return jsonify(cargar_datos_radar())
+    def fallo(estado):
+        texto = ("El corte solicitado no está disponible." if estado == 404
+                 else "No pudimos consultar la agenda. Probá de nuevo en unos minutos.")
+        if request.path == "/api/datos":
+            return jsonify(error=texto), estado
+        return render_template("error.html", mensaje=texto), estado
 
-    @app.route("/informes")
-    def informes() -> str:
-        return render_template("informes.html")
-
-    @app.route("/metodo")
-    def metodo() -> str:
-        return render_template("metodo.html")
-
-    @app.route("/servicios")
-    def servicios() -> str:
-        return render_template("servicios.html")
-
-    @app.route("/direccion")
-    def direccion() -> str:
-        return render_template("direccion.html")
-
-    @app.route("/contacto")
-    def contacto() -> str:
-        return render_template("contacto.html")
+    @app.errorhandler(404)
+    def no_encontrado(_):
+        return fallo(404)
 
     return app
 
 
 if __name__ == "__main__":
-    debug_mode = os.getenv("FLASK_DEBUG", "0") == "1"
-    create_app().run(debug=debug_mode)
+    create_app().run(host="127.0.0.1", port=5000)

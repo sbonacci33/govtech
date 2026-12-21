@@ -1,5 +1,20 @@
+# Instalación y herramientas locales
+.venv/
 venv/
 __pycache__/
-*.pyc
-.env
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.vscode/
+.idea/
 
+# Fuentes de datos y credenciales privadas
+.env*
+*.json
+!datos/ejemplo.json
+*.xlsx
+*.csv
+*.pem
+*.key
+instance/
+dist/

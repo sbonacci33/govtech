@@ -1,0 +1,30 @@
+<div aria-live="polite">
+  {% for tema in vista.temas %}
+    <article class="ficha" id="{{ periodo }}-{{ loop.index }}" tabindex="-1" {% if not loop.first %}hidden{% endif %}>
+      <div class="etiquetas">
+        <b class="area rotulo">{{ tema.area }}</b>
+        <span class="rotulo">Tema {{ "%02d"|format(loop.index) }}</span>
+      </div>
+      <h2>{{ tema.nombre }}</h2>
+      {% if tema.unaFuente %}<p class="aviso">Resumen basado en un solo medio</p>{% endif %}
+      <p class="resumen">{{ tema.resumen }}</p>
+      <div class="subtitulo">
+        <h3>Cobertura</h3>
+        <span>{{ plural(tema.notas|length, "nota") }} · {{ plural(tema.medios, "medio") }}</span>
+      </div>
+      <ul class="enlaces">
+        {% for id in tema.notas if id in tema.fuentes %}{{ enlace(datos.notas[id]) }}{% endfor %}
+      </ul>
+      {% set otras = tema.notas|length - tema.fuentes|length %}
+      {% if otras %}
+        <details class="otras">
+          <summary>Otras notas del tema ({{ otras }})</summary>
+          <ul class="enlaces">
+            {% for id in tema.notas if id not in tema.fuentes %}{{ enlace(datos.notas[id]) }}{% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+      <button class="volver">Volver a los temas</button>
+    </article>
+  {% endfor %}
+</div>
