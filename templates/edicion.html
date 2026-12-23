@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% from "_piezas.html" import resumen, noticia, tarjeta with context %}
+{% set seccion = "agenda" if ultima else "archivo" %}
+{% set enlace_dia = url_for("inicio") if ultima else url_for("edicion_dia", dia=edicion.dia_id) %}
+{% set enlace_semana = url_for("semana") if ultima else url_for("edicion_semana", dia=edicion.dia_id) %}
+
+{% block titulo %}{% if ultima and periodo == "dia" %}Síntesis · La agenda de los medios de Córdoba{% else %}Agenda {% if periodo == "semana" %}de la semana al{% else %}del{% endif %} {{ edicion.corte|fecha_corta }} · Síntesis{% endif %}{% endblock %}
+
+{% block contenido %}
+<section class="portada">
+  <div class="ilustracion" aria-hidden="true"></div>
+  <div class="ancho">
+    <div class="presentacion">
+      {% if ultima %}
+        <h1>De qué hablan los medios de Córdoba</h1>
+        <p class="bajada">Cada día reunimos las notas de {{ plural(medios|length, "medio") }}, las agrupamos por tema y las ordenamos según la cobertura que recibieron.</p>
+      {% else %}
+        <p><a class="volver" href="{{ url_for('archivo') }}">Archivo</a></p>
+        <h1>La agenda del {{ edicion.corte|fecha_media }}</h1>
+        <p class="bajada">Los temas con más cobertura en los medios de Córdoba en esa fecha.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="ancho cuerpo">
+  <section class="principal" aria-labelledby="titulo-lista">
+    <div class="encabezado">
+      <div>
+        <h2 id="titulo-lista">{% if periodo == "semana" %}Los temas de la semana{% else %}Los temas del día{% endif %}</h2>
+        <p class="dato">{{ edicion.corte|fecha_larga|capitalize }} · {{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}</p>
+      </div>
+      <nav class="intervalos" aria-label="Período">
+        <a href="{{ enlace_dia }}" {% if periodo == "dia" %}aria-current="page"{% endif %}>24 horas</a>
+        <a href="{{ enlace_semana }}" {% if periodo == "semana" %}aria-current="page"{% endif %}>7 días</a>
+      </nav>
+    </div>
+
+    <ol class="ranking">
+      {% for tema in vista.temas[:VISIBLES] %}
+        <li>
+          <details {% if loop.first %}open{% endif %}>
+            <summary>
+              <span class="puesto">{{ loop.index }}</span>
+              <span class="nombre">{{ tema.nombre }}</span>
+              <span class="cuenta">{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}</span>
+              <span class="barra" aria-hidden="true"><i style="width: {{ tema.proporcion }}%"></i></span>
+            </summary>
+            <div class="desplegado">
+              {{ resumen(tema.resumen, edicion.corte) }}
+              <ul class="noticias">{% for nota in tema.notas[:3] %}{{ noticia(nota) }}{% endfor %}</ul>
+              <a class="enlace" href="{{ url_for('tema', clave=tema.id) }}">{% if tema.notas|length > 3 %}Ver todas las notas del tema{% else %}Ver la página del tema{% endif %}</a>
+            </div>
+          </details>
+        </li>
+      {% endfor %}
+    </ol>
+
+    {% set otros = vista.temas[VISIBLES:] %}
+    {% if otros %}
+      <details class="otros">
+        <summary>{% if otros|length == 1 %}Otro tema con menos cobertura{% else %}Otros {{ otros|length }} temas con menos cobertura{% endif %}</summary>
+        <ul>
+          {% for tema in otros %}
+            <li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }}</a> <span>{{ plural(tema.notas|length, "nota") }}</span></li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+  </section>
+
+  <aside>
+    <section>
+      <h2>Cómo leer la lista</h2>
+      <p>La barra compara cuántas notas tuvo cada tema. Tocá un tema para leer el resumen y abrir las noticias en el medio que las publicó.</p>
+      <p>El orden refleja la atención de la prensa. <a class="enlace" href="{{ url_for('sobre') }}#metodo">Cómo se hace</a></p>
+    </section>
+
+    <section>
+      <h2>Sobre esta edición</h2>
+      <p>{{ edicion.estado }}, con cierre a las {{ edicion.corte|hora }}. Se revisaron {{ edicion.revisados }} de {{ edicion.previstos }} medios.</p>
+      {% if periodo == "semana" and vista.cantidad > 1 and vista.ultimas_24 * 2 > vista.cantidad %}
+        <p>{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>
+      {% endif %}
+      {% if edicion.observacion %}
+        <details class="alcance"><summary>Alcance del relevamiento</summary><p>{{ edicion.observacion }}</p></details>
+      {% endif %}
+    </section>
+
+    {% set previas = ediciones|rejectattr("dia_id", "equalto", edicion.dia_id)|list %}
+    {% if previas %}
+      <section>
+        <h2>{% if ultima %}Días anteriores{% else %}Otros días{% endif %}</h2>
+        <ul class="dias">
+          {% for otra in previas[:4] %}
+            <li><a href="{{ url_for('edicion_dia', dia=otra.dia_id) }}"><b>{{ otra.corte|fecha_corta }}</b> {{ otra.dia.temas[0].nombre }}</a></li>
+          {% endfor %}
+        </ul>
+        <a class="enlace" href="{{ url_for('archivo') }}">Ver el archivo</a>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+
+{% if ultima and piezas %}
+  <section class="banda" aria-labelledby="titulo-lecturas">
+    <div class="ancho">
+      <div class="encabezado">
+        <h2 id="titulo-lecturas">Informes y editoriales</h2>
+        <a class="enlace" href="{{ url_for('indice') }}">Ver todas las publicaciones</a>
+      </div>
+      <div class="tarjetas">{% for pieza in piezas[:3] %}{{ tarjeta(pieza) }}{% endfor %}</div>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

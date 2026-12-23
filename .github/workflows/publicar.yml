@@ -1,0 +1,78 @@
+# Actualiza y publica el sitio. Queda en espera hasta que exista el secreto SINTESIS_ENLACE.
+name: Publicar Síntesis
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:                   # Horario UTC. Córdoba tiene tres horas menos.
+    - cron: "40 13 * * *"     # 10:40
+    - cron: "40 15 * * *"     # 12:40
+    - cron: "40 21 * * *"     # 18:40, con control de atrasos
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  configuracion:
+    runs-on: ubuntu-latest
+    outputs:
+      lista: ${{ steps.secreto.outputs.lista }}
+    steps:
+      - id: secreto
+        env:
+          ENLACE: ${{ secrets.SINTESIS_ENLACE }}
+        run: |
+          if [ -n "$ENLACE" ]; then
+            echo "lista=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Falta el secreto SINTESIS_ENLACE. El sitio se publica cuando lo cargues."
+          fi
+
+  publicar:
+    needs: configuracion
+    if: needs.configuracion.outputs.lista == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: pip install -r requirements.txt
+      - name: Probar
+        if: github.event_name != 'schedule'
+        run: python -m unittest discover -s tests
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Armar el sitio
+        run: python exportar.py
+        env:
+          SINTESIS_ENLACE: ${{ secrets.SINTESIS_ENLACE }}
+          SINTESIS_SITIO: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Publicar
+        id: despliegue
+        uses: actions/deploy-pages@v4
+
+      # Va al final: el sitio ya está publicado y GitHub manda un correo si algo quedó pendiente.
+      - name: Controlar
+        if: github.event_name != 'schedule' || github.event.schedule == '40 21 * * *'
+        run: python exportar.py --controlar
+        env:
+          SINTESIS_ENLACE: ${{ secrets.SINTESIS_ENLACE }}

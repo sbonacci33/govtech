@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set seccion = "archivo" %}
+{% block titulo %}Archivo · Síntesis{% endblock %}
+{% block descripcion %}Las ediciones diarias de la agenda de los medios de Córdoba.{% endblock %}
+{% block contenido %}
+<div class="ancho lectura">
+  <h1>Archivo</h1>
+  <p class="bajada">Todas las ediciones, con el tema que más cobertura tuvo cada día.</p>
+  <ul class="ediciones">
+    {% for e in ediciones %}
+      <li><a href="{{ url_for('edicion_dia', dia=e.dia_id) }}">
+        <span class="dato">{{ e.corte|fecha_larga|capitalize }}</span>
+        <b>{{ e.dia.temas[0].nombre }}</b>
+        <span class="dato">{{ plural(e.dia.cantidad, "nota") }} de {{ plural(e.dia.medios, "medio") }} · {{ e.estado }}</span>
+      </a></li>
+    {% else %}<li>Las ediciones van a aparecer acá.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

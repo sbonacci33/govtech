@@ -1,12 +1,16 @@
-"""Los informes y editoriales son independientes de los cortes de prensa."""
+"""Informes y editoriales. Cada uno es un archivo de texto en la carpeta publicaciones."""
 
 import re
 import tomllib
+import unicodedata
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from markdown import markdown
+
 PUBLICACIONES = Path(__file__).resolve().parent / "publicaciones"
+TIPOS = {"informes": "Informe", "editoriales": "Editorial"}
 
 
 def enlace_valido(enlace):
@@ -14,35 +18,46 @@ def enlace_valido(enlace):
     return url.scheme == "https" and url.hostname and not url.username and not url.password
 
 
-def leer_texto(ruta):
-    with ruta.open("rb") as archivo:
-        entrada = tomllib.load(archivo)
-
-    if not re.fullmatch(r"[a-z0-9-]+", ruta.stem):
-        raise ValueError(f"Revisá el nombre de archivo de {ruta}.")
-    if type(entrada["fecha"]) is not date:
-        raise ValueError(f"Escribí la fecha sin comillas en {ruta}.")
+def leer(ruta):
+    # «utf-8-sig» acepta los archivos que guarda el Bloc de notas de Windows.
+    entrada = tomllib.loads(ruta.read_text(encoding="utf-8-sig"))
     for clave in ("titulo", "bajada", "texto"):
-        if not entrada[clave].strip():
-            raise ValueError(f"Falta {clave} en {ruta}.")
-    if "pdf" in entrada and not enlace_valido(entrada["pdf"]):
-        raise ValueError(f"Revisá el enlace al PDF en {ruta}.")
+        if not str(entrada.get(clave, "")).strip():
+            raise ValueError(f"falta el campo «{clave}»")
+    dia = entrada.get("fecha")
+    if type(dia) is not date:
+        try:
+            dia = date.fromisoformat(str(dia))
+        except ValueError:
+            raise ValueError("la fecha tiene que ser AAAA-MM-DD") from None
+    if entrada.get("pdf") and not enlace_valido(entrada["pdf"]):
+        raise ValueError("el enlace al PDF tiene que empezar con https://")
     for fuente in entrada.get("fuentes", []):
-        if not enlace_valido(fuente["url"]) or not fuente["nombre"].strip():
-            raise ValueError(f"Revisá las fuentes de {ruta}.")
+        if not enlace_valido(fuente.get("url", "")) or not fuente.get("nombre", "").strip():
+            raise ValueError("cada fuente necesita un nombre y un enlace https://")
 
-    entrada["id"] = f"{ruta.parent.name}-{ruta.stem}"
-    entrada["fecha"] = entrada["fecha"].isoformat()
-    entrada["parrafos"] = [p.strip() for p in entrada["texto"].split("\n\n") if p.strip()]
-    return entrada
-
-
-def archivo(seccion, raiz=PUBLICACIONES):
-    """Una primera publicación propia reemplaza las muestras de esa sección."""
-    entradas = [leer_texto(ruta) for ruta in (raiz / seccion).glob("*.toml")]
-    propias = [item for item in entradas if not item.get("muestra")]
-    return sorted(propias or entradas, key=lambda item: (item["fecha"], item["id"]), reverse=True)
+    nombre = unicodedata.normalize("NFKD", ruta.stem).encode("ascii", "ignore").decode().lower()
+    return {**entrada, "fecha": dia.isoformat(), "seccion": ruta.parent.name,
+            "tipo": TIPOS[ruta.parent.name],
+            "id": re.sub(r"[^a-z0-9]+", "-", nombre).strip("-") or "sin-nombre",
+            "html": markdown(entrada["texto"].strip(), extensions=["tables"])}
 
 
-def publicaciones():
-    return {nombre: archivo(nombre) for nombre in ("informes", "editoriales")}
+def publicaciones(muestras, raiz=PUBLICACIONES):
+    """Devuelve las piezas, de la más nueva a la más vieja, y los avisos de las que no se pueden leer.
+
+    Los textos de muestra acompañan a los datos de muestra. Con datos reales quedan ocultos.
+    """
+    entradas, avisos = [], []
+    for seccion in TIPOS:
+        for ruta in sorted((raiz / seccion).glob("*.toml")):
+            try:
+                entrada = leer(ruta)
+            except (ValueError, OSError) as error:  # TOMLDecodeError es un ValueError.
+                avisos.append(f"{seccion}/{ruta.name}: {error}")
+                continue
+            if muestras or not entrada.get("muestra"):
+                entradas.append(entrada)
+    propias = {e["seccion"] for e in entradas if not e.get("muestra")}
+    entradas = [e for e in entradas if not (e.get("muestra") and e["seccion"] in propias)]
+    return sorted(entradas, key=lambda e: (e["fecha"], e["id"]), reverse=True), avisos

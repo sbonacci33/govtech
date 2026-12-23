@@ -1,11 +1,21 @@
-"""Entrada de solo lectura. El navegador nunca recibe acceso a Google Drive."""
+"""Lee la planilla y separa las filas útiles de las que hay que corregir.
 
+Una fila con un error queda afuera y deja un aviso. El resto de la edición sigue en pie.
+"""
+
+import json
+import re
+import unicodedata
 from datetime import datetime, timedelta
-from urllib.parse import quote
+from urllib.error import URLError
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 
-from agenda import FECHA, exigir
+FECHA = "%Y-%m-%d %H:%M"
+FORMATOS = (FECHA, "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S",
+            "%d/%m/%Y %H:%M", "%d/%m/%Y %H:%M:%S")
 
-# Encabezados mínimos. El orden de las columnas puede cambiar.
+# Encabezados necesarios. El orden de las columnas puede cambiar y puede haber otras.
 COLUMNAS = {
     "Medios": "medio_id medio dominio activo sede_o_alcance",
     "Temas": "tema_id tema area",
@@ -13,81 +23,154 @@ COLUMNAS = {
     "Fichas": "hasta horas tema_id resumen fuentes estado",
     "Cortes": "hasta previstos revisados estado",
 }
+ESTADOS = {"muestra": "Edición de muestra", "piloto": "Muestra piloto",
+           "cerrado": "Relevamiento completo", "parcial": "Cobertura parcial"}
 
 
-def leer_google(identificador):
-    import google.auth
-    from google.auth.exceptions import GoogleAuthError
-    from google.auth.transport.requests import AuthorizedSession
-    from requests.exceptions import RequestException
-
-    url = ("https://sheets.googleapis.com/v4/spreadsheets/"
-           + quote(identificador, safe="") + "/values:batchGet")
-    parametros = {
-        "ranges": [f"'{nombre}'!A:K" for nombre in COLUMNAS],
-        "valueRenderOption": "UNFORMATTED_VALUE",
-        "dateTimeRenderOption": "SERIAL_NUMBER",
-    }
+def descargar(enlace):
+    """Pide las cinco pestañas al puente de Apps Script (planilla/puente.gs)."""
     try:
-        credenciales, _ = google.auth.default(
-            scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"]
-        )
-        with AuthorizedSession(credenciales) as sesion:
-            respuesta = sesion.get(url, params=parametros, timeout=20)
-            respuesta.raise_for_status()
-            bloques = respuesta.json()["valueRanges"]
-    except (GoogleAuthError, RequestException) as error:
-        raise RuntimeError("No se pudo leer la planilla.") from error
-    return {nombre: bloque["values"] for nombre, bloque in zip(COLUMNAS, bloques, strict=True)}
+        with urlopen(Request(enlace, headers={"User-Agent": "Sintesis"}), timeout=45) as respuesta:
+            tablas = json.loads(respuesta.read().decode("utf-8"))
+    except (URLError, TimeoutError) as error:
+        raise RuntimeError("El puente de la planilla no respondió.") from error
+    except ValueError as error:
+        raise RuntimeError("El puente no devolvió datos. Revisá que la implementación de "
+                           "Apps Script permita el acceso a cualquier usuario.") from error
+    if not isinstance(tablas, dict) or "error" in tablas:
+        raise RuntimeError("El puente informó un error. Revisá el identificador de la planilla.")
+    return tablas
+
+
+def texto(valor):
+    if valor is None:
+        return ""
+    if isinstance(valor, bool):
+        return "si" if valor else "no"
+    if isinstance(valor, float) and valor.is_integer():
+        valor = int(valor)
+    return str(valor).strip()
+
+
+def palabra(valor):
+    """Compara estados sin distinguir mayúsculas ni tildes: «Sí», «SI» y VERDADERO valen igual."""
+    sin_tildes = unicodedata.normalize("NFKD", texto(valor)).encode("ascii", "ignore").decode()
+    limpio = sin_tildes.casefold()
+    return "si" if limpio in {"true", "verdadero"} else limpio
 
 
 def fecha(valor):
-    if isinstance(valor, (float, int)):
+    if isinstance(valor, (int, float)) and not isinstance(valor, bool):
         # Google guarda las fechas de la hoja en días desde el 30/12/1899.
-        instante = datetime(1899, 12, 30) + timedelta(seconds=round(valor * 86400))
-    else:
-        instante = datetime.strptime(str(valor).strip(), FECHA)
-    return instante.strftime(FECHA)
-
-
-def filas(tablas, nombre):
-    titulos, *contenido = tablas[nombre]
-    exigir(set(COLUMNAS[nombre].split()) <= set(titulos), f"Revisá las columnas de {nombre}.")
-    for fila in contenido:
-        if fila and fila[0] != "":
-            yield dict(zip(titulos, fila + [""] * len(titulos)))
-
-
-def cortes_disponibles(tablas):
-    return sorted(
-        (fecha(c["hasta"]) for c in filas(tablas, "Cortes")
-         if c["estado"] in {"piloto", "parcial", "cerrado"}), reverse=True
-    )
-
-
-def adaptar(tablas, cierre):
-    cortes = [c for c in filas(tablas, "Cortes") if fecha(c["hasta"]) == cierre]
-    exigir(len(cortes) == 1, "Cierre repetido o inexistente.")
-    corte = cortes[0]
-    medios = {
-        m["medio_id"]: {"nombre": m["medio"], "dominio": m["dominio"], "sede": m["sede_o_alcance"]}
-        for m in filas(tablas, "Medios") if m["activo"] == "si"
-    }
-    exigir(len(medios) == int(corte["previstos"]), "El panel no coincide con el cierre.")
-    temas = {t["tema_id"]: {"nombre": t["tema"], "area": t["area"]}
-             for t in filas(tablas, "Temas")}
-    notas = [
-        {"id": n["nota_id"], "fecha": fecha(n["publicada"]), "medio": n["medio_id"],
-         "titulo": n["titulo"], "url": n["url"], "tema": n["tema_id"]}
-        for n in filas(tablas, "Notas")
-        if (n["lectura"], n["verificada"], n["estado"]) == ("completa", "si", "incluida")
-    ]
-    for f in filas(tablas, "Fichas"):
-        if f["estado"] not in {"revisada", "una fuente"} or fecha(f["hasta"]) != cierre:
+        return (datetime(1899, 12, 30) + timedelta(seconds=round(valor * 86400))).strftime(FECHA)
+    for formato in FORMATOS:
+        try:
+            return datetime.strptime(texto(valor), formato).strftime(FECHA)
+        except ValueError:
             continue
-        periodo = {24: "dia", 168: "semana"}[int(f["horas"])]
-        tema = temas[f["tema_id"]]
-        exigir(periodo not in tema, "Hay una ficha repetida.")
-        tema[periodo] = {"texto": f["resumen"], "fuentes": f["fuentes"].split("|")}
-    return {"corte": cierre, "estado": corte["estado"], "revisados": int(corte["revisados"]),
-            "medios": medios, "notas": notas, "temas": temas}
+    raise ValueError(f"fecha ilegible «{texto(valor)}»")
+
+
+def exigir(condicion, mensaje):
+    if not condicion:
+        raise ValueError(mensaje)
+
+
+def comprobar_url(enlace, dominio):
+    url = urlsplit(enlace)
+    anfitrion = url.hostname or ""
+    exigir(
+        url.scheme == "https" and not url.username and not url.password and not url.port
+        and (anfitrion == dominio or anfitrion.endswith("." + dominio))
+        and url.path.strip("/") and "\\" not in enlace,
+        "el enlace no corresponde al medio",
+    )
+    # Dos enlaces con distinto rastreo publicitario representan la misma nota.
+    parametros = sorted(p for p in url.query.split("&") if p
+                        and not p.startswith(("utm_", "gclid=", "fbclid=")))
+    return anfitrion.removeprefix("www."), url.path.rstrip("/"), tuple(parametros)
+
+
+def limpiar(tablas):
+    """Devuelve los datos listos para contar y la lista de avisos para corregir la planilla."""
+    avisos = []
+
+    def recorrer(nombre, convertir):
+        titulos, *contenido = tablas.get(nombre) or [[]]
+        titulos = [texto(t).casefold() for t in titulos]
+        faltan = set(COLUMNAS[nombre].split()) - set(titulos)
+        exigir(not faltan, f"A la pestaña {nombre} le faltan columnas: {', '.join(sorted(faltan))}.")
+        for numero, fila in enumerate(contenido, start=2):
+            if not any(texto(celda) for celda in fila):
+                continue
+            try:
+                convertir(dict(zip(titulos, list(fila) + [""] * len(titulos))))
+            except ValueError as error:
+                avisos.append(f"{nombre}, fila {numero}: {error}.")
+
+    medios, temas, notas, fichas, cortes = {}, {}, {}, [], {}
+    enlaces = set()
+
+    def medio(f):
+        clave = texto(f["medio_id"])
+        exigir(clave and texto(f["medio"]) and texto(f["dominio"]), "faltan datos del medio")
+        exigir(clave not in medios, f"medio repetido «{clave}»")
+        medios[clave] = {"nombre": texto(f["medio"]), "sede": texto(f["sede_o_alcance"]),
+                         "dominio": texto(f["dominio"]).casefold().removeprefix("www."),
+                         "activo": palabra(f["activo"]) == "si"}
+
+    def tema(f):
+        clave = texto(f["tema_id"])
+        # La clave forma parte de la dirección de la página del tema.
+        exigir(re.fullmatch(r"[A-Za-z0-9_-]+", clave), f"clave de tema inválida «{clave}»")
+        exigir(texto(f["tema"]), f"el tema «{clave}» no tiene nombre")
+        exigir(clave not in temas, f"tema repetido «{clave}»")
+        temas[clave] = {"id": clave, "nombre": texto(f["tema"]), "area": texto(f["area"])}
+
+    def nota(f):
+        if (palabra(f["lectura"]), palabra(f["verificada"]), palabra(f["estado"])) != (
+                "completa", "si", "incluida"):
+            return
+        clave, origen = texto(f["nota_id"]), texto(f["medio_id"])
+        exigir(clave and texto(f["titulo"]), "falta el identificador o el título")
+        exigir(origen in medios, f"medio desconocido «{origen}»")
+        exigir(texto(f["tema_id"]) in temas, f"tema desconocido «{texto(f['tema_id'])}»")
+        url = comprobar_url(texto(f["url"]), medios[origen]["dominio"])
+        exigir(clave not in notas and url not in enlaces, f"nota repetida «{clave}»")
+        publicada = fecha(f["publicada"])
+        entrada = {"id": clave, "fecha": publicada, "fecha_dia": publicada[:10], "medio": origen,
+                   "nombre_medio": medios[origen]["nombre"], "titulo": texto(f["titulo"]),
+                   "url": texto(f["url"]), "tema": texto(f["tema_id"])}
+        enlaces.add(url)
+        notas[clave] = entrada
+
+    def ficha(f):
+        if palabra(f["estado"]) not in {"revisada", "una fuente"}:
+            return
+        fuentes = {p.strip() for p in re.split(r"[|,;]", texto(f["fuentes"])) if p.strip()}
+        exigir(texto(f["resumen"]) and fuentes, "la ficha no tiene resumen o fuentes")
+        fichas.append({"hasta": fecha(f["hasta"]), "tema": texto(f["tema_id"]),
+                       "horas": texto(f["horas"]), "texto": texto(f["resumen"]), "fuentes": fuentes})
+
+    def corte(f):
+        estado = palabra(f["estado"])
+        if estado not in ESTADOS:
+            if estado != "abierto":
+                raise ValueError(f"estado de corte desconocido «{texto(f['estado'])}»")
+            return
+        cierre = fecha(f["hasta"])
+        exigir(cierre[:10] not in cortes, f"hay dos cortes del {cierre[:10]}")
+        try:
+            previstos, revisados = int(texto(f["previstos"])), int(texto(f["revisados"]))
+        except ValueError:
+            raise ValueError("la cantidad de medios no es un número") from None
+        exigir(0 < revisados <= previstos, "la cantidad de medios revisados no cierra")
+        exigir(revisados == previstos or estado != "cerrado", "un corte cerrado tiene medios sin revisar")
+        cortes[cierre[:10]] = {"corte": cierre, "estado": ESTADOS[estado], "previstos": previstos,
+                               "revisados": revisados, "observacion": texto(f.get("observacion"))}
+
+    for nombre, convertir in (("Medios", medio), ("Temas", tema), ("Notas", nota),
+                              ("Fichas", ficha), ("Cortes", corte)):
+        recorrer(nombre, convertir)
+    return {"medios": medios, "temas": temas, "notas": list(notas.values()),
+            "fichas": fichas, "cortes": cortes}, avisos

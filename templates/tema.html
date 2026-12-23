@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_piezas.html" import resumen, noticia with context %}
+{% set seccion = "agenda" %}
+{% block titulo %}{{ tema.nombre }} · Síntesis{% endblock %}
+{% block descripcion %}{% if tema.resumen %}{{ tema.resumen.texto }}{% else %}Las notas de los medios de Córdoba sobre {{ tema.nombre }}.{% endif %}{% endblock %}
+{% block contenido %}
+<article class="ancho lectura">
+  <p><a class="volver" href="{{ url_for('inicio') }}">Agenda</a></p>
+  {% if tema.area %}<p class="rotulo">{{ tema.area }}</p>{% endif %}
+  <h1>{{ tema.nombre }}</h1>
+  <p class="dato">{{ plural(tema.notas|length, "nota") }} de {{ plural(tema.medios, "medio") }}
+    {%- set primera, ultima = tema.notas[-1].fecha|fecha_corta, tema.notas[0].fecha|fecha_corta %}
+    {%- if primera == ultima %}, {{ ultima }}{% else %}, del {{ primera }} al {{ ultima }}{% endif %}</p>
+  {{ resumen(tema.resumen) }}
+
+  <h2>Las noticias, de la más reciente a la más antigua</h2>
+  {% for dia, notas in tema.notas|groupby(attribute="fecha_dia")|reverse %}
+    <h3 class="dia">{{ dia|fecha_larga|capitalize }}</h3>
+    <ul class="noticias">{% for nota in notas %}{{ noticia(nota) }}{% endfor %}</ul>
+  {% endfor %}
+</article>
+{% endblock %}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  {% set titulo %}{% block titulo %}Síntesis · La agenda de los medios de Córdoba{% endblock %}{% endset %}
+  {% set descripcion %}{% block descripcion %}Qué temas reciben más cobertura en los medios de Córdoba, con un resumen de cada uno y enlaces a las noticias originales.{% endblock %}{% endset %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titulo }}</title>
+  <meta name="description" content="{{ descripcion }}">
+  <meta name="theme-color" content="#09111f">
+  <meta property="og:site_name" content="Síntesis">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:type" content="{% block tipo_og %}website{% endblock %}">
+  <meta property="og:title" content="{{ titulo }}">
+  <meta property="og:description" content="{{ descripcion }}">
+  {% if sitio %}
+    <link rel="canonical" href="{{ sitio }}{{ request.path }}">
+    <meta property="og:url" content="{{ sitio }}{{ request.path }}">
+    <meta property="og:image" content="{{ sitio }}/static/compartir.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
+  <link rel="icon" href="{{ url_for('static', filename='marca.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icono-192.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='app.webmanifest') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+  {% set seccion = seccion|default("") %}
+  {% macro marca() %}
+    <span class="marca">
+      <svg aria-hidden="true" viewBox="0 0 44 44" width="44" height="44">
+        <path fill="var(--rojo)" d="M5 21A16 16 0 0 1 21 5h17L22 21Z"/>
+        <path fill="var(--azul)" d="M39 23A16 16 0 0 1 23 39H6l16-16Z"/>
+        <circle cx="34.5" cy="16" r="4" fill="var(--sol)"/>
+      </svg>
+      Síntesis
+    </span>
+  {% endmacro %}
+
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <header class="cabecera">
+    <div class="ancho navegacion">
+      <a class="inicio" href="{{ url_for('inicio') }}" aria-label="Síntesis, ir al inicio">{{ marca() }}</a>
+      <nav aria-label="Secciones">
+        <a href="{{ url_for('inicio') }}" {% if seccion == "agenda" %}aria-current="page"{% endif %}>Agenda</a>
+        {% if piezas %}<a href="{{ url_for('indice') }}" {% if seccion == "publicaciones" %}aria-current="page"{% endif %}>Publicaciones</a>{% endif %}
+        <a href="{{ url_for('archivo') }}" {% if seccion == "archivo" %}aria-current="page"{% endif %}>Archivo</a>
+        <a href="{{ url_for('sobre') }}" {% if seccion == "sobre" %}aria-current="page"{% endif %}>Sobre</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">{% block contenido %}{% endblock %}</main>
+
+  <footer>
+    <div class="ancho pie">
+      <div>
+        {{ marca() }}
+        <p class="lema">¿Cuándo se vuelve política una conversación?</p>
+      </div>
+      <p>Un proyecto de <a href="{{ url_for('sobre') }}">Santiago Bonacci</a><br>Córdoba, Argentina</p>
+    </div>
+  </footer>
+</body>
+</html>

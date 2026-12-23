@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set seccion = "publicaciones" %}
+{% block titulo %}{{ pieza.titulo }} · Síntesis{% endblock %}
+{% block descripcion %}{{ pieza.bajada }}{% endblock %}
+{% block tipo_og %}article{% endblock %}
+{% block contenido %}
+<article class="ancho lectura">
+  <p><a class="volver" href="{{ url_for('indice') }}">Publicaciones</a></p>
+  <p class="rotulo">{{ pieza.tipo }} <span>{{ pieza.fecha|fecha_media }}{% if pieza.muestra %} · Muestra{% endif %}</span></p>
+  <h1>{{ pieza.titulo }}</h1>
+  <p class="bajada">{{ pieza.bajada }}</p>
+  {% if pieza.autor %}<p class="dato">Por {{ pieza.autor }}</p>{% endif %}
+  <div class="prosa">{{ pieza.html|safe }}</div>
+  {% if pieza.fuentes %}
+    <h2>Fuentes</h2>
+    <ul class="noticias">
+      {% for fuente in pieza.fuentes %}<li><a href="{{ fuente.url }}" target="_blank" rel="noopener"><span class="titular">{{ fuente.nombre }}</span></a></li>{% endfor %}
+    </ul>
+  {% endif %}
+  <p class="acciones">
+    {% if pieza.pdf %}<a class="boton" href="{{ pieza.pdf }}" target="_blank" rel="noopener">Abrir el PDF</a>
+    {% else %}<button class="boton" type="button" onclick="window.print()">Imprimir o guardar en PDF</button>{% endif %}
+  </p>
+</article>
+{% endblock %}

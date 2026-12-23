@@ -1,0 +1,30 @@
+{# Partes que se repiten en varias páginas. #}
+
+{% macro resumen(ficha, corte="") %}
+  {% if ficha %}
+    <p class="resumen">{{ ficha.texto }}</p>
+    {% if ficha.una_fuente or ficha.hasta != corte %}
+      <p class="nota-al-pie">
+        {%- if ficha.hasta != corte %}Resumen del {{ ficha.hasta|fecha_corta }}. {% endif %}
+        {%- if ficha.una_fuente %}Se basa en un solo medio.{% endif -%}
+      </p>
+    {% endif %}
+  {% endif %}
+{% endmacro %}
+
+{% macro noticia(nota) %}
+  <li>
+    <a href="{{ nota.url }}" target="_blank" rel="noopener">
+      <span class="titular">{{ nota.titulo }}</span>
+      <span class="origen"><b>{{ nota.nombre_medio }}</b> · {{ nota.fecha|fecha_corta }}, {{ nota.fecha|hora }}</span>
+    </a>
+  </li>
+{% endmacro %}
+
+{% macro tarjeta(pieza) %}
+  <article class="tarjeta">
+    <p class="rotulo">{{ pieza.tipo }} <span>{{ pieza.fecha|fecha_corta }}{% if pieza.muestra %} · Muestra{% endif %}</span></p>
+    <h3><a href="{{ url_for('pieza', seccion=pieza.seccion, clave=pieza.id) }}">{{ pieza.titulo }}</a></h3>
+    <p>{{ pieza.bajada }}</p>
+  </article>
+{% endmacro %}

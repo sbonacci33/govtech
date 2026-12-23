@@ -1,136 +1,149 @@
-"""Pruebas locales. No se hacen solicitudes de red ni se usan datos privados."""
+"""Pruebas locales. No hacen solicitudes de red ni usan datos privados."""
 
+import copy
 import json
-import os
-import tempfile
+import logging
 import unittest
 from datetime import datetime
-from pathlib import Path
 from unittest.mock import patch
 
+import app
 from agenda import preparar
-from app import BASE, create_app, hoja_en_cache
-from exportar import exportar
-from hoja import adaptar, cortes_disponibles, fecha
+from hoja import fecha, palabra
 
-
-def ejemplo():
-    return json.loads((BASE / "datos/ejemplo.json").read_text(encoding="utf-8"))
+CORTE = "2026-03-15 10:00"
 
 
 def tablas():
-    corte = "2026-03-15 10:00"
     return {
-        "Cortes": [
-            ["hasta", "previstos", "revisados", "estado"],
-            [corte, 1, 1, "cerrado"],
-            ["2026-03-16 10:00", 1, 0, "abierto"],
-        ],
-        "Medios": [
-            ["medio_id", "medio", "dominio", "activo", "sede_o_alcance"],
-            ["local", "Local", "example.org", "si", "Interior"],
-        ],
-        "Temas": [["tema_id", "tema", "area"], ["agua", "Red de agua", "Servicios"]],
-        "Notas": [
-            ["nota_id", "publicada", "medio_id", "titulo", "url",
-             "tema_id", "lectura", "verificada", "estado"],
-            ["a", "2026-03-14 10:00", "local", "Obras", "https://example.org/1",
-             "agua", "completa", "si", "incluida"],
-        ],
-        "Fichas": [
-            ["hasta", "horas", "tema_id", "resumen", "fuentes", "estado"],
-            [corte, 24, "agua", "Resumen diario", "a", "una fuente"],
-            [corte, 168, "agua", "Resumen semanal", "a", "una fuente"],
-        ],
+        "Cortes": [["hasta", "previstos", "revisados", "estado", "observacion"],
+                   ["2026-03-14 10:00", 1, 1, "cerrado", ""],
+                   [CORTE, 1, 1, "cerrado", "Alcance de prueba"],
+                   ["2026-03-16 10:00", 1, 0, "abierto", ""]],
+        "Medios": [["medio_id", "medio", "dominio", "activo", "sede_o_alcance"],
+                   ["local", "Local", "example.org", "si", "Interior"]],
+        "Temas": [["tema_id", "tema", "area"], ["agua", "Red de agua", "Servicios"], ["luz", "Luz", "Servicios"]],
+        "Notas": [["nota_id", "publicada", "medio_id", "titulo", "url", "tema_id", "lectura", "verificada", "estado"],
+                  nota("a", "2026-03-14 10:00"), nota("v", "2026-03-13 12:00")],
+        "Fichas": [["hasta", "horas", "tema_id", "resumen", "fuentes", "estado"],
+                   [CORTE, 24, "agua", "Resumen diario", "a", "una fuente"],
+                   [CORTE, 168, "agua", "Resumen semanal", "a|v", "una fuente"]],
     }
 
 
-class Conteo(unittest.TestCase):
-    def test_muestra(self):
-        datos = preparar(ejemplo())
-        self.assertEqual(datos["dia"]["cantidad"], 8)
-        self.assertEqual(datos["semana"]["cantidad"], 13)
-        self.assertEqual(datos["dia"]["temas"][0]["id"], "desempleo")
-        self.assertEqual(datos["semana"]["temas"][0]["medios"], 2)
-
-    def test_limites_y_estado(self):
-        hoja = tablas()
-        for indice, (hora, verificada) in enumerate([
-            ("2026-03-08 10:00", "si"), ("2026-03-15 10:00", "si"),
-            ("2026-03-15 08:00", "no"), ("2026-03-08 09:59", "si"),
-        ]):
-            hoja["Notas"].append([str(indice), hora, "local", "Obras",
-                                  f"https://example.org/b{indice}", "agua",
-                                  "completa", verificada, "incluida"])
-        self.assertEqual(cortes_disponibles(hoja), ["2026-03-15 10:00"])
-        datos = preparar(adaptar(hoja, "2026-03-15 10:00"))
-        self.assertEqual(datos["dia"]["cantidad"], 1)
-        self.assertEqual(datos["semana"]["cantidad"], 2)
-        self.assertTrue(datos["semana"]["temas"][0]["unaFuente"])
-
-    def test_fecha_nativa_de_sheets(self):
-        instante = datetime(2026, 3, 15, 10)
-        numero = (instante - datetime(1899, 12, 30)).total_seconds() / 86400
-        self.assertEqual(fecha(numero), "2026-03-15 10:00")
-
-    def test_duplicados_dominio_y_fuente(self):
-        datos = ejemplo()
-        nota = datos["notas"][0]
-        for url in ["https://example.org/noticia", nota["url"] + "?utm_source=correo"]:
-            datos["notas"].append(dict(nota, id="otra", url=url))
-            with self.assertRaises(ValueError):
-                preparar(datos)
-            datos["notas"].pop()
-        datos["temas"]["desempleo"]["dia"] = {"texto": "Texto", "fuentes": ["ajena"]}
-        with self.assertRaises(ValueError):
-            preparar(datos)
+def nota(clave, publicada, tema="agua", verificada="si", url=None, medio="local"):
+    return [clave, publicada, medio, "Obras", url or f"https://example.org/{clave}", tema,
+            "completa", verificada, "incluida"]
 
 
-class Web(unittest.TestCase):
+class ConPlanilla(unittest.TestCase):
     def setUp(self):
-        entorno = patch.dict(os.environ, {"SINTESIS_HOJA": "", "SINTESIS_ARCHIVO": ""})
-        entorno.start()
-        self.addCleanup(entorno.stop)
-        self.addCleanup(hoja_en_cache.cache_clear)
-        app = create_app()
-        app.testing = True
-        self.cliente = app.test_client()
+        self.hoja = tablas()
 
-    def test_paginas(self):
-        for ruta in ["/", "/radar", "/static/estilos.css", "/static/agenda.js", "/static/conversacion.webp"]:
-            with self.cliente.get(ruta) as respuesta:
-                self.assertEqual(respuesta.status_code, 200)
-        self.assertEqual(self.cliente.get("/?corte=inexistente").status_code, 404)
-        self.assertEqual(self.cliente.get("/api/datos").json["dia"]["cantidad"], 8)
-        self.assertEqual(self.cliente.post("/api/datos").status_code, 405)
+    def edicion(self):
+        self.todo = preparar(self.hoja)
+        return self.todo["ediciones"][0]
 
-    @patch("app.leer_google")
-    def test_hoja_privada_y_cache(self, leer):
-        os.environ["SINTESIS_HOJA"] = "identificador-reservado"
-        origen = tablas()
-        origen["Notas"][1][3] = "<script>externo()</script>"
-        leer.return_value = origen
-        doc = self.cliente.get("/").text
-        self.assertNotIn("identificador-reservado", doc)
-        self.assertNotIn("<script>externo()", doc)
-        self.assertIn("Resumen semanal", doc)
-        self.assertIn("Resumen diario", doc)
-        self.assertEqual(self.cliente.get("/api/datos").json["estado"], "Relevamiento completo")
-        leer.assert_called_once()
 
-    @patch("app.leer_google", side_effect=RuntimeError("interno"))
-    def test_no_sustituye_fallos_con_la_muestra(self, leer):
-        os.environ["SINTESIS_HOJA"] = "prueba"
-        respuesta = self.cliente.get("/")
-        self.assertEqual(respuesta.status_code, 503)
-        self.assertNotIn("Edición de muestra", respuesta.text)
-        self.assertNotIn("interno", respuesta.text)
+class Conteo(ConPlanilla):
+    def test_muestra(self):
+        todo = preparar(json.loads((app.BASE / "datos/ejemplo.json").read_text(encoding="utf-8")))
+        ultima = todo["ediciones"][0]
+        self.assertEqual((ultima["dia"]["cantidad"], ultima["semana"]["cantidad"]), (8, 13))
+        self.assertEqual(ultima["dia"]["temas"][0]["id"], "desempleo")
+        self.assertTrue(all(t["resumen"] for p in ("dia", "semana") for t in ultima[p]["temas"]))
+        self.assertEqual(todo["avisos"], [])
 
-    def test_html_sin_servidor(self):
-        with tempfile.TemporaryDirectory() as carpeta:
-            destino = Path(carpeta) / "informe.html"
-            exportar(destino)
-            html = destino.read_text(encoding="utf-8")
-            self.assertNotIn("/static/", html)
-            self.assertIn("data:image/svg+xml", html)
-            self.assertIn("window.print()", html)
+    def test_limites_de_la_ventana(self):
+        self.hoja["Notas"] += [nota("b", "2026-03-08 10:00"), nota("c", CORTE), nota("d", "2026-03-08 09:59")]
+        edicion = self.edicion()
+        self.assertEqual((edicion["dia"]["cantidad"], edicion["semana"]["cantidad"]), (1, 3))
+
+    def test_orden(self):
+        self.hoja["Notas"] += [nota("b", "2026-03-14 11:00", "luz"), nota("c", "2026-03-14 12:00", "luz")]
+        temas = self.edicion()["dia"]["temas"]
+        self.assertEqual([(t["id"], t["proporcion"]) for t in temas], [("luz", 100), ("agua", 50)])
+
+    def test_si_con_tilde_mayuscula_o_casilla(self):
+        for valor in ("Sí", "SI", "VERDADERO", True, "TRUE"):
+            self.assertEqual(palabra(valor), "si")
+        self.hoja["Notas"].append(nota("b", "2026-03-14 11:00", verificada="Sí"))
+        self.assertEqual(self.edicion()["dia"]["cantidad"], 2)
+
+    def test_fechas(self):
+        numero = (datetime(2026, 3, 15, 10) - datetime(1899, 12, 30)).total_seconds() / 86400
+        for valor in (numero, "2026-03-15 10:00", "2026-03-15 10:00:00", "15/03/2026 10:00"):
+            self.assertEqual(fecha(valor), CORTE)
+
+    def test_identificadores_numericos(self):
+        self.hoja["Notas"] = [self.hoja["Notas"][0], nota(1.0, "2026-03-14 11:00", url="https://example.org/1")]
+        self.hoja["Notas"][1][3] = 2027
+        self.hoja["Fichas"][1][4] = 1
+        tema = self.edicion()["dia"]["temas"][0]
+        self.assertEqual((tema["resumen"]["texto"], tema["notas"][0]["titulo"]), ("Resumen diario", "2027"))
+
+
+class FilasConErrores(ConPlanilla):
+    """Una fila mala queda afuera con su aviso y la edición sigue en pie."""
+
+    def test_filas_malas(self):
+        malas = [nota("m1", "ayer"), nota("m2", "2026-03-14 11:00", medio="otro"),
+                 nota("m3", "2026-03-14 11:00", tema="otro"),
+                 nota("m4", "2026-03-14 11:00", url="https://otro.com/x"),
+                 nota("m5", "2026-03-14 11:00", url="javascript:alert(1)"),
+                 nota("m6", "2026-03-14 11:00", url="https://example.org/a?utm_source=correo"),
+                 nota("a", "2026-03-14 11:00", url="https://example.org/otra")]
+        self.hoja["Notas"] += malas
+        self.hoja["Temas"].append(["../fuera", "Tema", "x"])
+        self.hoja["Cortes"].append(["2026-03-17 10:00", 1, 1, "Serrado", ""])
+        self.hoja["Cortes"].append([CORTE, 1, 1, "cerrado", ""])
+        self.assertEqual(self.edicion()["dia"]["cantidad"], 1)
+        self.assertEqual(len(self.todo["avisos"]), len(malas) + 3)
+        self.assertIn("Notas, fila 4: fecha ilegible «ayer».", self.todo["avisos"])
+
+    def test_tema_sin_resumen(self):
+        self.hoja["Notas"].append(nota("b", "2026-03-14 11:00", "luz"))
+        temas = {t["id"]: t for t in self.edicion()["dia"]["temas"]}
+        self.assertIsNone(temas["luz"]["resumen"])
+        self.assertIn("falta el resumen de «luz»", self.todo["avisos"][0])
+
+    def test_resumen_con_fuentes_ajenas_no_se_usa(self):
+        self.hoja["Fichas"] = [self.hoja["Fichas"][0], [CORTE, 24, "agua", "Texto", "a | v", "revisada"]]
+        edicion = self.edicion()
+        self.assertIsNone(edicion["dia"]["temas"][0]["resumen"])
+        self.assertEqual(edicion["semana"]["temas"][0]["resumen"]["texto"], "Texto")
+
+    def test_la_semana_usa_resumenes_diarios(self):
+        self.hoja["Fichas"].pop()
+        self.assertEqual(self.edicion()["semana"]["temas"][0]["resumen"]["texto"], "Resumen diario")
+
+    def test_corte_sin_notas_deja_el_anterior(self):
+        self.hoja["Cortes"].append(["2026-03-18 10:00", 1, 1, "cerrado", ""])
+        self.assertEqual(self.edicion()["dia_id"], "2026-03-15")
+
+    def test_cambios_en_el_panel_de_medios(self):
+        self.hoja["Medios"][1][3] = "no"
+        self.hoja["Medios"].append(["nuevo", "Nuevo", "nuevo.org", "si", "Capital"])
+        self.assertEqual(self.edicion()["dia"]["cantidad"], 1)
+        self.assertEqual([m["nombre"] for m in self.todo["medios"]], ["Nuevo"])
+
+    def test_planilla_sin_columnas_o_sin_cortes(self):
+        for pestana in ("Notas", "Cortes"):
+            hoja = copy.deepcopy(self.hoja)
+            hoja[pestana] = hoja[pestana][:1] if pestana == "Cortes" else [["otra"]]
+            with self.assertRaises(ValueError):
+                preparar(hoja)
+
+
+class Memoria(unittest.TestCase):
+    def test_conserva_la_ultima_lectura_buena(self):
+        memoria = app.Memoria()
+        with patch("app.cargar", return_value="buena") as cargar, patch("app.monotonic", return_value=1):
+            self.assertEqual([memoria.leer(None), memoria.leer(None)], ["buena"] * 2)
+            cargar.assert_called_once()
+        with patch("app.cargar", side_effect=RuntimeError("sin red")) as cargar, \
+                patch("app.monotonic", return_value=1000), self.assertLogs("prueba") as registro:
+            for _ in range(10):
+                self.assertEqual(memoria.leer(logging.getLogger("prueba")), "buena")
+            cargar.assert_called_once()
+        self.assertEqual(len(registro.output), 1)

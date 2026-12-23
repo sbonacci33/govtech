@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set seccion = "sobre" %}
+{% block titulo %}Sobre Síntesis{% endblock %}
+{% block descripcion %}Qué es Síntesis, cómo se arma la agenda y qué medios se siguen.{% endblock %}
+{% block contenido %}
+<div class="ancho lectura">
+  <h1>¿Cuándo se vuelve política una conversación?</h1>
+  <p class="bajada">Una demora en la parada del colectivo, una discusión sobre el trabajo, un reclamo que junta firmas en un barrio. Síntesis sigue el camino de esas historias hasta que llegan a los medios y se vuelven asuntos públicos.</p>
+  <div class="parrafos">
+    <p>Es un proyecto de Santiago Bonacci, comunicador y docente en Córdoba. La agenda muestra qué temas reciben más cobertura y permite leer las fuentes. Los informes y las editoriales analizan cómo se cuentan.</p>
+  </div>
+
+  <h2 id="metodo">Cómo se hace</h2>
+  <ol class="pasos">
+    <li><b>Reunimos las notas.</b> Seguimos noticias digitales sobre asuntos públicos de la ciudad y la provincia. Los temas nacionales entran cuando tienen consecuencias concretas en Córdoba.</li>
+    <li><b>Las agrupamos.</b> Cada nota verificada va a un solo tema. Si dos medios cubren el mismo hecho, son dos notas. Si un medio actualiza una nota, sigue siendo una.</li>
+    <li><b>Las ordenamos.</b> Primero va el tema con más notas. En un empate, el que aparece en más medios y después el más reciente.</li>
+    <li><b>Cerramos cada mañana.</b> El corte habitual es a las 10 h. La vista de 24 horas y la de 7 días cuentan hacia atrás desde ese momento.</li>
+  </ol>
+
+  <h2>Cómo leer los números</h2>
+  <div class="parrafos">
+    <p>Los números describen cuánta atención le dio la prensa a cada tema en los medios que seguimos. Para conocer audiencias, adhesión política o prioridades de la población hacen falta otros estudios, como las encuestas.</p>
+    <p>El relevamiento, los títulos y los resúmenes se hacen con asistencia de inteligencia artificial. Cada título enlaza a la noticia original, para que puedas comprobarla.</p>
+  </div>
+
+  {% if medios %}
+    <h2>Qué medios seguimos</h2>
+    <ul class="medios">{% for m in medios %}<li><b>{{ m.nombre }}</b> <span>{{ m.sede }}</span></li>{% endfor %}</ul>
+  {% endif %}
+
+  <h2>Contacto</h2>
+  <div class="parrafos"><p>Para proponer un tema o conversar sobre una investigación, los datos de contacto están en el perfil profesional de Santiago.</p></div>
+  <p class="acciones"><a class="boton" href="https://sbonacci.pythonanywhere.com/" target="_blank" rel="noopener">Perfil de Santiago Bonacci</a></p>
+</div>
+{% endblock %}
