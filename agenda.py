@@ -55,7 +55,7 @@ def preparar(tablas):
     """Arma todas las ediciones publicables, de la más nueva a la más vieja."""
     base, avisos = limpiar(tablas)
     ediciones = []
-    for dia, corte in sorted(base["cortes"].items(), reverse=True):
+    for dia, corte in sorted(base["cortes"].items(), key=lambda c: c[1]["corte"], reverse=True):
         edicion = {"dia_id": dia, **corte,
                    **{p: calcular_periodo(base, corte["corte"], p) for p in PERIODOS}}
         if edicion["dia"]["cantidad"]:

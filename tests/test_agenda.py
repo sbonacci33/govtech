@@ -117,6 +117,16 @@ class FilasConErrores(ConPlanilla):
         self.hoja["Fichas"].pop()
         self.assertEqual(self.edicion()["semana"]["temas"][0]["resumen"]["texto"], "Resumen diario")
 
+    def test_dos_cierres_en_un_dia(self):
+        self.hoja["Cortes"].append(["2026-03-15 22:00", 1, 1, "parcial", ""])
+        self.hoja["Notas"].append(nota("n", "2026-03-15 18:00"))
+        self.assertEqual(self.edicion()["dia_id"], "2026-03-15-2200")
+        self.assertEqual([e["dia_id"] for e in self.todo["ediciones"]][1], "2026-03-15")
+
+    def test_amp_es_la_misma_nota(self):
+        self.hoja["Notas"].append(nota("amp", "2026-03-14 11:00", url="https://example.org/a/amp"))
+        self.assertEqual(self.edicion()["dia"]["cantidad"], 1)
+
     def test_corte_sin_notas_deja_el_anterior(self):
         self.hoja["Cortes"].append(["2026-03-18 10:00", 1, 1, "cerrado", ""])
         self.assertEqual(self.edicion()["dia_id"], "2026-03-15")

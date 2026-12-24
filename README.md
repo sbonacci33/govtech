@@ -71,6 +71,8 @@ url = "https://example.org/nota"
 - **Los resúmenes son opcionales.** Alcanza con los de 24 horas de los diez temas con más notas. La vista semanal usa el resumen más reciente cuyas fuentes estén a la vista. Un tema sin resumen muestra sus notas.
 - **Conservá los identificadores** de temas y medios. Para dejar de seguir un medio, poné `no` en `activo`: sus notas anteriores se mantienen.
 
+- **Puede haber más de un corte por día.** El primero conserva la dirección con la fecha y los siguientes suman la hora: `/archivo/2026-12-23-2200/`.
+
 ### Regla de conteo
 
 Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.

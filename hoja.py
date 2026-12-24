@@ -88,7 +88,7 @@ def comprobar_url(enlace, dominio):
     # Dos enlaces con distinto rastreo publicitario representan la misma nota.
     parametros = sorted(p for p in url.query.split("&") if p
                         and not p.startswith(("utm_", "gclid=", "fbclid=")))
-    return anfitrion.removeprefix("www."), url.path.rstrip("/"), tuple(parametros)
+    return anfitrion.removeprefix("www."), url.path.rstrip("/").removesuffix("/amp"), tuple(parametros)
 
 
 def limpiar(tablas):
@@ -159,18 +159,24 @@ def limpiar(tablas):
                 raise ValueError(f"estado de corte desconocido «{texto(f['estado'])}»")
             return
         cierre = fecha(f["hasta"])
-        exigir(cierre[:10] not in cortes, f"hay dos cortes del {cierre[:10]}")
+        exigir(cierre not in cortes, f"corte repetido «{cierre}»")
         try:
             previstos, revisados = int(texto(f["previstos"])), int(texto(f["revisados"]))
         except ValueError:
             raise ValueError("la cantidad de medios no es un número") from None
         exigir(0 < revisados <= previstos, "la cantidad de medios revisados no cierra")
         exigir(revisados == previstos or estado != "cerrado", "un corte cerrado tiene medios sin revisar")
-        cortes[cierre[:10]] = {"corte": cierre, "estado": ESTADOS[estado], "previstos": previstos,
-                               "revisados": revisados, "observacion": texto(f.get("observacion"))}
+        cortes[cierre] = {"corte": cierre, "estado": ESTADOS[estado], "previstos": previstos,
+                          "revisados": revisados, "observacion": texto(f.get("observacion"))}
 
     for nombre, convertir in (("Medios", medio), ("Temas", tema), ("Notas", nota),
                               ("Fichas", ficha), ("Cortes", corte)):
         recorrer(nombre, convertir)
+    # El primer cierre del día usa la fecha como dirección. Los siguientes suman la hora.
+    por_dia = {}
+    for cierre in sorted(cortes):
+        dia = cierre[:10]
+        por_dia[f"{dia}-{cierre[11:].replace(':', '')}" if dia in por_dia else dia] = cortes[cierre]
+    cortes = por_dia
     return {"medios": medios, "temas": temas, "notas": list(notas.values()),
             "fichas": fichas, "cortes": cortes}, avisos

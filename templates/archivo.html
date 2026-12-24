@@ -9,7 +9,7 @@
   <ul class="ediciones">
     {% for e in ediciones %}
       <li><a href="{{ url_for('edicion_dia', dia=e.dia_id) }}">
-        <span class="dato">{{ e.corte|fecha_larga|capitalize }}</span>
+        <span class="dato">{{ e.corte|fecha_larga|capitalize }}, {{ e.corte|hora }}</span>
         <b>{{ e.dia.temas[0].nombre }}</b>
         <span class="dato">{{ plural(e.dia.cantidad, "nota") }} de {{ plural(e.dia.medios, "medio") }} · {{ e.estado }}</span>
       </a></li>
