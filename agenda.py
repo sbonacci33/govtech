@@ -26,12 +26,16 @@ def elegir_resumen(fichas, tema, periodo, corte, notas):
     return {"texto": ficha["texto"], "hasta": ficha["hasta"], "una_fuente": len(citados) == 1}
 
 
-def calcular_periodo(base, corte, periodo):
-    """Toma la ventana [corte - horas, corte) y ordena los temas por cobertura."""
+def calcular_periodo(base, corte, periodo, siguiente=None):
+    """Toma la ventana [corte - horas, corte) y ordena los temas por cobertura.
+
+    Una edición queda fija con el corte siguiente: las notas cargadas después no la modifican.
+    """
     cierre = datetime.strptime(corte, FECHA)
     desde = (cierre - timedelta(hours=PERIODOS[periodo])).strftime(FECHA)
     ayer = (cierre - timedelta(hours=24)).strftime(FECHA)
-    notas = sorted((n for n in base["notas"] if desde <= n["fecha"] < corte),
+    notas = sorted((n for n in base["notas"] if desde <= n["fecha"] < corte
+                    and not (siguiente and n["cargada"] >= siguiente)),
                    key=lambda n: n["fecha"], reverse=True)
     grupos = defaultdict(list)
     for nota in notas:
@@ -54,10 +58,11 @@ def calcular_periodo(base, corte, periodo):
 def preparar(tablas):
     """Arma todas las ediciones publicables, de la más nueva a la más vieja."""
     base, avisos = limpiar(tablas)
-    ediciones = []
+    ediciones, siguiente = [], None
     for dia, corte in sorted(base["cortes"].items(), key=lambda c: c[1]["corte"], reverse=True):
         edicion = {"dia_id": dia, **corte,
-                   **{p: calcular_periodo(base, corte["corte"], p) for p in PERIODOS}}
+                   **{p: calcular_periodo(base, corte["corte"], p, siguiente) for p in PERIODOS}}
+        siguiente = corte["corte"]
         if edicion["dia"]["cantidad"]:
             ediciones.append(edicion)
         else:

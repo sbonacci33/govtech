@@ -16,6 +16,7 @@ FORMATOS = (FECHA, "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S",
             "%d/%m/%Y %H:%M", "%d/%m/%Y %H:%M:%S")
 
 # Encabezados necesarios. El orden de las columnas puede cambiar y puede haber otras.
+# Son opcionales «observacion» en Cortes y «cargada» en Notas.
 COLUMNAS = {
     "Medios": "medio_id medio dominio activo sede_o_alcance",
     "Temas": "tema_id tema area",
@@ -140,7 +141,8 @@ def limpiar(tablas):
         publicada = fecha(f["publicada"])
         entrada = {"id": clave, "fecha": publicada, "fecha_dia": publicada[:10], "medio": origen,
                    "nombre_medio": medios[origen]["nombre"], "titulo": texto(f["titulo"]),
-                   "url": texto(f["url"]), "tema": texto(f["tema_id"])}
+                   "url": texto(f["url"]), "tema": texto(f["tema_id"]),
+                   "cargada": fecha(f["cargada"]) if texto(f.get("cargada")) else ""}
         enlaces.add(url)
         notas[clave] = entrada
 

@@ -123,6 +123,17 @@ class FilasConErrores(ConPlanilla):
         self.assertEqual(self.edicion()["dia_id"], "2026-03-15-2200")
         self.assertEqual([e["dia_id"] for e in self.todo["ediciones"]][1], "2026-03-15")
 
+    def test_una_edicion_pasada_queda_fija(self):
+        self.hoja["Cortes"].append(["2026-03-16 10:00", 1, 1, "cerrado", ""])
+        self.hoja["Notas"][0] = self.hoja["Notas"][0] + ["cargada"]
+        self.hoja["Notas"] += [nota("b", "2026-03-15 09:00") + ["2026-03-15 10:20"],
+                               nota("c", "2026-03-15 09:30") + ["2026-03-16 10:20"],
+                               nota("d", "2026-03-15 11:00") + ["2026-03-16 10:20"]]
+        ultima = self.edicion()
+        self.assertEqual((ultima["dia"]["cantidad"], ultima["semana"]["cantidad"]), (1, 5))
+        self.assertEqual(self.todo["ediciones"][1]["dia"]["cantidad"], 2)
+        self.assertEqual(len(self.todo["temas"]["agua"]["notas"]), 5)
+
     def test_amp_es_la_misma_nota(self):
         self.hoja["Notas"].append(nota("amp", "2026-03-14 11:00", url="https://example.org/a/amp"))
         self.assertEqual(self.edicion()["dia"]["cantidad"], 1)

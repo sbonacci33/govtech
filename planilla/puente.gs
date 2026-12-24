@@ -8,7 +8,7 @@ const PLANILLA = "PEGAR_ACA_EL_IDENTIFICADOR_DE_LA_PLANILLA";
 const COLUMNAS = {
   Medios: ["medio_id", "medio", "dominio", "activo", "sede_o_alcance"],
   Temas: ["tema_id", "tema", "area"],
-  Notas: ["nota_id", "publicada", "medio_id", "titulo", "url", "tema_id", "lectura", "verificada", "estado"],
+  Notas: ["nota_id", "publicada", "medio_id", "titulo", "url", "tema_id", "lectura", "verificada", "estado", "cargada"],
   Fichas: ["hasta", "horas", "tema_id", "resumen", "fuentes", "estado"],
   Cortes: ["hasta", "previstos", "revisados", "estado", "observacion"],
 };

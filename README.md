@@ -63,7 +63,7 @@ url = "https://example.org/nota"
 | --- | --- |
 | Medios | Identificador, nombre, dominio, actividad y sede |
 | Temas | Identificador estable, nombre y área |
-| Notas | Fecha y hora, medio, enlace, título, tema y verificación |
+| Notas | Fecha y hora, medio, enlace, título, tema, verificación y hora de carga (opcional) |
 | Fichas | Resumen por cierre y período (24 o 168 horas), con los identificadores de sus notas separados por `\|` |
 | Cortes | Fecha y hora de cierre, medios previstos y revisados, estado y observación |
 
@@ -75,7 +75,7 @@ url = "https://example.org/nota"
 
 ### Regla de conteo
 
-Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
+Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
 
 ## Probar en la computadora
 
