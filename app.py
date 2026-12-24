@@ -9,7 +9,7 @@ from time import monotonic
 
 from flask import Flask, abort, jsonify, redirect, render_template, url_for
 
-from agenda import VISIBLES, preparar
+from agenda import preparar
 from hoja import descargar
 from lecturas import publicaciones
 
@@ -86,7 +86,7 @@ def create_app(datos_fijos=None):
     memoria = Memoria(datos_fijos)
     app.jinja_env.filters.update(fecha_corta=fecha_corta, fecha_media=fecha_media,
                                  fecha_larga=fecha_larga, hora=hora)
-    app.jinja_env.globals.update(plural=plural, VISIBLES=VISIBLES)
+    app.jinja_env.globals.update(plural=plural)
 
     def datos():
         return memoria.leer(app.logger)
@@ -113,8 +113,7 @@ def create_app(datos_fijos=None):
         if not edicion:
             abort(404)
         return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=edicion[periodo],
-                               ultima=edicion is todo["ediciones"][0], ediciones=todo["ediciones"],
-                               medios=todo["medios"])
+                               ultima=edicion is todo["ediciones"][0])
 
     @app.get("/")
     def inicio():
