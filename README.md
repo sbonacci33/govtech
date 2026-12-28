@@ -63,18 +63,26 @@ url = "https://example.org/nota"
 | --- | --- |
 | Medios | Identificador, nombre, dominio, actividad y sede |
 | Temas | Identificador estable, nombre y área |
-| Notas | Fecha y hora, medio, enlace, título, tema, verificación y hora de carga (opcional) |
+| Notas | Fecha y hora, medio, enlace, título, tema, verificación, ubicación y hora de carga (las dos últimas son opcionales) |
 | Fichas | Resumen por cierre y período (24 o 168 horas), con los identificadores de sus notas separados por `\|` |
-| Cortes | Fecha y hora de cierre, medios previstos y revisados, estado y observación |
+| Cortes | Fecha y hora de cierre, medios previstos y revisados, estado y observación (opcional) |
 
 - **Una fila con errores queda afuera** y el resto se publica. Los avisos aparecen en el resumen de cada tarea de *Actions* y no en el sitio. Como el repositorio es público, esos avisos también lo son: nombran la fila y el motivo.
 - **Los resúmenes son opcionales.** Alcanza con los de 24 horas de los diez temas con más notas. La vista semanal usa el resumen más reciente cuyas fuentes estén a la vista. Un tema sin resumen muestra sus notas.
 - **Conservá los identificadores** de temas y medios. Para dejar de seguir un medio, poné `no` en `activo`: sus notas anteriores se mantienen.
 - **Puede haber más de un corte por día.** El de las 10 h usa la fecha como dirección, `/archivo/2026-12-23/`. Los demás suman la hora: `/archivo/2026-12-23-2200/`.
 
+- **Una reconstrucción se marca en la observación del corte.** Si empieza con «Reconstrucción», los gráficos la muestran con un arco de contorno.
+
 ### Regla de conteo
 
 Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
+
+### Territorio y evolución
+
+`territorio.py` lee la columna `ubicacion` y asigna cada nota a la capital, al interior, o a toda la provincia y varias zonas. «Córdoba» sola va a este último grupo, porque puede ser la ciudad o la provincia.
+
+`evolucion.py` compara las últimas 14 ediciones con la misma hora de cierre. Así cada una cuenta 24 horas distintas y ninguna nota se repite.
 
 ## Probar en la computadora
 
@@ -92,6 +100,12 @@ Abrí <http://127.0.0.1:5000/>. Sin configuración muestra una edición de ejemp
 SINTESIS_ENLACE=https://script.google.com/macros/s/…/exec
 ```
 
+También podés usar una copia de la planilla en un archivo JSON. Git ignora los `.json`, salvo el de ejemplo:
+
+```
+SINTESIS_ARCHIVO=datos/reales.json
+```
+
 Otros comandos:
 
 ```powershell
@@ -105,11 +119,18 @@ Otros comandos:
 | --- | --- |
 | Portada y ediciones anteriores | [templates/edicion.html](templates/edicion.html) |
 | Menú y pie | [templates/base.html](templates/base.html) |
+| Páginas de territorio y evolución | [templates/territorio.html](templates/territorio.html) y [templates/evolucion.html](templates/evolucion.html) |
+| Gráficos y piezas que se repiten | [templates/_piezas.html](templates/_piezas.html) |
 | Página de un tema | [templates/tema.html](templates/tema.html) |
 | Texto «Sobre» y metodología | [templates/sobre.html](templates/sobre.html) |
 | Colores, tamaños, celular e impresión | [static/estilos.css](static/estilos.css) |
 | Reglas de conteo y cantidad de temas en la portada | [agenda.py](agenda.py) |
+| Reglas de territorio y de evolución | [territorio.py](territorio.py) y [evolucion.py](evolucion.py) |
 | Lectura y limpieza de la planilla | [hoja.py](hoja.py) |
 | Horarios de actualización | [.github/workflows/publicar.yml](.github/workflows/publicar.yml) |
 
-Las tipografías se distribuyen con sus licencias en [static/fonts](static/fonts). La ilustración de [static/compartir.jpg](static/compartir.jpg) se generó con IA.
+## Diseño
+
+La página toma la recova del Cabildo de Córdoba: cada arco es una edición y su altura es la cantidad de notas. El verde viene de las sierras, el rosa del lapacho en flor y el fondo de las paredes blanqueadas. Los colores principales evitan los que suelen asociarse con un partido. Se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
+
+Las tipografías son Archivo y Manuale, de la fundidora argentina Omnibus-Type. Se distribuyen con sus licencias en [static/fonts](static/fonts).

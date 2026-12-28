@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_piezas.html" import recova, nota_de_arcos with context %}
+{% set seccion = "evolucion" %}
+{% block titulo %}Evolución de la agenda · Síntesis{% endblock %}
+{% block descripcion %}Cómo cambia, edición a edición, la cobertura de los temas en los medios de Córdoba.{% endblock %}
+
+{% macro grupo(titulo, series, claves={}) %}
+  <section class="bloque">
+    <h2>{{ titulo }}</h2>
+    <div class="series">
+      {% for nombre, arcos in series.items() %}
+        <figure>
+          <figcaption>{% if claves[nombre] %}<a href="{{ url_for('tema', clave=claves[nombre]) }}">{{ nombre }}</a>{% else %}{{ nombre }}{% endif %}</figcaption>
+          {{ recova(arcos, nombre ~ ", notas por edición") }}
+        </figure>
+      {% endfor %}
+    </div>
+    <details class="alcance">
+      <summary>Ver los números</summary>
+      <div class="tabla"><table>
+        <thead><tr><th scope="col">{{ "Tema" if claves else "Área" }}</th>{% for a in total %}<th scope="col">{{ a.corte|fecha_corta }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for nombre, arcos in series.items() %}<tr><th scope="row">{{ nombre }}</th>{% for a in arcos %}<td>{{ a.cantidad }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+    </details>
+  </section>
+{% endmacro %}
+
+{% block contenido %}
+<div class="ancho cuerpo">
+  <h1>Cómo cambia la agenda</h1>
+  {% if total|length > 1 %}
+    <p class="bajada">Qué temas y qué áreas ganan o pierden lugar en los medios de Córdoba de una edición a la siguiente.</p>
+    <p class="aclaracion">{{ nota_de_arcos(total) }} En rosa, la última edición. Dentro de cada grupo todos los gráficos usan la misma escala, así que las alturas se pueden comparar.</p>
+    {{ grupo("Los temas con más notas de la semana", temas, claves) }}
+    {{ grupo("Las áreas con más notas", areas) }}
+  {% else %}
+    <p class="bajada">Los gráficos aparecen a partir de la segunda edición con la misma hora de cierre.</p>
+  {% endif %}
+</div>
+{% endblock %}

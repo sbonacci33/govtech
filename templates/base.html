@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ titulo }}</title>
   <meta name="description" content="{{ descripcion }}">
-  <meta name="theme-color" content="#09111f">
+  <meta name="theme-color" content="#16382d">
   <meta property="og:site_name" content="Síntesis">
   <meta property="og:locale" content="es_AR">
   <meta property="og:type" content="{% block tipo_og %}website{% endblock %}">
@@ -29,20 +29,22 @@
   {% macro marca() %}
     <span class="marca">
       <svg aria-hidden="true" viewBox="0 0 44 44" width="44" height="44">
-        <path fill="var(--rojo)" d="M5 21A16 16 0 0 1 21 5h17L22 21Z"/>
-        <path fill="var(--azul)" d="M39 23A16 16 0 0 1 23 39H6l16-16Z"/>
-        <circle cx="34.5" cy="16" r="4" fill="var(--sol)"/>
+        <path class="uno" d="M5 21A16 16 0 0 1 21 5h17L22 21Z"/>
+        <path class="dos" d="M39 23A16 16 0 0 1 23 39H6l16-16Z"/>
+        <circle class="tres" cx="34.5" cy="16" r="4"/>
       </svg>
       Síntesis
     </span>
   {% endmacro %}
 
   <a class="saltar" href="#contenido">Ir al contenido</a>
-  <header class="cabecera">
+  <header>
     <div class="ancho navegacion">
       <a href="{{ url_for('inicio') }}" aria-label="Síntesis, ir al inicio">{{ marca() }}</a>
       <nav aria-label="Secciones">
         <a href="{{ url_for('inicio') }}" {% if seccion == "agenda" %}aria-current="page"{% endif %}>Agenda</a>
+        <a href="{{ url_for('pagina_territorio') }}" {% if seccion == "territorio" %}aria-current="page"{% endif %}>Territorio</a>
+        <a href="{{ url_for('pagina_evolucion') }}" {% if seccion == "evolucion" %}aria-current="page"{% endif %}>Evolución</a>
         {% if piezas %}<a href="{{ url_for('indice') }}" {% if seccion == "publicaciones" %}aria-current="page"{% endif %}>Publicaciones</a>{% endif %}
         <a href="{{ url_for('archivo') }}" {% if seccion == "archivo" %}aria-current="page"{% endif %}>Archivo</a>
         <a href="{{ url_for('sobre') }}" {% if seccion == "sobre" %}aria-current="page"{% endif %}>Sobre</a>

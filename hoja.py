@@ -11,12 +11,14 @@ from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+from territorio import ubicar
+
 FECHA = "%Y-%m-%d %H:%M"
 FORMATOS = (FECHA, "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S",
             "%d/%m/%Y %H:%M", "%d/%m/%Y %H:%M:%S")
 
 # Encabezados necesarios. El orden de las columnas puede cambiar y puede haber otras.
-# Son opcionales «observacion» en Cortes y «cargada» en Notas.
+# Son opcionales «observacion» en Cortes, y «cargada» y «ubicacion» en Notas.
 COLUMNAS = {
     "Medios": "medio_id medio dominio activo sede_o_alcance",
     "Temas": "tema_id tema area",
@@ -141,10 +143,12 @@ def limpiar(tablas):
         url = comprobar_url(texto(f["url"]), medios[origen]["dominio"])
         exigir(clave not in notas and url not in enlaces, f"nota repetida «{clave}»")
         publicada = fecha(f["publicada"])
+        lugar = texto(f.get("ubicacion"))
         entrada = {"id": clave, "fecha": publicada, "fecha_dia": publicada[:10], "medio": origen,
                    "nombre_medio": medios[origen]["nombre"], "titulo": texto(f["titulo"]),
                    "url": texto(f["url"]), "tema": texto(f["tema_id"]),
-                   "cargada": fecha(f["cargada"]) if texto(f.get("cargada")) else ""}
+                   "cargada": fecha(f["cargada"]) if texto(f.get("cargada")) else "",
+                   "lugar": lugar, "zona": ubicar(lugar)}
         enlaces.add(url)
         notas[clave] = entrada
 
@@ -172,8 +176,10 @@ def limpiar(tablas):
             raise ValueError("la cantidad de medios no es un número") from None
         exigir(0 < revisados <= previstos, "la cantidad de medios revisados no cierra")
         exigir(revisados == previstos or estado != "cerrado", "un corte cerrado tiene medios sin revisar")
+        observacion = texto(f.get("observacion"))
         cortes[clave] = {"corte": cierre, "estado": ESTADOS[estado], "previstos": previstos,
-                          "revisados": revisados, "observacion": texto(f.get("observacion"))}
+                         "revisados": revisados, "observacion": observacion,
+                         "reconstruida": palabra(observacion).startswith("reconstruccion")}
 
     for nombre, convertir in (("Medios", medio), ("Temas", tema), ("Notas", nota),
                               ("Fichas", ficha), ("Cortes", corte)):

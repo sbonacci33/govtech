@@ -4,12 +4,15 @@ import json
 import mimetypes
 import os
 import re
+from collections import Counter
 from datetime import date
 from pathlib import Path
 from time import monotonic
 
 from flask import Flask, abort, jsonify, render_template
 
+import evolucion
+import territorio
 from agenda import preparar, repartir
 from hoja import descargar
 from lecturas import publicaciones
@@ -64,7 +67,7 @@ class Memoria:
 
 
 def fecha_corta(valor):
-    return f"{int(valor[8:10])} {MESES[int(valor[5:7]) - 1][:3]}"
+    return f"{int(valor[8:10])}\u00a0{MESES[int(valor[5:7]) - 1][:3]}"
 
 
 def fecha_media(valor):
@@ -83,8 +86,17 @@ def primera_oracion(valor):
     return FIN_DE_ORACION.split(valor, maxsplit=1)[0].rstrip(".") + "."
 
 
+def sin_cortes(valor):
+    """Un espacio fijo evita que «32 °C» o «10 %» queden partidos entre dos renglones."""
+    return re.sub(r"(?<=\d) (?=[°%])", "\u00a0", valor)
+
+
 def plural(cantidad, palabra):
     return f"{cantidad} {palabra}{'' if cantidad == 1 else 's'}"
+
+
+def notas_de(vista):
+    return [n for t in vista["temas"] for n in t["notas"]]
 
 
 def create_app(datos_fijos=None):
@@ -93,7 +105,7 @@ def create_app(datos_fijos=None):
     memoria = Memoria(datos_fijos)
     app.jinja_env.filters.update(fecha_corta=fecha_corta, fecha_media=fecha_media,
                                  fecha_larga=fecha_larga, hora=hora,
-                                 primera_oracion=primera_oracion)
+                                 primera_oracion=primera_oracion, sin_cortes=sin_cortes)
     app.jinja_env.globals.update(plural=plural)
 
     def datos():
@@ -112,16 +124,22 @@ def create_app(datos_fijos=None):
         respuesta.headers["X-Content-Type-Options"] = "nosniff"
         return respuesta
 
+    def en_espera():
+        return render_template("error.html", titulo="Estamos actualizando la agenda",
+                               mensaje="Volvé a entrar en unos minutos."), 503
+
     def mostrar(dia, periodo):
         todo = datos()
         if not todo:
-            return render_template("error.html", titulo="Estamos actualizando la agenda",
-                                   mensaje="Volvé a entrar en unos minutos."), 503
+            return en_espera()
         edicion = next((e for e in todo["ediciones"] if dia in (None, e["dia_id"])), None)
         if not edicion:
             abort(404)
-        return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=edicion[periodo],
-                               partes=repartir(edicion[periodo]["temas"]),
+        vista = edicion[periodo]
+        return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=vista,
+                               partes=repartir(vista["temas"]),
+                               zonas=territorio.comparar(notas_de(vista), vista["temas"]),
+                               arcos=evolucion.notas_por_edicion(evolucion.recorrido(todo["ediciones"], edicion)),
                                ultima=edicion is todo["ediciones"][0])
 
     @app.get("/")
@@ -149,7 +167,38 @@ def create_app(datos_fijos=None):
         encontrado = (datos() or {}).get("temas", {}).get(clave)
         if not encontrado:
             abort(404)
-        return render_template("tema.html", tema=encontrado)
+        ediciones = datos()["ediciones"]
+        arcos = evolucion.serie(evolucion.recorrido(ediciones, ediciones[0]), evolucion.notas_del_tema(clave))
+        return render_template("tema.html", tema=encontrado, arcos=arcos)
+
+    @app.get("/territorio/")
+    def pagina_territorio():
+        todo = datos()
+        if not todo:
+            return en_espera()
+        edicion = todo["ediciones"][0]
+        notas = notas_de(edicion["semana"])
+        sedes = sorted({m["sede"] for m in todo["medios"]} - {"Córdoba", "Nacional"})
+        return render_template("territorio.html", edicion=edicion, sedes=sedes,
+                               zonas=territorio.comparar(notas, edicion["semana"]["temas"]),
+                               lugares=territorio.lugares_del_interior(notas)[:10])
+
+    @app.get("/evolucion/")
+    def pagina_evolucion():
+        todo = datos()
+        if not todo:
+            return en_espera()
+        edicion = todo["ediciones"][0]
+        tramo = evolucion.recorrido(todo["ediciones"], edicion)
+        temas = edicion["semana"]["temas"][:6]
+        areas = Counter()
+        for tema in (t for e in tramo for t in e["dia"]["temas"]):
+            areas[tema["area"]] += len(tema["notas"])
+        return render_template(
+            "evolucion.html", edicion=edicion, total=evolucion.notas_por_edicion(tramo),
+            claves={t["nombre"]: t["id"] for t in temas},
+            temas=evolucion.comparables(tramo, {t["nombre"]: evolucion.notas_del_tema(t["id"]) for t in temas}),
+            areas=evolucion.comparables(tramo, {a: evolucion.notas_del_area(a) for a, _ in areas.most_common(8) if a}))
 
     @app.get("/publicaciones/")
     def indice():

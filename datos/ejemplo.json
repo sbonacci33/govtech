@@ -1,6 +1,9 @@
 {
   "Cortes": [
     ["hasta", "previstos", "revisados", "estado", "observacion"],
+    ["2026-12-16 10:00", 4, 4, "muestra", "Selección acotada de notas públicas para probar el sitio."],
+    ["2026-12-17 10:00", 4, 4, "muestra", "Selección acotada de notas públicas para probar el sitio."],
+    ["2026-12-18 10:00", 4, 4, "muestra", "Selección acotada de notas públicas para probar el sitio."],
     ["2026-12-19 10:00", 4, 4, "muestra", "Selección acotada de notas públicas para probar el sitio."]
   ],
   "Medios": [
@@ -22,20 +25,20 @@
     ["dengue", "Vacunación contra el dengue", "Salud"]
   ],
   "Notas": [
-    ["nota_id", "publicada", "medio_id", "titulo", "url", "tema_id", "lectura", "verificada", "estado"],
-    ["n1", "2026-12-15 14:29", "cba", "Nuevos puntos de vacunación en la capital", "https://www.cba24n.com.ar/cordoba/cordoba-amplia-la-vacunacion-contra-el-dengue--ya-hay-36-centros-de-salud-habilitados_a6b217376bec679513430617e", "dengue", "completa", "si", "incluida"],
-    ["n2", "2026-12-16 08:42", "puntal", "El pedido de nuevas designaciones en Río Cuarto", "https://www.puntal.com.ar/tribunales/tribunalesaseguran-que-se-cubriran-cargos-agilizar-el-servicio-justicia-rio-cuarto-n270029", "vacantes", "completa", "si", "incluida"],
-    ["n3", "2026-12-17 06:00", "cadena", "Qué cambia con el régimen que aprobó Diputados", "https://www.cadena3.com/noticia/politica-y-economia/con-una-amplia-mayoria-diputados-convirtio-en-ley-el-nuevo-regimen-de-biocombustibles_622627", "combustibles", "completa", "si", "incluida"],
-    ["n4", "2026-12-17 06:02", "cba", "La industria local analiza la nueva ley", "https://www.cba24n.com.ar/argentina/festejo-en-cordoba-por-biocombustibles--diputados-lo-aprobo-y-es-ley_a6b2280ce9e55ded27610e8aa", "combustibles", "completa", "si", "incluida"],
-    ["n5", "2026-12-17 10:45", "cba", "Los reclamos detrás de la convocatoria sindical", "https://www.cba24n.com.ar/cordoba/-navidad-sin-hambre---gremios-de-cordoba-convocan-a-marchar-el-21-de-diciembre_a6b23e4ab814c4eae107cedd8", "movilizacion", "completa", "si", "incluida"],
-    ["n6", "2026-12-18 10:56", "eldoce", "El operativo vial y los ingresos por sector del estadio", "https://eldoce.tv/deportes/2026/12/18/accesos-estacionamientos-y-operativo-de-seguridad-para-la-final-belgrano-river-en-el-kempes/", "transito", "completa", "si", "incluida"],
-    ["n7", "2026-12-18 15:15", "puntal", "La carga de trabajo de los tribunales del sur provincial", "https://www.puntal.com.ar/poder-judicial/sistema-judicial-local-colapsado-este-ano-ingresaron-mas-11-mil-causas-y-se-resolvieron-900-n270201/amp", "vacantes", "completa", "si", "incluida"],
-    ["n8", "2026-12-18 15:31", "cba", "Las organizaciones que participarán de la marcha", "https://www.cba24n.com.ar/cordoba/-por-una-navidad-sin-hambre---el-movimiento-obrero-convoca-a-una-movilizacion-_a6b25787175bb3736653db3f5", "movilizacion", "completa", "si", "incluida"],
-    ["n9", "2026-12-18 17:02", "cadena", "Dónde se concentrarán los sindicatos el lunes", "https://www.cadena3.com/noticia/sociedad/los-gremios-de-cordoba-marcharan-el-lunes-a-la-sede-del-pami_623107", "movilizacion", "completa", "si", "incluida"],
-    ["n10", "2026-12-18 18:02", "eldoce", "La diferencia entre el Gran Córdoba y el promedio del país", "https://eldoce.tv/politica/2026/12/18/la-desocupacion-subio-al-83-en-argentina-y-en-el-gran-cordoba-escalo-al-109/", "desempleo", "completa", "si", "incluida"],
-    ["n11", "2026-12-18 18:23", "eldoce", "Los registros de lluvia en las cuencas de la provincia", "https://eldoce.tv/actualidad/2026/12/18/110-milimetros-en-24-horas-el-lugar-de-cordoba-donde-mas-llovio/", "lluvias", "completa", "si", "incluida"],
-    ["n12", "2026-12-18 18:51", "cadena", "El lugar del Gran Córdoba entre los aglomerados urbanos", "https://www.cadena3.com/noticia/politica-y-economia/desocupacion-gran-cordoba-registro-el-segundo-indice-mas-alto-del-pais-con-el-109_623159", "desempleo", "completa", "si", "incluida"],
-    ["n13", "2026-12-18 20:24", "eldoce", "Una clausura por el arrojo de residuos en la ciudad", "https://eldoce.tv/actualidad/2026/12/18/clausuraron-una-carniceria-en-cordoba-por-tirar-restos-de-carne-podrida-en-un-basural-ilegal/", "residuos", "completa", "si", "incluida"]
+    ["nota_id", "publicada", "medio_id", "titulo", "url", "tema_id", "lectura", "verificada", "estado", "ubicacion"],
+    ["n1", "2026-12-15 14:29", "cba", "Nuevos puntos de vacunación en la capital", "https://www.cba24n.com.ar/cordoba/cordoba-amplia-la-vacunacion-contra-el-dengue--ya-hay-36-centros-de-salud-habilitados_a6b217376bec679513430617e", "dengue", "completa", "si", "incluida", "Córdoba capital"],
+    ["n2", "2026-12-16 08:42", "puntal", "El pedido de nuevas designaciones en Río Cuarto", "https://www.puntal.com.ar/tribunales/tribunalesaseguran-que-se-cubriran-cargos-agilizar-el-servicio-justicia-rio-cuarto-n270029", "vacantes", "completa", "si", "incluida", "Río Cuarto"],
+    ["n3", "2026-12-17 06:00", "cadena", "Qué cambia con el régimen que aprobó Diputados", "https://www.cadena3.com/noticia/politica-y-economia/con-una-amplia-mayoria-diputados-convirtio-en-ley-el-nuevo-regimen-de-biocombustibles_622627", "combustibles", "completa", "si", "incluida", "Provincia de Córdoba"],
+    ["n4", "2026-12-17 06:02", "cba", "La industria local analiza la nueva ley", "https://www.cba24n.com.ar/argentina/festejo-en-cordoba-por-biocombustibles--diputados-lo-aprobo-y-es-ley_a6b2280ce9e55ded27610e8aa", "combustibles", "completa", "si", "incluida", "Provincia de Córdoba"],
+    ["n5", "2026-12-17 10:45", "cba", "Los reclamos detrás de la convocatoria sindical", "https://www.cba24n.com.ar/cordoba/-navidad-sin-hambre---gremios-de-cordoba-convocan-a-marchar-el-21-de-diciembre_a6b23e4ab814c4eae107cedd8", "movilizacion", "completa", "si", "incluida", "Córdoba capital"],
+    ["n6", "2026-12-18 10:56", "eldoce", "El operativo vial y los ingresos por sector del estadio", "https://eldoce.tv/deportes/2026/12/18/accesos-estacionamientos-y-operativo-de-seguridad-para-la-final-belgrano-river-en-el-kempes/", "transito", "completa", "si", "incluida", "Córdoba capital"],
+    ["n7", "2026-12-18 15:15", "puntal", "La carga de trabajo de los tribunales del sur provincial", "https://www.puntal.com.ar/poder-judicial/sistema-judicial-local-colapsado-este-ano-ingresaron-mas-11-mil-causas-y-se-resolvieron-900-n270201/amp", "vacantes", "completa", "si", "incluida", "Río Cuarto y sur provincial"],
+    ["n8", "2026-12-18 15:31", "cba", "Las organizaciones que participarán de la marcha", "https://www.cba24n.com.ar/cordoba/-por-una-navidad-sin-hambre---el-movimiento-obrero-convoca-a-una-movilizacion-_a6b25787175bb3736653db3f5", "movilizacion", "completa", "si", "incluida", "Córdoba capital"],
+    ["n9", "2026-12-18 17:02", "cadena", "Dónde se concentrarán los sindicatos el lunes", "https://www.cadena3.com/noticia/sociedad/los-gremios-de-cordoba-marcharan-el-lunes-a-la-sede-del-pami_623107", "movilizacion", "completa", "si", "incluida", "Córdoba capital"],
+    ["n10", "2026-12-18 18:02", "eldoce", "La diferencia entre el Gran Córdoba y el promedio del país", "https://eldoce.tv/politica/2026/12/18/la-desocupacion-subio-al-83-en-argentina-y-en-el-gran-cordoba-escalo-al-109/", "desempleo", "completa", "si", "incluida", "Gran Córdoba"],
+    ["n11", "2026-12-18 18:23", "eldoce", "Los registros de lluvia en las cuencas de la provincia", "https://eldoce.tv/actualidad/2026/12/18/110-milimetros-en-24-horas-el-lugar-de-cordoba-donde-mas-llovio/", "lluvias", "completa", "si", "incluida", "Provincia de Córdoba"],
+    ["n12", "2026-12-18 18:51", "cadena", "El lugar del Gran Córdoba entre los aglomerados urbanos", "https://www.cadena3.com/noticia/politica-y-economia/desocupacion-gran-cordoba-registro-el-segundo-indice-mas-alto-del-pais-con-el-109_623159", "desempleo", "completa", "si", "incluida", "Gran Córdoba"],
+    ["n13", "2026-12-18 20:24", "eldoce", "Una clausura por el arrojo de residuos en la ciudad", "https://eldoce.tv/actualidad/2026/12/18/clausuraron-una-carniceria-en-cordoba-por-tirar-restos-de-carne-podrida-en-un-basural-ilegal/", "residuos", "completa", "si", "incluida", "Córdoba capital"]
   ],
   "Fichas": [
     ["hasta", "horas", "tema_id", "resumen", "fuentes", "estado"],

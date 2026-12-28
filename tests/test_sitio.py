@@ -41,7 +41,7 @@ class Paginas(ConEntorno):
                     claves = re.findall(r' id="([^"]+)"', respuesta.text)
                     self.assertEqual(len(claves), len(set(claves)), ruta)
                     pendientes |= set(re.findall(r'(?:href|src)="(/[^"#]*)', respuesta.text)) - vistas
-        for esperada in ("/semana/", "/temas/desempleo/", "/informes/trabajo/", "/editoriales/parada/",
+        for esperada in ("/semana/", "/territorio/", "/evolucion/", "/temas/desempleo/", "/informes/trabajo/", "/editoriales/parada/",
                          "/archivo/2026-12-19/", "/sobre/", "/publicaciones/"):
             self.assertIn(esperada, vistas)
 
@@ -67,9 +67,10 @@ class Paginas(ConEntorno):
         os.environ["SINTESIS_ENLACE"] = "https://enlace.reservado/exec"
         with patch("app.descargar", side_effect=RuntimeError("detalle interno")):
             cliente = app.create_app().test_client()
-            respuesta = cliente.get("/")
-            self.assertEqual(respuesta.status_code, 503)
-            self.assertNotIn("detalle interno", respuesta.text)
+            for ruta in ("/", "/territorio/", "/evolucion/"):
+                respuesta = cliente.get(ruta)
+                self.assertEqual(respuesta.status_code, 503)
+                self.assertNotIn("detalle interno", respuesta.text)
             for ruta in ("/sobre/", "/archivo/", "/publicaciones/"):
                 self.assertEqual(cliente.get(ruta).status_code, 200)
 

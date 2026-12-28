@@ -8,8 +8,10 @@ from datetime import datetime
 from unittest.mock import patch
 
 import app
+import evolucion
 from agenda import preparar, repartir
 from hoja import fecha, palabra
+from territorio import comparar, lugares_del_interior, ubicar
 
 CORTE = "2026-03-15 10:00"
 
@@ -170,6 +172,51 @@ class FilasConErrores(ConPlanilla):
             hoja[pestana] = hoja[pestana][:1] if pestana == "Cortes" else [["otra"]]
             with self.assertRaises(ValueError):
                 preparar(hoja)
+
+
+class Territorio(unittest.TestCase):
+    def test_ubicar(self):
+        casos = {
+            "capital": ("Córdoba capital", "Capital", "Accesos a Córdoba capital"),
+            "interior": ("Río Cuarto", "Sur de Córdoba", "San Francisco y Morteros", "Río Cuarto y sur provincial"),
+            "varias": ("Provincia de Córdoba", "Córdoba", "Gran Córdoba", "Capital e interior",
+                       "Río Cuarto y Córdoba capital", "Córdoba y otras provincias"),
+            "": ("", " "),
+        }
+        for zona, lugares in casos.items():
+            for lugar in lugares:
+                self.assertEqual(ubicar(lugar), zona, lugar)
+
+    def test_comparar(self):
+        notas = [{"tema": t, "lugar": lugar, "zona": ubicar(lugar)} for t, lugar in (
+            ("agua", "Capital"), ("luz", "Río Cuarto"), ("luz", "Río Cuarto y Morteros"), ("agua", ""))]
+        temas = [{"id": "agua", "nombre": "Agua"}, {"id": "luz", "nombre": "Luz"}]
+        zonas = comparar(notas, temas)
+        self.assertEqual((zonas["total"], zonas["sin_dato"]), (3, 1))
+        self.assertEqual([z["cantidad"] for z in zonas["zonas"]], [1, 2, 0])
+        self.assertEqual(zonas["zonas"][1]["temas"], [{"id": "luz", "nombre": "Luz", "cantidad": 2}])
+        self.assertEqual(lugares_del_interior(notas), [("Río Cuarto", 2), ("Morteros", 1)])
+        self.assertIsNone(comparar(notas[-1:], temas))
+
+
+class Evolucion(ConPlanilla):
+    def test_compara_cierres_de_la_misma_hora(self):
+        self.hoja["Cortes"].append(["2026-03-15 22:00", 1, 1, "parcial", ""])
+        self.hoja["Cortes"][1][4] = "Reconstrucción histórica"
+        self.hoja["Notas"].append(nota("n", "2026-03-15 18:00"))
+        ediciones = preparar(self.hoja)["ediciones"]
+        noche, dia, _ = ediciones
+        self.assertEqual([e["dia_id"] for e in evolucion.recorrido(ediciones, dia)], ["2026-03-14", "2026-03-15"])
+        self.assertEqual(len(evolucion.recorrido(ediciones, noche)), 1)
+        puntos = evolucion.notas_por_edicion(evolucion.recorrido(ediciones, dia))
+        self.assertEqual([(p["cantidad"], p["alto"], p["reconstruida"]) for p in puntos],
+                         [(1, 100.0, True), (1, 100.0, False)])
+
+    def test_misma_escala(self):
+        tramo = [{"dia_id": "x", "corte": CORTE, "reconstruida": False, "dia": {"temas": [
+            {"id": "a", "area": "A", "notas": [1, 2, 3, 4]}, {"id": "b", "area": "B", "notas": [1]}]}}]
+        series = evolucion.comparables(tramo, {c: evolucion.notas_del_tema(c) for c in ("a", "b", "z")})
+        self.assertEqual([series[c][0]["alto"] for c in ("a", "b", "z")], [100.0, 25.0, 0.0])
 
 
 class Memoria(unittest.TestCase):

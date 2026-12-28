@@ -1,21 +1,26 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import resumen, noticia with context %}
+{% from "_piezas.html" import resumen, noticia, recova, nota_de_arcos with context %}
 {% set seccion = "agenda" %}
 {% block titulo %}{{ tema.nombre }} · Síntesis{% endblock %}
 {% block descripcion %}{% if tema.resumen %}{{ tema.resumen.texto }}{% else %}Las notas de los medios de Córdoba sobre {{ tema.nombre }}.{% endif %}{% endblock %}
 {% block contenido %}
 <article class="ancho lectura">
-  <p><a class="volver" href="{{ url_for('inicio') }}">Agenda</a></p>
-  {% if tema.area %}<p class="rotulo">{{ tema.area }}</p>{% endif %}
+  <p><a class="volver" href="{{ url_for('inicio') }}">Volver a la agenda</a></p>
   <h1>{{ tema.nombre }}</h1>
-  <p class="dato">{{ plural(tema.notas|length, "nota") }} de {{ plural(tema.medios, "medio") }}
+  <p class="dato">{% if tema.area %}{{ tema.area }}. {% endif %}{{ plural(tema.notas|length, "nota") }} de {{ plural(tema.medios, "medio") }}
     {%- set primera, ultima = tema.notas[-1].fecha|fecha_corta, tema.notas[0].fecha|fecha_corta %}
     {%- if primera == ultima %}, {{ ultima }}{% else %}, del {{ primera }} al {{ ultima }}{% endif %}</p>
   {{ resumen(tema.resumen) }}
+  {% if arcos|selectattr("cantidad")|list|length > 1 %}
+    <figure class="del-tema">
+      {{ recova(arcos, "Notas sobre " ~ tema.nombre ~ " por edición", 0) }}
+      <figcaption class="aclaracion">{{ nota_de_arcos(arcos) }}</figcaption>
+    </figure>
+  {% endif %}
 
   <h2>Las noticias, de la más reciente a la más antigua</h2>
   {% for dia, notas in tema.notas|groupby(attribute="fecha_dia")|reverse %}
-    <h3 class="dia">{{ dia|fecha_larga|capitalize }}</h3>
+    <h3>{{ dia|fecha_larga|capitalize }}</h3>
     <ul class="noticias">{% for nota in notas %}{{ noticia(nota) }}{% endfor %}</ul>
   {% endfor %}
 </article>

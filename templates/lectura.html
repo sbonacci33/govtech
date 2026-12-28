@@ -5,8 +5,8 @@
 {% block tipo_og %}article{% endblock %}
 {% block contenido %}
 <article class="ancho lectura">
-  <p><a class="volver" href="{{ url_for('indice') }}">Publicaciones</a></p>
-  <p class="rotulo">{{ pieza.tipo }} <span>{{ pieza.fecha|fecha_media }}{% if pieza.muestra %} · Muestra{% endif %}</span></p>
+  <p><a class="volver" href="{{ url_for('indice') }}">Volver a las publicaciones</a></p>
+  <p class="dato">{{ pieza.tipo }} del {{ pieza.fecha|fecha_media }}{% if pieza.muestra %} (muestra){% endif %}</p>
   <h1>{{ pieza.titulo }}</h1>
   <p class="bajada">{{ pieza.bajada }}</p>
   {% if pieza.autor %}<p class="dato">Por {{ pieza.autor }}</p>{% endif %}

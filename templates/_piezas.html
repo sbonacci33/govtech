@@ -2,8 +2,8 @@
 
 {% macro resumen(ficha) %}
   {% if ficha %}
-    <p class="resumen">{{ ficha.texto }}</p>
-    <p class="nota-al-pie">Resumen del {{ ficha.hasta|fecha_corta }}.{% if ficha.una_fuente %} Se basa en un solo medio.{% endif %}</p>
+    <p class="resumen">{{ ficha.texto|sin_cortes }}</p>
+    <p class="aclaracion">Resumen del {{ ficha.hasta|fecha_corta }}.{% if ficha.una_fuente %} Se basa en un solo medio.{% endif %}</p>
   {% endif %}
 {% endmacro %}
 
@@ -11,15 +11,57 @@
   <li>
     <a href="{{ nota.url }}" target="_blank" rel="noopener">
       <span class="titular">{{ nota.titulo }}</span>
-      <span class="origen"><b>{{ nota.nombre_medio }}</b> · {{ nota.fecha|fecha_corta }}, {{ nota.fecha|hora }}</span>
+      <span class="dato"><b>{{ nota.nombre_medio }}</b>, {{ nota.fecha|fecha_corta }} a las {{ nota.fecha|hora }}</span>
     </a>
   </li>
 {% endmacro %}
 
 {% macro tarjeta(pieza) %}
   <article class="tarjeta">
-    <p class="rotulo">{{ pieza.tipo }} <span>{{ pieza.fecha|fecha_corta }}{% if pieza.muestra %} · Muestra{% endif %}</span></p>
+    <p class="dato">{{ pieza.tipo }} del {{ pieza.fecha|fecha_corta }}{% if pieza.muestra %} (muestra){% endif %}</p>
     <h3><a href="{{ url_for('pieza', seccion=pieza.seccion, clave=pieza.id) }}">{{ pieza.titulo }}</a></h3>
     <p>{{ pieza.bajada }}</p>
   </article>
+{% endmacro %}
+
+{# La recova: un arco por edición. La altura es la cantidad de notas.
+   «resaltados» cuenta cuántos arcos, desde el último, pertenecen a lo que se está mirando. #}
+{% macro recova(arcos, titulo, resaltados=1, enlaces=false) %}
+  {% set maximo = arcos|map(attribute="cantidad")|max %}
+  <ol class="recova" aria-label="{{ titulo }}">
+    {% for a in arcos %}
+      {% set etiqueta %}{{ a.corte|fecha_corta }}: {{ plural(a.cantidad, "nota") }}{% endset %}
+      <li class="{% if loop.revindex <= resaltados %}resaltado{% endif %}{% if a.reconstruida %} reconstruido{% endif %}{% if not a.cantidad %} vacio{% endif %}" title="{{ etiqueta }}">
+        {% if enlaces %}<a href="{{ url_for('edicion_dia', dia=a.dia_id) }}" aria-label="Edición del {{ etiqueta }}">{% else %}<span class="oculto">{{ etiqueta }}</span>{% endif %}
+          <span class="arco{% if a.cantidad == maximo and a.cantidad or loop.last %} con-valor{% endif %}" style="height:{{ a.alto }}%" aria-hidden="true"><i>{{ a.cantidad }}</i></span>
+          <span class="pie-de-arco" aria-hidden="true">{{ a.corte[8:10]|int }}</span>
+        {% if enlaces %}</a>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% endmacro %}
+
+{% macro nota_de_arcos(arcos) %}
+  Cada arco cuenta las notas de las 24 horas previas a las {{ arcos[-1].corte|hora }}, del {{ arcos[0].corte|fecha_corta }} al {{ arcos[-1].corte|fecha_corta }}.
+  {%- if arcos|selectattr("reconstruida")|list %} Los de contorno se armaron después, con los archivos de los medios, y tienen menos notas.{% endif %}
+{% endmacro %}
+
+{% macro reparto(zonas) %}
+  <div class="reparto" role="img" aria-label="{% for z in zonas.zonas %}{{ z.nombre }}: {{ z.porcentaje }} por ciento{{ ', ' if not loop.last }}{% endfor %}">
+    {% for z in zonas.zonas if z.cantidad %}<span class="{{ z.id }}" style="flex-grow:{{ z.cantidad }}" title="{{ z.nombre }}: {{ plural(z.cantidad, 'nota') }}">{% if z.porcentaje >= 12 %}{{ z.porcentaje }} %{% endif %}</span>{% endfor %}
+  </div>
+  <ul class="referencias">
+    {% for z in zonas.zonas %}<li class="{{ z.id }}">{{ z.nombre }} <span class="dato">{{ plural(z.cantidad, "nota") }}</span></li>{% endfor %}
+  </ul>
+{% endmacro %}
+
+{% macro lista_de_zona(zona, cuantos) %}
+  <section class="zona {{ zona.id }}">
+    <h3>{{ zona.nombre }}</h3>
+    <ol class="compacta">
+      {% for tema in zona.temas[:cuantos] %}
+        <li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }} <span>{{ plural(tema.cantidad, "nota") }}</span></a></li>
+      {% else %}<li>Sin notas en este período.</li>{% endfor %}
+    </ol>
+  </section>
 {% endmacro %}

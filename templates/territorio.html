@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_piezas.html" import reparto, lista_de_zona with context %}
+{% set seccion = "territorio" %}
+{% block titulo %}Capital e interior · Síntesis{% endblock %}
+{% block descripcion %}Qué temas de la capital y del interior de Córdoba aparecen en los medios.{% endblock %}
+{% block contenido %}
+<div class="ancho cuerpo">
+  <h1>Capital e interior</h1>
+  <p class="bajada">Dónde pasa lo que contaron los medios en los siete días hasta el {{ edicion.corte|fecha_media }}.</p>
+  {% if zonas %}
+    <section class="bloque">
+      <h2>Cómo se reparten las notas</h2>
+      {{ reparto(zonas) }}
+      {% if zonas.sin_dato %}<p class="aclaracion">{{ plural(zonas.sin_dato, "nota") }} sin ubicación registrada.</p>{% endif %}
+    </section>
+    <section class="bloque">
+      <h2>Los temas de cada lugar</h2>
+      <div class="dos-columnas">
+        {{ lista_de_zona(zonas.zonas[0], 8) }}
+        {{ lista_de_zona(zonas.zonas[1], 8) }}
+      </div>
+    </section>
+    {% if lugares %}
+    <section class="bloque">
+      <h2>Los lugares del interior con más notas</h2>
+      <ol class="barras">
+        {% for lugar, cantidad in lugares %}
+          <li><span>{{ lugar }}</span><span class="riel"><i style="width:{{ (100 * cantidad / lugares[0][1])|round(1) }}%"></i> {{ cantidad }}</span></li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+    <section class="bloque aclaracion">
+      <h2>Cómo leerlo</h2>
+      <p>La ubicación es la del hecho que cuenta la nota. Las que hablan de toda la provincia o de varios lugares a la vez van aparte.</p>
+      {% if sedes %}<p>Seguimos medios con sede en {{ sedes|join(" y ") }}, y eso aumenta la presencia de {{ "esas ciudades" if sedes|length > 1 else "esa ciudad" }}.</p>{% endif %}
+    </section>
+  {% else %}
+    <p>La comparación aparece cuando las notas tienen su ubicación cargada.</p>
+  {% endif %}
+</div>
+{% endblock %}
