@@ -12,6 +12,7 @@ from time import monotonic
 from flask import Flask, abort, jsonify, render_template, send_from_directory
 
 import evolucion
+import menciones
 import territorio
 from agenda import DESTACADOS, LISTADOS, preparar, repartir
 from hoja import descargar, leer_google
@@ -182,6 +183,15 @@ def create_app(datos_fijos=None, *, local=False):
         return render_template("error.html", titulo="Estamos actualizando la agenda",
                                mensaje="Volvé a entrar en unos minutos."), 503
 
+    def radar_actores(todo, dias=3):
+        revision = {}
+        if local and not muestras:
+            try:
+                revision = menciones.leer_revision(BASE / "instance" / "actores.json")
+            except (OSError, ValueError):
+                app.logger.warning("No se pudo leer la revisión local. Solo se usarán títulos.")
+        return menciones.calcular(todo, dias, revision)
+
     def mostrar(dia, periodo):
         todo = datos()
         if not todo:
@@ -200,7 +210,8 @@ def create_app(datos_fijos=None, *, local=False):
                                partes=partes, ranking=ranking,
                                zonas=territorio.comparar(notas_de(vista), vista["temas"]),
                                arcos=evolucion.notas_por_edicion(evolucion.recorrido(todo["ediciones"], edicion)),
-                               ultima=edicion is todo["ediciones"][0])
+                               actores=radar_actores(todo) if dia is None else None,
+                               ultima=dia is None)
 
     @app.get("/")
     def inicio():
@@ -260,9 +271,28 @@ def create_app(datos_fijos=None, *, local=False):
             temas=evolucion.comparables(tramo, {t["nombre"]: evolucion.notas_del_tema(t["id"]) for t in temas}),
             areas=evolucion.comparables(tramo, {a: evolucion.notas_del_area(a) for a, _ in areas.most_common(8) if a}))
 
+    @app.get("/menciones/", defaults={"dias": 3})
+    @app.get("/menciones/<int:dias>/")
+    def pagina_menciones(dias):
+        if dias not in menciones.VENTANAS:
+            abort(404)
+        todo = datos()
+        if not todo:
+            return en_espera()
+        return render_template("menciones.html", actores=radar_actores(todo, dias),
+                               ventanas=menciones.VENTANAS, edicion=todo["ediciones"][0])
+
+    @app.get("/informe-semanal/")
+    def informe_semanal():
+        todo = datos()
+        if not todo:
+            return en_espera()
+        edicion = todo["ediciones"][0]
+        return render_template("informe_semanal.html", edicion=edicion, semana=edicion["semana"])
+
     @app.get("/publicaciones/")
     def indice():
-        return render_template("publicaciones.html")
+        return render_template("publicaciones.html", ediciones=(datos() or {}).get("ediciones", []))
 
     @app.get("/<any(informes, editoriales):seccion>/<clave>/")
     def pieza(seccion, clave):

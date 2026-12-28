@@ -7,6 +7,15 @@
 <div class="ancho lectura">
   <h1>Informes y ensayos</h1>
   <p class="bajada">Investigaciones y lecturas de Santiago Bonacci sobre medios, educación y política en Córdoba.</p>
-  <div class="lista">{% for pieza in piezas %}{{ tarjeta(pieza) }}{% else %}<p>Todavía no hay informes publicados en esta edición.</p>{% endfor %}</div>
+  <div class="lista">
+    {% for pieza in piezas %}{{ tarjeta(pieza) }}{% endfor %}
+    {% if ediciones %}
+      <article class="tarjeta">
+        <p class="dato">Informe semanal · {{ ediciones[0].corte|fecha_media }} · {{ ediciones[0].estado }}</p>
+        <h2><a href="{{ url_for('informe_semanal') }}">La semana en los medios de Córdoba</a></h2>
+        <p>Los principales temas del período, los medios que los cubrieron y las notas originales.</p>
+      </article>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

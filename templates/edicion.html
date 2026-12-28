@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import tarjeta, noticia, resumen, recova, reparto, lista_de_zona with context %}
+{% from "_piezas.html" import noticia, resumen, recova, reparto, lista_de_zona with context %}
 {% set seccion = "agenda" if ultima else "archivo" %}
 {% set enlace_dia = url_for("inicio") if ultima else url_for("edicion_dia", dia=edicion.dia_id) %}
 {% set enlace_semana = url_for("semana") if ultima else url_for("edicion_semana", dia=edicion.dia_id) %}
@@ -7,36 +7,35 @@
 {% block titulo %}{% if ultima and periodo == "dia" %}Síntesis · La agenda de los medios de Córdoba{% else %}Agenda {% if periodo == "semana" %}de la semana al{% else %}del{% endif %} {{ edicion.corte|fecha_corta }}, {{ edicion.corte|hora }} · Síntesis{% endif %}{% endblock %}
 
 {% block contenido %}
-<section class="fachada apertura">
-  <div class="ancho">
-    <div class="encabezado">
-      <p class="rotulo">{{ "Agenda mediática" if ultima else "Archivo de la agenda" }}</p>
-      <nav class="intervalos" aria-label="Período">
-        <a href="{{ enlace_dia }}" {% if periodo == "dia" %}aria-current="page"{% endif %}>24 horas</a>
-        <a href="{{ enlace_semana }}" {% if periodo == "semana" %}aria-current="page"{% endif %}>7 días</a>
-      </nav>
-    </div>
-    <div class="portada">
-      <div>
-        <h1>¿Cuándo se vuelve política una conversación?</h1>
-        <p class="fecha-corte">{{ edicion.corte|fecha_larga|capitalize }} · {{ edicion.corte|hora }} h</p>
+{% if ultima %}{% include "_tapa.html" %}{% endif %}
+
+<section class="fachada apertura" id="agenda" aria-labelledby="titulo-agenda">
+  <div class="ancho portada">
+    <div>
+      <div class="encabezado">
+        {% if ultima %}<h2 id="titulo-agenda">Agenda actual</h2>
+        {% else %}<h1 id="titulo-agenda">Archivo de la agenda</h1>{% endif %}
+        <nav class="intervalos" aria-label="Período de agenda">
+          <a href="{{ enlace_dia }}{% if ultima %}#agenda{% endif %}" {% if periodo == "dia" %}aria-current="page"{% endif %}>24 horas</a>
+          <a href="{{ enlace_semana }}{% if ultima %}#agenda{% endif %}" {% if periodo == "semana" %}aria-current="page"{% endif %}>7 días</a>
+        </nav>
       </div>
-      <ul class="cifras" aria-label="Cobertura del período">
-        {% for cantidad, unidad in [(vista.cantidad, 'nota'), (vista.medios, 'medio'), (vista.temas|length, 'tema')] %}
-          <li><b>{{ cantidad }}</b> {{ unidad }}{{ "s" if cantidad != 1 }}</li>
-        {% endfor %}
-      </ul>
+      <p class="fecha-corte">Datos relevados hasta el {{ edicion.corte|fecha_media }} a las {{ edicion.corte|hora }} h de Córdoba.</p>
     </div>
+    <ul class="cifras" aria-label="Cobertura del período">
+      {% for cantidad, unidad in [(vista.cantidad, 'nota'), (vista.medios, 'medio'), (vista.temas|length, 'tema')] %}
+        <li><b>{{ cantidad }}</b> {{ unidad }}{{ "s" if cantidad != 1 }}</li>
+      {% endfor %}
+    </ul>
   </div>
 </section>
-
 <div class="ancho cuerpo">
   <div class="guia">
-    <p class="aclaracion">Córdoba · {{ "Últimas 24 horas" if periodo == "dia" else "Últimos 7 días" }}</p>
     <div class="estado">
       <a href="#alcance">{{ edicion.estado }}</a>
       {% if origen %}<span>{{ origen }}</span>{% endif %}
     </div>
+    <a class="enlace" href="{{ url_for('archivo') }}">Otras ediciones</a>
   </div>
   {% if origen and fallo %}
     <p class="aviso" role="status">Falló la actualización. Estás viendo la última lectura disponible.</p>
@@ -48,23 +47,6 @@
     </details>
   {% endif %}
 
-  {% if ultima and piezas %}
-    {% set pieza = piezas[0] %}
-    <aside class="tapa">
-      {% if pieza.ilustrada %}
-      <img src="{{ url_for('ilustracion', clave=pieza.id) }}" alt="Dos estudiantes conversan en el aula">
-      {% else %}
-      <svg viewBox="0 0 180 110" aria-hidden="true">
-        <rect width="180" height="110" fill="#edae46"/>
-        <circle cx="125" cy="44" r="35" fill="#f9e8bd"/>
-        <path fill="#ae4525" d="M0 0h90v20a90 90 0 0 1-90 90Z"/>
-        <path fill="#16382d" d="M0 110a45 45 0 0 1 90 0 45 45 0 0 1 90 0Z"/>
-      </svg>
-      {% endif %}
-      {{ tarjeta(pieza) }}
-      <a class="enlace" href="{{ url_for('indice') }}">Todos los informes</a>
-    </aside>
-  {% endif %}
   <div class="dos-columnas temas">
     <section>
       <h2>Los temas principales</h2>
@@ -83,6 +65,24 @@
     </section>
 
     <section>
+      {% if actores %}
+      <div class="adelanto">
+        <h2><a href="{{ url_for('pagina_menciones') }}">Menciones políticas</a></h2>
+        <p class="aclaracion">{{ actores.dias }} días · {% if actores.revisadas %}Título y cuerpo · {{ actores.revisadas }} de {{ actores.total }} notas revisadas{% else %}Solo títulos registrados{% endif %}</p>
+        <ol>
+          {% for fila in actores.filas if fila.notas and fila.notas|length >= actores.filas[2].notas|length %}
+            <li>
+              <span>{{ fila.nombre }}</span>
+              <span class="riel"><i style="width:{{ (100 * fila.notas|length / actores.filas[0].notas|length)|round(1) }}%"></i></span>
+              <b>{{ plural(fila.notas|length, "nota") }}</b>
+            </li>
+          {% else %}
+            <li class="sin-coincidencias">Sin coincidencias en la selección.</li>
+          {% endfor %}
+        </ol>
+        <a class="enlace" href="{{ url_for('pagina_menciones') }}">Ver menciones y fuentes</a>
+      </div>
+      {% endif %}
       <h2>Temas con más cobertura</h2>
       <p class="aclaracion">Abrí cada tema para leer las notas de {{ "las últimas 24 horas" if periodo == "dia" else "los últimos 7 días" }}.</p>
       <ol class="ranking">
@@ -130,7 +130,7 @@
     <h2>Notas por día</h2>
     <p class="aclaracion">Elegí un arco para abrir esa edición. El naranja señala el período elegido y los contornos indican días reconstruidos.</p>
     <div class="fachada con-recova serie-portada">
-    {% if arcos|length > 1 %}{{ recova(arcos, "Notas por edición", 7 if periodo == "semana" else 1, true) }}{% endif %}
+      {{ recova(arcos, "Notas por edición", 7 if periodo == "semana" else 1, true) }}
     </div>
   </section>
   {% endif %}

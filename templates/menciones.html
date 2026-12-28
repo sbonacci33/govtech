@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_piezas.html" import noticia with context %}
+{% set seccion = "menciones" %}
+{% block titulo %}Menciones políticas en {{ actores.dias }} días · Síntesis{% endblock %}
+{% block contenido %}
+<div class="ancho lectura menciones">
+  <h1>Menciones políticas</h1>
+  <p class="bajada">Cuántas notas nombran a cada dirigente y qué publicaron los medios.</p>
+  <nav class="ventanas" aria-label="Período de menciones">
+    {% for dias in ventanas %}<a href="{{ url_for('pagina_menciones', dias=dias) }}" {% if dias == actores.dias %}aria-current="page"{% endif %}>{{ dias }} días</a>{% endfor %}
+  </nav>
+  <p class="dato">Del {{ actores.desde|fecha_corta }} al {{ actores.hasta|fecha_media }}. Cierre del relevamiento a las {{ actores.hasta|hora }} h de Córdoba · {{ edicion.estado }}</p>
+  {% if actores.revisadas %}
+    <p>Se revisaron el título y el cuerpo de {{ actores.revisadas }} de las {{ actores.total }} notas registradas. Solo se cuentan las revisadas.</p>
+  {% else %}
+    <p>Coincidencias en {{ plural(actores.total, "título") }} de la agenda. Los títulos registrados pueden estar resumidos. No se revisó el cuerpo de las notas para este conteo.</p>
+  {% endif %}
+  <p class="aclaracion">Cada nota cuenta una vez por persona. La cobertura puede ser incompleta y no mide apoyo electoral.</p>
+  {% for fila in actores.filas if fila.notas %}
+    <details class="resto">
+      <summary><span>{{ fila.nombre }}</span> <b>{{ plural(fila.notas|length, "nota") }}</b></summary>
+      <p class="dato">{{ plural(fila.medios, "medio") }}{% if actores.revisadas %} · En el título de {{ plural(fila.titulares, "nota") }} · Solo en el cuerpo de {{ plural(fila.notas|length - fila.titulares, "nota") }}{% endif %}</p>
+      <ul class="noticias">{% for nota in fila.notas %}{{ noticia(nota) }}{% endfor %}</ul>
+    </details>
+  {% endfor %}
+  {% set sin = actores.filas|rejectattr("notas")|map(attribute="nombre")|list %}
+  {% if sin %}<h2>Sin coincidencias en esta selección</h2><p>{{ sin|join(", ") }}.</p>{% endif %}
+</div>
+{% endblock %}

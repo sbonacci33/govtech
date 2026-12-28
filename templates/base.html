@@ -40,12 +40,13 @@
   <a class="saltar" href="#contenido">Ir al contenido</a>
   <header>
     <div class="ancho navegacion">
-      <a class="identidad" href="{{ url_for('inicio') }}" aria-label="Síntesis, ir al inicio">
+      <a class="identidad" href="{{ url_for('inicio') }}" aria-label="Síntesis · ¿Cuándo se vuelve política una conversación? Ir al inicio">
         {{ marca() }}
-        <span>Inteligencia y análisis político</span>
+        <span>¿Cuándo se vuelve política una conversación?</span>
       </a>
       <nav aria-label="Secciones">
-        <a href="{{ url_for('inicio') }}" {% if seccion == "agenda" %}aria-current="page"{% endif %}>Agenda</a>
+        <a href="{{ url_for('inicio') }}#agenda" {% if seccion == "agenda" %}aria-current="page"{% endif %}>Agenda</a>
+        <a href="{{ url_for('pagina_menciones') }}" {% if seccion == "menciones" %}aria-current="page"{% endif %}>Menciones</a>
         <a href="{{ url_for('pagina_territorio') }}" {% if seccion == "territorio" %}aria-current="page"{% endif %}>Territorio</a>
         <a href="{{ url_for('pagina_evolucion') }}" {% if seccion == "evolucion" %}aria-current="page"{% endif %}>Evolución</a>
         <a href="{{ url_for('indice') }}" {% if seccion == "publicaciones" %}aria-current="page"{% endif %}>Informes</a>

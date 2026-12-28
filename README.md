@@ -30,6 +30,14 @@ Abrí <http://127.0.0.1:5000/>. Para actualizar el código desde otra computador
 usá `git pull --ff-only origin main` y reiniciá Flask. Los archivos privados se configuran
 en cada equipo. El código, la recova, las pruebas y la muestra se comparten por GitHub.
 
+### Qué se ve al abrir la web
+
+La portada abre con la publicación propia más reciente. Sin informes propios, muestra
+**La semana en los medios de Córdoba**, un informe que se arma con el período de 168 horas
+del último corte. Está también en Informes. Los ejemplos se identifican como tales.
+En Agenda actual, la fecha y la hora indican hasta dónde se relevó, en hora de Córdoba.
+El selector de 24 horas o 7 días cambia la agenda. El archivo conserva el corte elegido.
+
 ### Ver un corte sin configurar Google
 
 Guardá la copia privada del radar en `datos/agenda.json` y volvé a iniciar `app.py`.
@@ -61,7 +69,7 @@ operativo, también podés seguir usando `SINTESIS_ENLACE`.
 3. En el archivo privado `.env`, junto a `app.py`, agregá `SINTESIS_PLANILLA=ID_DE_LA_PLANILLA`.
    Reemplazá el ejemplo por la parte entre `/d/` y `/edit` de tu planilla. También se acepta la URL
    de edición. No pegues claves ni tokens en el código, la terminal o el chat.
-4. Reiniciá `app.py`. Comprobá que debajo de la recova figure **Google Sheets** y que coincidan
+4. Reiniciá `app.py`. Comprobá que debajo de las cifras de la agenda figure **Google Sheets** y que coincidan
    la fecha y la hora con el último corte válido. El sitio lee las cinco pestañas en una
    [consulta de solo lectura](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet).
    No escribe en la planilla ni abre una sesión de ChatGPT.
@@ -167,6 +175,28 @@ url = "https://example.org/nota"
 ### Regla de conteo
 
 Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
+
+### Menciones políticas
+
+La portada muestra tres dirigentes y los empates de la tercera posición. En
+`/menciones/` se pueden elegir 3, 7 o 15 días hasta el último cierre, con las notas
+originales enlazadas. Una nota cuenta una vez por dirigente. La selección de diez
+personas y las coincidencias para títulos están en `menciones.py`. Los títulos de
+Agenda pueden ser resúmenes, por lo que las coincidencias son orientativas.
+
+Solo en Flask local con datos reales se admite una revisión opcional en
+`instance/actores.json`. El objeto tiene por claves los identificadores de nota
+y registra también artículos revisados sin ninguna mención. Puede incluir el campo
+`titulo` con el título original verificado. Ejemplo de formato:
+
+```json
+{"ejemplo": {"url": "https://example.org/nota", "titular": [], "texto": ["Luis Juez"]}}
+```
+
+Si hay revisiones con ID y URL coincidentes en la ventana, la comparación usa solo
+esas notas y muestra cuántas se revisaron. En caso contrario, el radar busca nombres
+solo en los títulos registrados y lo indica. No se suman los dos métodos. El archivo
+privado es una copia, no se actualiza desde Drive ni se incluye en la exportación.
 
 ### Territorio y evolución
 
