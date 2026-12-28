@@ -8,7 +8,7 @@ from datetime import datetime
 from unittest.mock import patch
 
 import app
-from agenda import preparar
+from agenda import preparar, repartir
 from hoja import fecha, palabra
 
 CORTE = "2026-03-15 10:00"
@@ -62,7 +62,20 @@ class Conteo(ConPlanilla):
     def test_orden(self):
         self.hoja["Notas"] += [nota("b", "2026-03-14 11:00", "luz"), nota("c", "2026-03-14 12:00", "luz")]
         temas = self.edicion()["dia"]["temas"]
-        self.assertEqual([(t["id"], t["proporcion"]) for t in temas], [("luz", 100), ("agua", 50)])
+        self.assertEqual([(t["id"], len(t["notas"])) for t in temas], [("luz", 2), ("agua", 1)])
+
+    def test_partes_de_la_portada(self):
+        temas = [{"id": str(i), "medios": m} for i, m in enumerate([1, 4, 1] + [2] * 8 + [1, 3])]
+        partes = {nombre: [t["id"] for t in lista] for nombre, lista in repartir(temas).items()}
+        self.assertEqual(partes["destacados"], ["0", "1", "2"])
+        self.assertEqual(partes["varios"], ["12", "3", "4", "5", "6", "7", "8"])
+        self.assertEqual(partes["resto"], ["9", "10", "11"])
+
+    def test_primera_oracion(self):
+        for valor, esperada in (("Uno. Dos.", "Uno."), ("Habló el Dr. Paz. Después cerró.", "Habló el Dr. Paz."),
+                                ("Votó Juan B. Justo. Dos.", "Votó Juan B. Justo."), ("Hubo 29 °C. Llovió.", "Hubo 29 °C."),
+                                ("Sin punto", "Sin punto.")):
+            self.assertEqual(app.primera_oracion(valor), esperada)
 
     def test_si_con_tilde_mayuscula_o_casilla(self):
         for valor in ("Sí", "SI", "VERDADERO", True, "TRUE"):
@@ -122,6 +135,9 @@ class FilasConErrores(ConPlanilla):
         self.hoja["Notas"].append(nota("n", "2026-03-15 18:00"))
         self.assertEqual(self.edicion()["dia_id"], "2026-03-15-2200")
         self.assertEqual([e["dia_id"] for e in self.todo["ediciones"]][1], "2026-03-15")
+        # La dirección depende de la hora del corte y no de los otros cortes del día.
+        del self.hoja["Cortes"][2]
+        self.assertEqual(self.edicion()["dia_id"], "2026-03-15-2200")
 
     def test_una_edicion_pasada_queda_fija(self):
         self.hoja["Cortes"].append(["2026-03-16 10:00", 1, 1, "cerrado", ""])

@@ -49,7 +49,6 @@ class Paginas(ConEntorno):
         cliente = app.create_app().test_client()
         for ruta in ("/nada", "/archivo/2020-01-01/", "/temas/nada/", "/informes/nada/", "/borradores/x/"):
             self.assertEqual(cliente.get(ruta).status_code, 404, ruta)
-        self.assertEqual(cliente.get("/radar").status_code, 302)
 
     def test_el_texto_de_la_planilla_no_se_ejecuta(self):
         hoja = tablas()
@@ -77,7 +76,8 @@ class Paginas(ConEntorno):
     def test_el_puente_explica_sus_fallas(self):
         with patch("hoja.urlopen", side_effect=URLError("x")), self.assertRaisesRegex(RuntimeError, "no respondió"):
             descargar("https://example.org")
-        for cuerpo, mensaje in ((b"<html>Iniciar sesion</html>", "cualquier usuario"), (b'{"error": "x"}', "identificador")):
+        for cuerpo, mensaje in ((b"<html>Iniciar sesion</html>", "cualquier usuario"),
+                                (b'{"error": "x"}', "identificador")):
             with patch("hoja.urlopen", return_value=io.BytesIO(cuerpo)), self.assertRaisesRegex(RuntimeError, mensaje):
                 descargar("https://example.org")
 

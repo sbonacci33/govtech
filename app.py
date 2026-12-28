@@ -3,13 +3,14 @@
 import json
 import mimetypes
 import os
+import re
 from datetime import date
 from pathlib import Path
 from time import monotonic
 
-from flask import Flask, abort, jsonify, redirect, render_template, url_for
+from flask import Flask, abort, jsonify, render_template
 
-from agenda import preparar
+from agenda import preparar, repartir
 from hoja import descargar
 from lecturas import publicaciones
 
@@ -18,8 +19,10 @@ MESES = ("enero febrero marzo abril mayo junio julio agosto septiembre octubre "
          "noviembre diciembre").split()
 DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
 RENOVAR, REINTENTAR = 300, 60  # segundos
+# Un punto seguido de mayúscula cierra la oración, salvo después de una abreviatura o una inicial.
+FIN_DE_ORACION = re.compile(r"(?<!\bDr)(?<!\bSr)(?<!\bAv)(?<!\bDra)(?<!\bSra)(?<!\bIng)(?<!\bLic)(?<!\bGral)"
+                            r"(?<!\s[A-Z])\.\s+(?=[^a-záéíóúñ])")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
-mimetypes.add_type("image/webp", ".webp")
 
 
 def configurar():
@@ -76,6 +79,10 @@ def hora(valor):
     return f"{int(valor[11:13])}:{valor[14:16]}"
 
 
+def primera_oracion(valor):
+    return FIN_DE_ORACION.split(valor, maxsplit=1)[0].rstrip(".") + "."
+
+
 def plural(cantidad, palabra):
     return f"{cantidad} {palabra}{'' if cantidad == 1 else 's'}"
 
@@ -85,7 +92,8 @@ def create_app(datos_fijos=None):
     app.json.ensure_ascii = False
     memoria = Memoria(datos_fijos)
     app.jinja_env.filters.update(fecha_corta=fecha_corta, fecha_media=fecha_media,
-                                 fecha_larga=fecha_larga, hora=hora)
+                                 fecha_larga=fecha_larga, hora=hora,
+                                 primera_oracion=primera_oracion)
     app.jinja_env.globals.update(plural=plural)
 
     def datos():
@@ -113,6 +121,7 @@ def create_app(datos_fijos=None):
         if not edicion:
             abort(404)
         return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=edicion[periodo],
+                               partes=repartir(edicion[periodo]["temas"]),
                                ultima=edicion is todo["ediciones"][0])
 
     @app.get("/")
@@ -163,10 +172,6 @@ def create_app(datos_fijos=None):
         if not todo:
             return jsonify(error="La agenda se está actualizando."), 503
         return jsonify(todo["ediciones"][0])
-
-    @app.get("/radar")
-    def radar():
-        return redirect(url_for("inicio"))
 
     @app.errorhandler(404)
     def no_encontrado(_):

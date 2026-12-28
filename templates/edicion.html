@@ -4,26 +4,30 @@
 {% set enlace_dia = url_for("inicio") if ultima else url_for("edicion_dia", dia=edicion.dia_id) %}
 {% set enlace_semana = url_for("semana") if ultima else url_for("edicion_semana", dia=edicion.dia_id) %}
 
-{% block titulo %}{% if ultima and periodo == "dia" %}Síntesis · La agenda de los medios de Córdoba{% else %}Agenda {% if periodo == "semana" %}de la semana al{% else %}del{% endif %} {{ edicion.corte|fecha_corta }} · Síntesis{% endif %}{% endblock %}
+{% block titulo %}{% if ultima and periodo == "dia" %}Síntesis · La agenda de los medios de Córdoba{% else %}Agenda {% if periodo == "semana" %}de la semana al{% else %}del{% endif %} {{ edicion.corte|fecha_corta }}, {{ edicion.corte|hora }} · Síntesis{% endif %}{% endblock %}
 
 {% block contenido %}
-<div class="ancho simple">
+<div class="ancho agenda">
   {% if not ultima %}<p><a class="volver" href="{{ url_for('archivo') }}">Archivo</a></p>{% endif %}
-  <h1>{% if not ultima %}Los medios de Córdoba {% if periodo == "semana" %}en la semana al{% else %}el{% endif %} {{ edicion.corte|fecha_corta }}{% elif periodo == "semana" %}La semana en los medios de Córdoba{% else %}Hoy en los medios de Córdoba{% endif %}</h1>
+  <h1>
+    {%- if not ultima %}Los medios de Córdoba {{ "en la semana al" if periodo == "semana" else "el" }} {{ edicion.corte|fecha_corta }}
+    {%- elif periodo == "semana" %}La semana en los medios de Córdoba
+    {%- else %}De qué hablan los medios de Córdoba{% endif -%}
+  </h1>
   <div class="encabezado">
-    <p class="dato">{{ edicion.corte|fecha_larga|capitalize }}</p>
+    <p class="dato">{{ edicion.corte|fecha_larga|capitalize }}, {{ edicion.corte|hora }}</p>
     <nav class="intervalos" aria-label="Período">
-      <a href="{{ enlace_dia }}" {% if periodo == "dia" %}aria-current="page"{% endif %}>{% if ultima %}Hoy{% else %}Día{% endif %}</a>
+      <a href="{{ enlace_dia }}" {% if periodo == "dia" %}aria-current="page"{% endif %}>Día</a>
       <a href="{{ enlace_semana }}" {% if periodo == "semana" %}aria-current="page"{% endif %}>Semana</a>
     </nav>
   </div>
 
-  <h2 class="corte">Lo más cubierto</h2>
+  <h2>Lo más cubierto</h2>
   <ol class="destacados">
-    {% for tema in vista.temas[:3] %}
+    {% for tema in partes.destacados %}
       <li><a href="{{ url_for('tema', clave=tema.id) }}">
         <h3>{{ tema.nombre }}</h3>
-        {% if tema.resumen %}<p>{{ tema.resumen.texto.split(". ")[0].rstrip(".") }}.</p>{% endif %}
+        {% if tema.resumen %}<p>{{ tema.resumen.texto|primera_oracion }}</p>{% endif %}
         <span class="dato">{{ plural(tema.medios, "medio") }} · {{ plural(tema.notas|length, "nota") }}
           {%- if tema.resumen and tema.resumen.hasta != edicion.corte %} · Resumen del {{ tema.resumen.hasta|fecha_corta }}{% endif %}
           {%- if tema.resumen and tema.resumen.una_fuente and tema.medios > 1 %} · Resumen de un solo medio{% endif %}</span>
@@ -31,25 +35,28 @@
     {% endfor %}
   </ol>
 
-  {% set varios = vista.temas[3:]|selectattr("medios", "gt", 1)|sort(attribute="medios", reverse=True)|list %}
-  {% if varios %}
-  <h2 class="corte">También en más de un medio</h2>
-  <ul class="compacta">
-    {% for tema in varios[:7] %}<li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }} <span>{{ plural(tema.medios, "medio") }}</span></a></li>{% endfor %}
-  </ul>
+  {% if partes.varios %}
+    <h2>También en más de un medio</h2>
+    <ul class="compacta">
+      {% for tema in partes.varios %}
+        <li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }} <span>{{ plural(tema.medios, "medio") }}</span></a></li>
+      {% endfor %}
+    </ul>
   {% endif %}
 
-  {% set resto = vista.temas[3:]|rejectattr("medios", "gt", 1)|list + varios[7:] %}
-  {% if resto %}
-  <details class="area resto"><summary>Otros {{ resto|length }} temas, por área</summary>
-  {% for area, grupo in resto|groupby("area") %}
-    <h3 class="dia">{{ area }}</h3>
-    <ul class="compacta">{% for tema in grupo %}<li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }}</a></li>{% endfor %}</ul>
-  {% endfor %}
-  </details>
+  {% if partes.resto %}
+    <details class="resto">
+      <summary>{% if partes.resto|length == 1 %}Otro tema{% else %}Otros {{ partes.resto|length }} temas, por área{% endif %}</summary>
+      {% for area, temas in partes.resto|groupby("area") %}
+        <h3 class="dia">{{ area or "Sin área" }}</h3>
+        <ul class="compacta">
+          {% for tema in temas %}<li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }}</a></li>{% endfor %}
+        </ul>
+      {% endfor %}
+    </details>
   {% endif %}
 
-  <p class="nota-al-pie metodo">{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}, hasta las {{ edicion.corte|hora }}. <a class="enlace" href="{{ url_for('sobre') }}#metodo">Cómo se hace</a></p>
+  <p class="nota-al-pie metodo">{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}. <a class="enlace" href="{{ url_for('sobre') }}#metodo">Cómo se hace</a></p>
   {% if periodo == "semana" and vista.cantidad > 1 and vista.ultimas_24 * 2 > vista.cantidad %}
     <p class="nota-al-pie">{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>
   {% endif %}

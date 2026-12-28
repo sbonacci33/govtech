@@ -22,7 +22,7 @@ Se hace una sola vez. **El sitio queda público** desde el paso 3.
 
 La dirección del puente permite leer las cinco pestañas a quien la tenga, así que va solo en el secreto o en el archivo `.env`. Si se filtra, archivá la implementación y creá otra.
 
-Las actualizaciones corren cerca de las 10:40, 12:40 y 18:40 de Córdoba. En la última, GitHub avisa por correo si la edición tiene más de 36 horas o si una publicación tiene errores. GitHub pausa las tareas programadas de los repositorios públicos después de 60 días sin cambios. Se reactivan desde la pestaña *Actions*.
+Las actualizaciones están previstas para las 10:25, 13:25 y 22:35 de Córdoba, después de cada cierre. GitHub no garantiza el horario y puede demorarlas varias horas. Para actualizar en el momento, usá **Run workflow**. En la de las 22:35, GitHub avisa por correo si la edición tiene más de 36 horas o si una publicación tiene errores. GitHub pausa las tareas programadas de los repositorios públicos después de 60 días sin cambios. Se reactivan desde la pestaña *Actions*.
 
 ## Cargar un informe o una editorial
 
@@ -70,8 +70,7 @@ url = "https://example.org/nota"
 - **Una fila con errores queda afuera** y el resto se publica. Los avisos aparecen en el resumen de cada tarea de *Actions* y no en el sitio. Como el repositorio es público, esos avisos también lo son: nombran la fila y el motivo.
 - **Los resúmenes son opcionales.** Alcanza con los de 24 horas de los diez temas con más notas. La vista semanal usa el resumen más reciente cuyas fuentes estén a la vista. Un tema sin resumen muestra sus notas.
 - **Conservá los identificadores** de temas y medios. Para dejar de seguir un medio, poné `no` en `activo`: sus notas anteriores se mantienen.
-
-- **Puede haber más de un corte por día.** El primero conserva la dirección con la fecha y los siguientes suman la hora: `/archivo/2026-12-23-2200/`.
+- **Puede haber más de un corte por día.** El de las 10 h usa la fecha como dirección, `/archivo/2026-12-23/`. Los demás suman la hora: `/archivo/2026-12-23-2200/`.
 
 ### Regla de conteo
 
@@ -109,8 +108,8 @@ Otros comandos:
 | Página de un tema | [templates/tema.html](templates/tema.html) |
 | Texto «Sobre» y metodología | [templates/sobre.html](templates/sobre.html) |
 | Colores, tamaños, celular e impresión | [static/estilos.css](static/estilos.css) |
-| Reglas de conteo | [agenda.py](agenda.py) |
+| Reglas de conteo y cantidad de temas en la portada | [agenda.py](agenda.py) |
 | Lectura y limpieza de la planilla | [hoja.py](hoja.py) |
 | Horarios de actualización | [.github/workflows/publicar.yml](.github/workflows/publicar.yml) |
 
-Las tipografías se distribuyen con sus licencias en [static/fonts](static/fonts). La ilustración se generó con IA.
+Las tipografías se distribuyen con sus licencias en [static/fonts](static/fonts). La ilustración de [static/compartir.jpg](static/compartir.jpg) se generó con IA.

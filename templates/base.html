@@ -40,7 +40,7 @@
   <a class="saltar" href="#contenido">Ir al contenido</a>
   <header class="cabecera">
     <div class="ancho navegacion">
-      <a class="inicio" href="{{ url_for('inicio') }}" aria-label="Síntesis, ir al inicio">{{ marca() }}</a>
+      <a href="{{ url_for('inicio') }}" aria-label="Síntesis, ir al inicio">{{ marca() }}</a>
       <nav aria-label="Secciones">
         <a href="{{ url_for('inicio') }}" {% if seccion == "agenda" %}aria-current="page"{% endif %}>Agenda</a>
         {% if piezas %}<a href="{{ url_for('indice') }}" {% if seccion == "publicaciones" %}aria-current="page"{% endif %}>Publicaciones</a>{% endif %}

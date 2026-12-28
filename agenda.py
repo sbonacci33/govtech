@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from hoja import FECHA, exigir, limpiar
 
 PERIODOS = {"dia": 24, "semana": 168}
-VISIBLES = 10
+DESTACADOS, LISTADOS = 3, 7
 
 
 def elegir_resumen(fichas, tema, periodo, corte, notas):
@@ -49,10 +49,17 @@ def calcular_periodo(base, corte, periodo, siguiente=None):
     # Con igualdad de notas, medios y fecha, el nombre fija un orden reproducible.
     temas.sort(key=lambda t: t["nombre"].casefold())
     temas.sort(key=lambda t: (len(t["notas"]), t["medios"], t["notas"][0]["fecha"]), reverse=True)
-    for tema in temas:
-        tema["proporcion"] = round(100 * len(tema["notas"]) / len(temas[0]["notas"]))
     return {"desde": desde, "cantidad": len(notas), "medios": len({n["medio"] for n in notas}),
             "ultimas_24": sum(n["fecha"] >= ayer for n in notas), "temas": temas}
+
+
+def repartir(temas):
+    """Ordena la portada en tres partes: destacados, temas en más de un medio y el resto."""
+    destacados, otros = temas[:DESTACADOS], temas[DESTACADOS:]
+    varios = sorted((t for t in otros if t["medios"] > 1), key=lambda t: t["medios"], reverse=True)[:LISTADOS]
+    listados = {t["id"] for t in varios}
+    return {"destacados": destacados, "varios": varios,
+            "resto": [t for t in otros if t["id"] not in listados]}
 
 
 def preparar(tablas):
@@ -70,7 +77,7 @@ def preparar(tablas):
     exigir(ediciones, "No hay ningún corte con notas verificadas.")
 
     ultima = ediciones[0]
-    for tema in ultima["dia"]["temas"][:VISIBLES]:
+    for tema in ultima["dia"]["temas"][:DESTACADOS + LISTADOS]:
         if not tema["resumen"]:
             avisos.append(f"Fichas: falta el resumen de «{tema['id']}» en el corte del {ultima['dia_id']}.")
     return {"ediciones": ediciones, "temas": historia(base, ultima),

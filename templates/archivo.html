@@ -5,7 +5,7 @@
 {% block contenido %}
 <div class="ancho lectura">
   <h1>Archivo</h1>
-  <p class="bajada">Todas las ediciones, con el tema que más cobertura tuvo cada día.</p>
+  <p class="bajada">Todas las ediciones, con el tema que más cobertura tuvo en cada cierre.</p>
   <ul class="ediciones">
     {% for e in ediciones %}
       <li><a href="{{ url_for('edicion_dia', dia=e.dia_id) }}">

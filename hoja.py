@@ -24,6 +24,8 @@ COLUMNAS = {
     "Fichas": "hasta horas tema_id resumen fuentes estado",
     "Cortes": "hasta previstos revisados estado",
 }
+# El corte de esta hora usa solo la fecha en su dirección. Los demás suman la hora.
+CORTE_HABITUAL = "10:00"
 ESTADOS = {"muestra": "Edición de muestra", "piloto": "Muestra piloto",
            "cerrado": "Relevamiento completo", "parcial": "Cobertura parcial"}
 
@@ -161,24 +163,20 @@ def limpiar(tablas):
                 raise ValueError(f"estado de corte desconocido «{texto(f['estado'])}»")
             return
         cierre = fecha(f["hasta"])
-        exigir(cierre not in cortes, f"corte repetido «{cierre}»")
+        dia, momento = cierre.split()
+        clave = dia if momento == CORTE_HABITUAL else f"{dia}-{momento.replace(':', '')}"
+        exigir(clave not in cortes, f"corte repetido «{cierre}»")
         try:
             previstos, revisados = int(texto(f["previstos"])), int(texto(f["revisados"]))
         except ValueError:
             raise ValueError("la cantidad de medios no es un número") from None
         exigir(0 < revisados <= previstos, "la cantidad de medios revisados no cierra")
         exigir(revisados == previstos or estado != "cerrado", "un corte cerrado tiene medios sin revisar")
-        cortes[cierre] = {"corte": cierre, "estado": ESTADOS[estado], "previstos": previstos,
+        cortes[clave] = {"corte": cierre, "estado": ESTADOS[estado], "previstos": previstos,
                           "revisados": revisados, "observacion": texto(f.get("observacion"))}
 
     for nombre, convertir in (("Medios", medio), ("Temas", tema), ("Notas", nota),
                               ("Fichas", ficha), ("Cortes", corte)):
         recorrer(nombre, convertir)
-    # El primer cierre del día usa la fecha como dirección. Los siguientes suman la hora.
-    por_dia = {}
-    for cierre in sorted(cortes):
-        dia = cierre[:10]
-        por_dia[f"{dia}-{cierre[11:].replace(':', '')}" if dia in por_dia else dia] = cortes[cierre]
-    cortes = por_dia
     return {"medios": medios, "temas": temas, "notas": list(notas.values()),
             "fichas": fichas, "cortes": cortes}, avisos

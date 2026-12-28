@@ -1,14 +1,9 @@
 {# Partes que se repiten en varias páginas. #}
 
-{% macro resumen(ficha, corte="") %}
+{% macro resumen(ficha) %}
   {% if ficha %}
     <p class="resumen">{{ ficha.texto }}</p>
-    {% if ficha.una_fuente or ficha.hasta != corte %}
-      <p class="nota-al-pie">
-        {%- if ficha.hasta != corte %}Resumen del {{ ficha.hasta|fecha_corta }}. {% endif %}
-        {%- if ficha.una_fuente %}Se basa en un solo medio.{% endif -%}
-      </p>
-    {% endif %}
+    <p class="nota-al-pie">Resumen del {{ ficha.hasta|fecha_corta }}.{% if ficha.una_fuente %} Se basa en un solo medio.{% endif %}</p>
   {% endif %}
 {% endmacro %}
 
