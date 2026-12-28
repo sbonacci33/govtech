@@ -23,8 +23,7 @@ DEMORA_MAXIMA = timedelta(hours=36)
 
 def rutas(datos, piezas):
     yield from ("/", "/semana/", "/territorio/", "/evolucion/", "/archivo/", "/sobre/", "/datos.json")
-    if piezas:
-        yield "/publicaciones/"
+    yield "/publicaciones/"
     for edicion in datos["ediciones"]:
         yield f"/archivo/{edicion['dia_id']}/"
         yield f"/archivo/{edicion['dia_id']}/semana/"

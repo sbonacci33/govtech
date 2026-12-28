@@ -168,3 +168,20 @@ class Copia(ConEntorno):
 
 if __name__ == "__main__":
     unittest.main()
+
+class BibliotecaLocal(ConEntorno):
+    def test_informe_e_imagen_solo_en_local(self):
+        with tempfile.TemporaryDirectory() as raiz, patch.object(app, "BASE", Path(raiz)):
+            carpeta = Path(raiz) / "instance" / "informes"
+            carpeta.mkdir(parents=True)
+            (carpeta / "lectura.toml").write_text(
+                'titulo="Texto reservado"\nfecha=2026-12-22\nbajada="Resumen"\ntexto="Contenido"')
+            (carpeta / "lectura.webp").write_bytes(b"test")
+            privado = app.create_app(local=True).test_client()
+            publico = app.create_app().test_client()
+            self.assertIn("Texto reservado", privado.get("/publicaciones/").text)
+            self.assertNotIn("Texto reservado", publico.get("/publicaciones/").text)
+            for ruta in ["/informes/lectura/", "/ilustraciones/lectura.webp"]:
+                with privado.get(ruta) as respuesta:
+                    self.assertEqual(respuesta.status_code, 200)
+                self.assertEqual(publico.get(ruta).status_code, 404)

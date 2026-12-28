@@ -195,3 +195,12 @@ Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ve
 La página toma la recova del Cabildo de Córdoba: cada arco es una edición y su altura es la cantidad de notas. El verde viene de las sierras, el rosa del lapacho en flor y el fondo de las paredes blanqueadas. Los colores principales evitan los que suelen asociarse con un partido. Se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
 
 Las tipografías son Archivo y Manuale, de la fundidora argentina Omnibus-Type. Se distribuyen con sus licencias en [static/fonts](static/fonts).
+
+### Informes solo para la computadora
+
+Con Flask local, los archivos TOML de confianza en `instance/informes/` y
+`instance/editoriales/` se leen junto a las publicaciones públicas. Podés agregar
+`tipo_local = "Ensayo"` y una ilustración WebP del mismo nombre junto al informe.
+La portada destaca la pieza más reciente. La carpeta instance está ignorada por Git
+y queda fuera de la exportación estática. Usá únicamente textos propios o revisados,
+porque admiten HTML. Evitá subir archivos privados a publicaciones/.

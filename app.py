@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 from time import monotonic
 
-from flask import Flask, abort, jsonify, render_template
+from flask import Flask, abort, jsonify, render_template, send_from_directory
 
 import evolucion
 import territorio
@@ -137,9 +137,30 @@ def create_app(datos_fijos=None, *, local=False):
     def datos():
         return memoria.leer(app.logger)
 
+    if local:
+        @app.get("/ilustraciones/<clave>.webp")
+        def ilustracion(clave):
+            return send_from_directory(BASE / "instance" / "informes", clave + ".webp")
+
+    def biblioteca():
+        piezas, avisos = publicaciones(muestras)
+        if local:
+            privadas, errores = publicaciones(False, BASE / "instance")
+            for pieza in privadas:
+                pieza["tipo"] = pieza.get("tipo_local", pieza["tipo"])
+                imagen = BASE / "instance" / "informes" / (pieza["id"] + ".webp")
+                pieza["ilustrada"] = pieza["seccion"] == "informes" and imagen.is_file()
+            avisos.extend(errores)
+            if privadas:
+                indices = {(p["seccion"], p["id"]) for p in privadas}
+                piezas = privadas + [p for p in piezas if not p.get("muestra")
+                                     and (p["seccion"], p["id"]) not in indices]
+                piezas.sort(key=lambda p: p["fecha"], reverse=True)
+        return piezas, avisos
+
     @app.context_processor
     def comunes():
-        piezas, avisos = publicaciones(muestras)
+        piezas, avisos = biblioteca()
         for aviso in avisos:
             app.logger.warning("Publicación sin mostrar. %s", aviso)
         return {"piezas": piezas, "sitio": os.getenv("SINTESIS_SITIO", "").rstrip("/"),
@@ -245,7 +266,7 @@ def create_app(datos_fijos=None, *, local=False):
 
     @app.get("/<any(informes, editoriales):seccion>/<clave>/")
     def pieza(seccion, clave):
-        for entrada in publicaciones(muestras)[0]:
+        for entrada in biblioteca()[0]:
             if (entrada["seccion"], entrada["id"]) == (seccion, clave):
                 return render_template("lectura.html", pieza=entrada)
         abort(404)

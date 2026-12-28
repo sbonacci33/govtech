@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_piezas.html" import tarjeta with context %}
 {% set seccion = "publicaciones" %}
-{% block titulo %}Informes y editoriales · Síntesis{% endblock %}
-{% block descripcion %}Informes y editoriales de Santiago Bonacci sobre política y medios en Córdoba.{% endblock %}
+{% block titulo %}Informes y ensayos · Síntesis{% endblock %}
+{% block descripcion %}Informes y ensayos de Santiago Bonacci sobre política y medios en Córdoba.{% endblock %}
 {% block contenido %}
 <div class="ancho lectura">
-  <h1>Informes y editoriales</h1>
-  <p class="bajada">Los informes comparan cómo se cuenta un mismo asunto en distintos medios. Las editoriales abren preguntas para seguir investigando.</p>
-  <div class="lista">{% for pieza in piezas %}{{ tarjeta(pieza) }}{% else %}<p>Las publicaciones van a aparecer acá.</p>{% endfor %}</div>
+  <h1>Informes y ensayos</h1>
+  <p class="bajada">Investigaciones y lecturas de Santiago Bonacci sobre medios, educación y política en Córdoba.</p>
+  <div class="lista">{% for pieza in piezas %}{{ tarjeta(pieza) }}{% else %}<p>Todavía no hay informes publicados en esta edición.</p>{% endfor %}</div>
 </div>
 {% endblock %}

@@ -7,7 +7,7 @@
 {% block titulo %}{% if ultima and periodo == "dia" %}Síntesis · La agenda de los medios de Córdoba{% else %}Agenda {% if periodo == "semana" %}de la semana al{% else %}del{% endif %} {{ edicion.corte|fecha_corta }}, {{ edicion.corte|hora }} · Síntesis{% endif %}{% endblock %}
 
 {% block contenido %}
-<section class="fachada{% if arcos|length > 1 %} con-recova{% endif %}">
+<section class="fachada apertura">
   <div class="ancho">
     <div class="encabezado">
       <p class="rotulo">{{ "Agenda mediática" if ultima else "Archivo de la agenda" }}</p>
@@ -18,11 +18,7 @@
     </div>
     <div class="portada">
       <div>
-        <h1>
-          {%- if not ultima %}Los medios de Córdoba {{ "en la semana al" if periodo == "semana" else "el" }} {{ edicion.corte|fecha_corta }}
-          {%- elif periodo == "semana" %}La semana en los medios de Córdoba
-          {%- else %}¿De qué hablan los medios de Córdoba?{% endif -%}
-        </h1>
+        <h1>¿Cuándo se vuelve política una conversación?</h1>
         <p class="fecha-corte">{{ edicion.corte|fecha_larga|capitalize }} · {{ edicion.corte|hora }} h</p>
       </div>
       <ul class="cifras" aria-label="Cobertura del período">
@@ -31,17 +27,12 @@
         {% endfor %}
       </ul>
     </div>
-    {% if arcos|length > 1 %}{{ recova(arcos, "Notas por edición", 7 if periodo == "semana" else 1, true) }}{% endif %}
   </div>
 </section>
 
 <div class="ancho cuerpo">
   <div class="guia">
-    {% if arcos|length > 1 %}
-      <p class="aclaracion">Cada arco reúne 24 horas de cobertura, del {{ arcos[0].corte|fecha_corta }} al {{ arcos[-1].corte|fecha_corta }}. En rosa, el período elegido.
-        {% if arcos|selectattr("reconstruida")|list %}Los de contorno son reconstrucciones.{% endif %}
-        Tocá un arco para abrir su edición.</p>
-    {% endif %}
+    <p class="aclaracion">Córdoba · {{ "Últimas 24 horas" if periodo == "dia" else "Últimos 7 días" }}</p>
     <div class="estado">
       <a href="#alcance">{{ edicion.estado }}</a>
       {% if origen %}<span>{{ origen }}</span>{% endif %}
@@ -57,9 +48,26 @@
     </details>
   {% endif %}
 
+  {% if ultima and piezas %}
+    {% set pieza = piezas[0] %}
+    <aside class="tapa">
+      {% if pieza.ilustrada %}
+      <img src="{{ url_for('ilustracion', clave=pieza.id) }}" alt="Dos estudiantes conversan en el aula">
+      {% else %}
+      <svg viewBox="0 0 180 110" aria-hidden="true">
+        <rect width="180" height="110" fill="#edae46"/>
+        <circle cx="125" cy="44" r="35" fill="#f9e8bd"/>
+        <path fill="#ae4525" d="M0 0h90v20a90 90 0 0 1-90 90Z"/>
+        <path fill="#16382d" d="M0 110a45 45 0 0 1 90 0 45 45 0 0 1 90 0Z"/>
+      </svg>
+      {% endif %}
+      {{ tarjeta(pieza) }}
+      <a class="enlace" href="{{ url_for('indice') }}">Todos los informes</a>
+    </aside>
+  {% endif %}
   <div class="dos-columnas temas">
     <section>
-      <h2>Lo más cubierto</h2>
+      <h2>Los temas principales</h2>
       <ol class="destacados">
         {% for tema in partes.destacados %}
           <li><a href="{{ url_for('tema', clave=tema.id) }}">
@@ -75,7 +83,7 @@
     </section>
 
     <section>
-      <h2>Ranking de cobertura</h2>
+      <h2>Temas con más cobertura</h2>
       <p class="aclaracion">Abrí cada tema para leer las notas de {{ "las últimas 24 horas" if periodo == "dia" else "los últimos 7 días" }}.</p>
       <ol class="ranking">
         {% for tema in ranking %}
@@ -117,6 +125,15 @@
     </section>
   </div>
 
+  {% if arcos|length > 1 %}
+  <section class="bloque">
+    <h2>Notas por día</h2>
+    <p class="aclaracion">Elegí un arco para abrir esa edición. El naranja señala el período elegido y los contornos indican días reconstruidos.</p>
+    <div class="fachada con-recova serie-portada">
+    {% if arcos|length > 1 %}{{ recova(arcos, "Notas por edición", 7 if periodo == "semana" else 1, true) }}{% endif %}
+    </div>
+  </section>
+  {% endif %}
   {% if zonas %}
   <section class="bloque">
     <h2>Capital e interior</h2>
@@ -143,15 +160,4 @@
   </section>
 </div>
 
-{% if ultima and piezas %}
-  <section class="banda" aria-labelledby="titulo-lecturas">
-    <div class="ancho">
-      <div class="encabezado">
-        <h2 id="titulo-lecturas">Informes y editoriales</h2>
-        <a class="enlace" href="{{ url_for('indice') }}">Ver todas las publicaciones</a>
-      </div>
-      <div class="tarjetas">{% for pieza in piezas[:3] %}{{ tarjeta(pieza) }}{% endfor %}</div>
-    </div>
-  </section>
-{% endif %}
 {% endblock %}

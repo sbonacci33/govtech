@@ -18,7 +18,7 @@
 
 {% macro tarjeta(pieza) %}
   <article class="tarjeta">
-    <p class="dato">{{ pieza.tipo }} del {{ pieza.fecha|fecha_corta }}{% if pieza.muestra %} (muestra){% endif %}</p>
+    <p class="dato">{{ pieza.tipo }}{% if pieza.autor %} · {{ pieza.autor }}{% endif %} · {{ pieza.fecha|fecha_corta }}{% if pieza.muestra %} (muestra){% endif %}</p>
     <h3><a href="{{ url_for('pieza', seccion=pieza.seccion, clave=pieza.id) }}">{{ pieza.titulo }}</a></h3>
     <p>{{ pieza.bajada }}</p>
   </article>

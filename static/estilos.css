@@ -268,3 +268,33 @@ tbody th { font-weight: 400; }
   h1, h2, h3 { break-after: avoid; }
   li, figure { break-inside: avoid; }
 }
+
+/* Portada editorial */
+.apertura { background: radial-gradient(ellipse at 95% 140%, #386150, transparent 58%), var(--monte); }
+.apertura h1 { max-width: 19em; font: 600 clamp(2rem,3.6vw,3.5rem)/1.02 var(--lectura); letter-spacing: -.035em; text-wrap: balance; margin-bottom: .55rem; }
+.apertura .cifras b { font-size: clamp(1.4rem,3vw,2.75rem); color: #ffca79; }
+.apertura + .cuerpo .guia { margin-block: .85rem; }
+.serie-portada { padding: 1rem 1rem 0; }
+.serie-portada .resaltado .arco { background: #ff975a; border-color: #ff975a; }
+.tapa { display: grid; grid-template-columns: 11rem 1fr auto; align-items: center; gap: 1.4rem; padding: 1rem; background: #f2e6cf; }
+.tapa svg { width: 100%; }
+.tapa .tarjeta { padding: 0; border: 0; background: transparent; }
+.tapa .tarjeta h3 { font: 700 1.75rem/1.1 var(--lectura); margin-block: .25rem; }
+.tapa .dato, .temas .rubro { color: var(--tierra); }
+.tapa .enlace { margin-right: .6rem; }
+@media (max-width: 800px) {
+  .tapa { grid-template-columns: 1fr; gap: .65rem; }
+  .tapa svg { height: 3rem; width: auto; }
+  .apertura { padding-block: 1rem; }
+}
+.tapa img { display: block; width: 100%; height: auto; }
+.tapa .tarjeta h3 a:hover { text-decoration: underline; }
+@media (min-width: 801px) {
+  .tapa:has(img) { grid-template-columns: 24% 1fr; gap: .4rem 1.6rem; }
+  .tapa img { grid-row: span 2; }
+  .tapa:has(img) .enlace { justify-self: start; }
+}
+@media (max-width: 800px) {
+  .tapa img { max-height: 11rem; object-fit: contain; }
+  .tapa .tarjeta h3 { font-size: 1.45rem; }
+}
