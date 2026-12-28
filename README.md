@@ -1,6 +1,8 @@
 # Síntesis
 
-La agenda de los medios de Córdoba: qué temas reciben más cobertura, con un resumen de cada uno y enlaces a las noticias originales. Un proyecto de Santiago Bonacci.
+**Inteligencia y análisis político · Córdoba, Argentina**
+
+¿Cuándo se vuelve política una conversación? La agenda de Síntesis permite seguir qué temas reciben más cobertura en los medios de Córdoba, comparar períodos y consultar las fuentes. Un proyecto de Santiago Bonacci.
 
 ## Cómo funciona
 
@@ -11,9 +13,97 @@ Relevamiento diario  →  Planilla de Google  →  Puente de lectura  →  GitHu
 
 El sitio no usa IA ni servidor propio: lee la planilla, cuenta y publica páginas. Si un día falta la planilla o viene con errores, queda en línea la última versión buena.
 
-## Activar la actualización automática
+## Usar el radar en la computadora
 
-Se hace una sola vez. **El sitio queda público** desde el paso 3.
+Desde la raíz del proyecto, en PowerShell, con Python 3.11 o posterior:
+
+```powershell
+# Solo la primera vez, si todavía no tenés el entorno
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Para iniciar la agenda
+.\.venv\Scripts\python.exe app.py
+```
+
+Abrí <http://127.0.0.1:5000/>. Para actualizar el código desde otra computadora o asistente,
+usá `git pull --ff-only origin main` y reiniciá Flask. Los archivos privados se configuran
+en cada equipo. El código, la recova, las pruebas y la muestra se comparten por GitHub.
+
+### Ver un corte sin configurar Google
+
+Guardá la copia privada del radar en `datos/agenda.json` y volvé a iniciar `app.py`.
+Es un JSON con las cinco pestañas en el formato del puente, cada una con su fila de
+encabezados. La salida `/datos.json` contiene solo la edición procesada y no sirve como entrada.
+La portada indica **Copia local**. Para actualizarla, reemplazá el archivo por una copia nueva.
+Git ignora este archivo. Conservá `datos/ejemplo.json` tal como está.
+
+### Leer la planilla privada desde Google Sheets
+
+Esta opción usa la cuenta autorizada en tu computadora. No requiere publicar la hoja,
+implementar otro puente ni modificar la automatización. Si ya tenés un puente de lectura
+operativo, también podés seguir usando `SINTESIS_ENLACE`.
+
+1. Instalá el complemento en el mismo entorno de Flask con
+   `.\.venv\Scripts\python.exe -m pip install "google-auth[requests]>=2.30,<3"`.
+2. Usá un proyecto de Google Cloud con la API de Google Sheets habilitada. Configurá las
+   [credenciales de aplicación locales de Google](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment)
+   para una cuenta que ya pueda leer la hoja. El permiso necesario es
+   `https://www.googleapis.com/auth/spreadsheets.readonly`. Si ya disponés de esa autorización,
+   conservala. Para iniciar sesión con Google Cloud CLI y un cliente OAuth de escritorio propio,
+   ejecutá el siguiente comando con la ruta de tu cliente **fuera del repositorio**.
+   Este comando reemplaza las credenciales predeterminadas generadas previamente con la misma herramienta.
+
+   ```powershell
+   gcloud auth application-default login --client-id-file="RUTA_AL_CLIENTE_DE_ESCRITORIO" --scopes="https://www.googleapis.com/auth/spreadsheets.readonly"
+   ```
+
+3. En el archivo privado `.env`, junto a `app.py`, agregá `SINTESIS_PLANILLA=ID_DE_LA_PLANILLA`.
+   Reemplazá el ejemplo por la parte entre `/d/` y `/edit` de tu planilla. También se acepta la URL
+   de edición. No pegues claves ni tokens en el código, la terminal o el chat.
+4. Reiniciá `app.py`. Comprobá que debajo de la recova figure **Google Sheets** y que coincidan
+   la fecha y la hora con el último corte válido. El sitio lee las cinco pestañas en una
+   [consulta de solo lectura](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet).
+   No escribe en la planilla ni abre una sesión de ChatGPT.
+
+### Cómo saber qué datos estás viendo
+
+Al iniciar `app.py` se elige la primera fuente disponible en este orden:
+
+| Configuración | Origen en la portada |
+| --- | --- |
+| `SINTESIS_PLANILLA` | Google Sheets |
+| `SINTESIS_ENLACE` | Puente de lectura ya configurado |
+| `SINTESIS_ARCHIVO` | Archivo local indicado, por ejemplo `datos/reales.json` |
+| `datos/agenda.json` | Copia local |
+| Sin configuración ni copia | Edición de muestra |
+
+Al cambiar una variable o agregar la copia por primera vez, reiniciá la aplicación.
+Una visita después de cinco minutos vuelve a leer la fuente elegida. Si falla, se muestra
+un aviso y se conserva la última lectura válida en memoria. Si todavía no hubo una lectura
+válida, aparece un error. Se reintenta al volver a consultar después de un minuto.
+Para regresar a la copia local, quitá las variables que tengan prioridad y reiniciá.
+
+El ranking muestra hasta diez temas en el orden de cobertura de la vista seleccionada.
+Cada fila despliega su resumen, si lo hay, y las notas del período. El historial de cada tema
+reúne todas sus notas. Los desplegables de abajo agrupan los temas que quedan fuera del ranking.
+
+### Pruebas y exportación
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe exportar.py
+```
+
+Las pruebas usan datos de ejemplo y no requieren cuenta de Google. La exportación a `dist/`
+mantiene la configuración anterior. Solo usa el puente o el archivo indicado explícitamente
+con `SINTESIS_ARCHIVO`. Si ambos faltan, exporta la muestra. La lectura directa de Sheets y la
+detección automática de `datos/agenda.json` están reservadas a `app.py`. Mantené las copias,
+los archivos de autorización y cualquier exportación privada fuera de Git.
+
+## Publicación opcional en GitHub Pages
+
+El desarrollo local no requiere estos pasos. **El sitio queda público** desde el paso 3.
 
 1. **Puente.** Entrá a [script.google.com](https://script.google.com) con la cuenta dueña de la planilla y creá un proyecto nuevo. Pegá el contenido de [planilla/puente.gs](planilla/puente.gs) y completá el identificador de la planilla (la parte de su dirección entre `/d/` y `/edit`). Ejecutá `probar` una vez para dar el permiso. Después elegí *Implementar → Nueva implementación → Aplicación web*, con *Ejecutar como: yo* y *Acceso: cualquier usuario*. Copiá la dirección que termina en `/exec`.
 2. **Páginas.** En GitHub, *Settings → Pages → Source*, elegí **GitHub Actions**.
@@ -83,35 +173,6 @@ Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ve
 `territorio.py` lee la columna `ubicacion` y asigna cada nota a la capital, al interior, o a toda la provincia y varias zonas. «Córdoba» sola va a este último grupo, porque puede ser la ciudad o la provincia.
 
 `evolucion.py` compara las últimas 14 ediciones con la misma hora de cierre. Así cada una cuenta 24 horas distintas y ninguna nota se repite.
-
-## Probar en la computadora
-
-Con Python 3.11 o posterior, en PowerShell:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
-```
-
-Abrí <http://127.0.0.1:5000/>. Sin configuración muestra una edición de ejemplo. Para ver los datos reales sin publicar nada, creá un archivo `.env` (Git lo ignora) con una línea:
-
-```
-SINTESIS_ENLACE=https://script.google.com/macros/s/…/exec
-```
-
-También podés usar una copia de la planilla en un archivo JSON. Git ignora los `.json`, salvo el de ejemplo:
-
-```
-SINTESIS_ARCHIVO=datos/reales.json
-```
-
-Otros comandos:
-
-```powershell
-.\.venv\Scripts\python.exe exportar.py                         # guarda el sitio en dist/, se abre sin servidor
-.\.venv\Scripts\python.exe -m unittest discover -s tests       # pruebas
-```
 
 ## Qué archivo toca cada cosa
 

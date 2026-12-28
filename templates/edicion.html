@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import tarjeta, recova, nota_de_arcos, reparto, lista_de_zona with context %}
+{% from "_piezas.html" import tarjeta, noticia, resumen, recova, reparto, lista_de_zona with context %}
 {% set seccion = "agenda" if ultima else "archivo" %}
 {% set enlace_dia = url_for("inicio") if ultima else url_for("edicion_dia", dia=edicion.dia_id) %}
 {% set enlace_semana = url_for("semana") if ultima else url_for("edicion_semana", dia=edicion.dia_id) %}
@@ -9,31 +9,61 @@
 {% block contenido %}
 <section class="fachada{% if arcos|length > 1 %} con-recova{% endif %}">
   <div class="ancho">
-    <h1>
-      {%- if not ultima %}Los medios de Córdoba {{ "en la semana al" if periodo == "semana" else "el" }} {{ edicion.corte|fecha_corta }}
-      {%- elif periodo == "semana" %}La semana en los medios de Córdoba
-      {%- else %}De qué hablan los medios de Córdoba{% endif -%}
-    </h1>
     <div class="encabezado">
-      <p>{{ edicion.corte|fecha_larga|capitalize }}, {{ edicion.corte|hora }}</p>
+      <p class="rotulo">{{ "Agenda mediática" if ultima else "Archivo de la agenda" }}</p>
       <nav class="intervalos" aria-label="Período">
-        <a href="{{ enlace_dia }}" {% if periodo == "dia" %}aria-current="page"{% endif %}>Día</a>
-        <a href="{{ enlace_semana }}" {% if periodo == "semana" %}aria-current="page"{% endif %}>Semana</a>
+        <a href="{{ enlace_dia }}" {% if periodo == "dia" %}aria-current="page"{% endif %}>24 horas</a>
+        <a href="{{ enlace_semana }}" {% if periodo == "semana" %}aria-current="page"{% endif %}>7 días</a>
       </nav>
+    </div>
+    <div class="portada">
+      <div>
+        <h1>
+          {%- if not ultima %}Los medios de Córdoba {{ "en la semana al" if periodo == "semana" else "el" }} {{ edicion.corte|fecha_corta }}
+          {%- elif periodo == "semana" %}La semana en los medios de Córdoba
+          {%- else %}¿De qué hablan los medios de Córdoba?{% endif -%}
+        </h1>
+        <p class="fecha-corte">{{ edicion.corte|fecha_larga|capitalize }} · {{ edicion.corte|hora }} h</p>
+      </div>
+      <ul class="cifras" aria-label="Cobertura del período">
+        {% for cantidad, unidad in [(vista.cantidad, 'nota'), (vista.medios, 'medio'), (vista.temas|length, 'tema')] %}
+          <li><b>{{ cantidad }}</b> {{ unidad }}{{ "s" if cantidad != 1 }}</li>
+        {% endfor %}
+      </ul>
     </div>
     {% if arcos|length > 1 %}{{ recova(arcos, "Notas por edición", 7 if periodo == "semana" else 1, true) }}{% endif %}
   </div>
 </section>
 
 <div class="ancho cuerpo">
-  {% if arcos|length > 1 %}<p class="aclaracion">{{ nota_de_arcos(arcos) }} En rosa, lo que estás viendo. Tocá otro arco para abrir esa edición.</p>{% endif %}
+  <div class="guia">
+    {% if arcos|length > 1 %}
+      <p class="aclaracion">Cada arco reúne 24 horas de cobertura, del {{ arcos[0].corte|fecha_corta }} al {{ arcos[-1].corte|fecha_corta }}. En rosa, el período elegido.
+        {% if arcos|selectattr("reconstruida")|list %}Los de contorno son reconstrucciones.{% endif %}
+        Tocá un arco para abrir su edición.</p>
+    {% endif %}
+    <div class="estado">
+      <a href="#alcance">{{ edicion.estado }}</a>
+      {% if origen %}<span>{{ origen }}</span>{% endif %}
+    </div>
+  </div>
+  {% if origen and fallo %}
+    <p class="aviso" role="status">Falló la actualización. Estás viendo la última lectura disponible.</p>
+  {% elif muestra_local %}
+    <details class="ayuda">
+      <summary>Cómo conectar el radar local</summary>
+      <p>Guardá la copia del radar como <code>datos/agenda.json</code> y reiniciá la aplicación.
+        Para leer Google Sheets directamente, seguí los pasos del README. La muestra queda separada de tus datos.</p>
+    </details>
+  {% endif %}
 
-  <div class="dos-columnas">
+  <div class="dos-columnas temas">
     <section>
       <h2>Lo más cubierto</h2>
       <ol class="destacados">
         {% for tema in partes.destacados %}
           <li><a href="{{ url_for('tema', clave=tema.id) }}">
+            <span class="rubro">{{ "%02d"|format(loop.index) }}{% if tema.area %} / {{ tema.area }}{% endif %}</span>
             <h3>{{ tema.nombre }}</h3>
             {% if tema.resumen %}<p>{{ tema.resumen.texto|primera_oracion|sin_cortes }}</p>{% endif %}
             <span class="dato">{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}
@@ -44,19 +74,38 @@
       </ol>
     </section>
 
-    {% if partes.varios or partes.resto %}
     <section>
+      <h2>Ranking de cobertura</h2>
+      <p class="aclaracion">Abrí cada tema para leer las notas de {{ "las últimas 24 horas" if periodo == "dia" else "los últimos 7 días" }}.</p>
+      <ol class="ranking">
+        {% for tema in ranking %}
+          <li>
+            <details>
+              <summary>
+                <span class="puesto" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+                <span>{{ tema.nombre }}</span>
+                <span class="recuento">{{ plural(tema.notas|length, "nota") }}<br>{{ plural(tema.medios, "medio") }}</span>
+              </summary>
+              {{ resumen(tema.resumen) }}
+              <ul class="noticias">{% for n in tema.notas %}{{ noticia(n) }}{% endfor %}</ul>
+              <a class="enlace" href="{{ url_for('tema', clave=tema.id) }}">Historial del tema</a>
+            </details>
+          </li>
+        {% endfor %}
+      </ol>
       {% if partes.varios %}
-        <h2>También en más de un medio</h2>
-        <ul class="compacta">
-          {% for tema in partes.varios %}
-            <li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }} <span>{{ plural(tema.medios, "medio") }}</span></a></li>
-          {% endfor %}
-        </ul>
+        <details class="resto">
+          <summary>Otros temas en más de un medio</summary>
+          <ul class="compacta">
+            {% for tema in partes.varios %}
+              <li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }} <span>{{ plural(tema.medios, "medio") }}</span></a></li>
+            {% endfor %}
+          </ul>
+        </details>
       {% endif %}
       {% if partes.resto %}
         <details class="resto">
-          <summary>{% if partes.resto|length == 1 %}Otro tema{% else %}Otros {{ partes.resto|length }} temas, por área{% endif %}</summary>
+          <summary>Más temas por área</summary>
           {% for area, temas in partes.resto|groupby("area") %}
             <h3>{{ area or "Sin área" }}</h3>
             <ul class="compacta">
@@ -66,7 +115,6 @@
         </details>
       {% endif %}
     </section>
-    {% endif %}
   </div>
 
   {% if zonas %}
@@ -81,7 +129,7 @@
   </section>
   {% endif %}
 
-  <section class="bloque aclaracion">
+  <section id="alcance" class="bloque aclaracion">
     <p>{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}. <a class="enlace" href="{{ url_for('sobre') }}#metodo">Cómo se hace</a></p>
     {% if periodo == "semana" and vista.cantidad > 1 and vista.ultimas_24 * 2 > vista.cantidad %}
       <p>{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>

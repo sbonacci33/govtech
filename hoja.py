@@ -47,6 +47,42 @@ def descargar(enlace):
     return tablas
 
 
+def sesion_google():
+    """Autorización de la computadora. El sitio no guarda claves ni tokens."""
+    try:
+        import google.auth
+        from google.auth.transport.requests import AuthorizedSession
+    except ImportError:
+        raise RuntimeError("Falta instalar google-auth[requests] en el entorno local.") from None
+
+    permiso = "https://www.googleapis.com/auth/spreadsheets.readonly"
+    try:
+        credenciales, _ = google.auth.default(scopes=[permiso])
+        return AuthorizedSession(credenciales)
+    except Exception:
+        raise RuntimeError("Revisá la autorización local de Google para leer Sheets.") from None
+
+
+def leer_google(planilla):
+    """Lee las cinco pestañas juntas. Las fechas numéricas conservan la hora de la hoja."""
+    referencia = re.fullmatch(r"(?:https://docs\.google\.com/spreadsheets/d/)?"
+                              r"([\w-]+)(?:/edit[^\s]*)?", planilla.strip(), re.ASCII)
+    if not referencia:
+        raise RuntimeError("Revisá el identificador o la URL de SINTESIS_PLANILLA.")
+    url = f"https://sheets.googleapis.com/v4/spreadsheets/{referencia[1]}/values:batchGet"
+    parametros = {"ranges": [f"'{nombre}'!A:Z" for nombre in COLUMNAS],
+                  "majorDimension": "ROWS", "valueRenderOption": "UNFORMATTED_VALUE"}
+    with sesion_google() as sesion:
+        try:
+            respuesta = sesion.get(url, params=parametros, timeout=30, allow_redirects=False)
+            respuesta.raise_for_status()
+            rangos = respuesta.json()["valueRanges"]
+            return {nombre: rango["values"] for nombre, rango in zip(COLUMNAS, rangos, strict=True)}
+        except Exception:
+            # Las excepciones HTTP pueden traer datos de la cuenta o la URL privada.
+            raise RuntimeError("No se pudo leer Google Sheets. Revisá el acceso y las cinco pestañas.") from None
+
+
 def texto(valor):
     if valor is None:
         return ""

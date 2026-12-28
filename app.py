@@ -13,8 +13,8 @@ from flask import Flask, abort, jsonify, render_template
 
 import evolucion
 import territorio
-from agenda import preparar, repartir
-from hoja import descargar
+from agenda import DESTACADOS, LISTADOS, preparar, repartir
+from hoja import descargar, leer_google
 from lecturas import publicaciones
 
 BASE = Path(__file__).resolve().parent
@@ -42,26 +42,48 @@ def con_muestra():
     return not (os.getenv("SINTESIS_ENLACE") or os.getenv("SINTESIS_ARCHIVO"))
 
 
+def desde_archivo(archivo):
+    return preparar(json.loads(archivo.read_text(encoding="utf-8-sig")))
+
+
 def cargar():
     if enlace := os.getenv("SINTESIS_ENLACE"):
         return preparar(descargar(enlace))
     archivo = Path(os.getenv("SINTESIS_ARCHIVO") or BASE / "datos/ejemplo.json")
-    return preparar(json.loads(archivo.read_text(encoding="utf-8")))
+    return desde_archivo(archivo)
+
+
+def fuente_local():
+    """Solo al iniciar app.py. La exportación no busca copias ni cuentas locales."""
+    if planilla := os.getenv("SINTESIS_PLANILLA"):
+        return "Google Sheets", lambda: preparar(leer_google(planilla))
+    if os.getenv("SINTESIS_ENLACE"):
+        return "Puente de lectura", cargar
+    if os.getenv("SINTESIS_ARCHIVO"):
+        return "Archivo local", cargar
+    copia = BASE / "datos/agenda.json"
+    if copia.is_file():
+        return "Copia local", lambda: desde_archivo(copia)
+    return None, cargar
 
 
 class Memoria:
     """Guarda la última lectura buena. Si la planilla falla, el sitio la sigue mostrando."""
 
-    def __init__(self, fijos=None):
+    def __init__(self, fijos=None, lector=None):
         self.datos, self.vence = fijos, float("inf") if fijos else 0
+        self.lector = lector
+        self.fallo = False
 
     def leer(self, registro):
         if monotonic() >= self.vence:
             try:
-                self.datos, espera = cargar(), RENOVAR
+                self.datos = (self.lector or cargar)()
+                self.fallo, espera = False, RENOVAR
             except Exception as error:  # Ninguna falla de los datos debe voltear el sitio.
-                registro.warning("No se pudo actualizar la agenda: %s", error)
-                espera = REINTENTAR
+                motivo = str(error) if isinstance(error, RuntimeError) else type(error).__name__
+                registro.warning("No se pudo actualizar la agenda: %s", motivo)
+                self.fallo, espera = True, REINTENTAR
             self.vence = monotonic() + espera
         return self.datos
 
@@ -99,10 +121,14 @@ def notas_de(vista):
     return [n for t in vista["temas"] for n in t["notas"]]
 
 
-def create_app(datos_fijos=None):
+def create_app(datos_fijos=None, *, local=False):
     app = Flask(__name__)
     app.json.ensure_ascii = False
-    memoria = Memoria(datos_fijos)
+    origen, lector = fuente_local() if local else (None, None)
+    if local:
+        app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]
+    muestras = origen is None if local else con_muestra()
+    memoria = Memoria(datos_fijos, lector)
     app.jinja_env.filters.update(fecha_corta=fecha_corta, fecha_media=fecha_media,
                                  fecha_larga=fecha_larga, hora=hora,
                                  primera_oracion=primera_oracion, sin_cortes=sin_cortes)
@@ -113,18 +139,25 @@ def create_app(datos_fijos=None):
 
     @app.context_processor
     def comunes():
-        piezas, avisos = publicaciones(con_muestra())
+        piezas, avisos = publicaciones(muestras)
         for aviso in avisos:
             app.logger.warning("Publicación sin mostrar. %s", aviso)
-        return {"piezas": piezas, "sitio": os.getenv("SINTESIS_SITIO", "").rstrip("/")}
+        return {"piezas": piezas, "sitio": os.getenv("SINTESIS_SITIO", "").rstrip("/"),
+                "origen": origen, "muestra_local": local and muestras, "fallo": memoria.fallo}
 
     @app.after_request
     def cabeceras(respuesta):
+        if local and respuesta.mimetype in {"text/html", "application/json"}:
+            respuesta.headers["Cache-Control"] = "no-store"
         respuesta.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         respuesta.headers["X-Content-Type-Options"] = "nosniff"
         return respuesta
 
     def en_espera():
+        if local:
+            return render_template("error.html", titulo="No se pudo leer la agenda",
+                                   mensaje=f"Revisá la fuente de datos ({origen or 'ejemplo'}) y el README. "
+                                           "El próximo intento será en un minuto, al volver a entrar."), 503
         return render_template("error.html", titulo="Estamos actualizando la agenda",
                                mensaje="Volvé a entrar en unos minutos."), 503
 
@@ -136,8 +169,14 @@ def create_app(datos_fijos=None):
         if not edicion:
             abort(404)
         vista = edicion[periodo]
+        partes = repartir(vista["temas"])
+        # El ranking respeta el orden de cobertura. Evitá repetir sus temas en los desplegables.
+        ranking = vista["temas"][:DESTACADOS + LISTADOS]
+        incluidos = {t["id"] for t in ranking}
+        for grupo in ("varios", "resto"):
+            partes[grupo] = [t for t in partes[grupo] if t["id"] not in incluidos]
         return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=vista,
-                               partes=repartir(vista["temas"]),
+                               partes=partes, ranking=ranking,
                                zonas=territorio.comparar(notas_de(vista), vista["temas"]),
                                arcos=evolucion.notas_por_edicion(evolucion.recorrido(todo["ediciones"], edicion)),
                                ultima=edicion is todo["ediciones"][0])
@@ -206,7 +245,7 @@ def create_app(datos_fijos=None):
 
     @app.get("/<any(informes, editoriales):seccion>/<clave>/")
     def pieza(seccion, clave):
-        for entrada in publicaciones(con_muestra())[0]:
+        for entrada in publicaciones(muestras)[0]:
             if (entrada["seccion"], entrada["id"]) == (seccion, clave):
                 return render_template("lectura.html", pieza=entrada)
         abort(404)
@@ -233,4 +272,4 @@ def create_app(datos_fijos=None):
 configurar()
 
 if __name__ == "__main__":
-    create_app().run(host="127.0.0.1", port=5000)
+    create_app(local=True).run(host="127.0.0.1", port=5000)
