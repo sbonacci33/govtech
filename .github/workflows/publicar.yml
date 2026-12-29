@@ -5,11 +5,11 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
+  workflow_dispatch:           # También lo usa planilla/aviso.gs al terminar cada carga.
   schedule:                   # Horario UTC. Córdoba tiene tres horas menos.
     - cron: "25 13 * * *"     # 10:25, después del corte de las 10
     - cron: "25 16 * * *"     # 13:25, por si la carga se demoró
-    - cron: "35 1 * * *"      # 22:35, después del corte de las 22, con control de atrasos
+    - cron: "35 1 * * *"      # 22:35, después del corte de las 22
 
 permissions:
   contents: read
@@ -83,7 +83,6 @@ jobs:
 
       # Va al final: el sitio ya está publicado y GitHub manda un correo si algo quedó pendiente.
       - name: Controlar
-        if: github.event_name != 'schedule' || github.event.schedule == '35 1 * * *'
         run: python exportar.py --controlar
         env:
           SINTESIS_ENLACE: ${{ secrets.SINTESIS_ENLACE }}

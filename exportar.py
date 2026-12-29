@@ -18,7 +18,7 @@ from lecturas import publicaciones
 
 DESTINO = Path("dist")
 CORDOBA = timezone(timedelta(hours=-3))
-DEMORA_MAXIMA = timedelta(hours=36)
+DEMORA_MAXIMA = timedelta(hours=14)  # Hay un cierre cada 12 horas.
 
 
 def rutas(datos, piezas):

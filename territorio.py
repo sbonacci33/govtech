@@ -5,7 +5,12 @@ from collections import Counter, defaultdict
 
 ZONAS = {"capital": "Capital", "interior": "Interior", "varias": "Toda la provincia o varias zonas"}
 # Estas expresiones abarcan más de una zona o no permiten saber cuál es.
-GENERALES = re.compile(r"\bprovincias?\b|^gran córdoba$|^córdoba$")
+GENERALES = re.compile(r"\bprovincias?\b|^gran córdoba$|^córdoba$|^(alcance )?nacional$|^argentina$|"
+                       r"\bpaís\b|\bjurisdicciones\b|^área metropolitana$")
+# Lugares de fuera de la provincia: no cuentan como interior de Córdoba.
+AJENOS = set("""buenos aires|caba|ciudad de buenos aires|catamarca|chaco|chubut|corrientes|entre ríos|formosa|jujuy|
+la pampa|la rioja|mendoza|misiones|neuquén|río negro|rosario|salta|san juan|san luis|santa cruz|santa fe|
+santiago del estero|tierra del fuego|tucumán|bolivia|brasil|chile|paraguay|perú|uruguay|exterior""".replace("\n", "").split("|"))
 
 
 def partes(lugar):
@@ -21,10 +26,16 @@ def es_general(lugar):
     return bool(GENERALES.search(lugar.casefold()))
 
 
+def es_ajeno(lugar):
+    return lugar.casefold() in AJENOS
+
+
 def ubicar(lugar):
     """Devuelve la zona de una nota según la columna «ubicacion», o vacío si falta el dato."""
     lugares = partes(lugar)
     if not lugares:
+        return ""
+    if all(es_ajeno(p) for p in lugares):
         return ""
     if any(es_general(p) for p in lugares):
         return "varias"
@@ -55,4 +66,4 @@ def comparar(notas, temas):
 def lugares_del_interior(notas):
     """Cuenta en cuántas notas aparece cada lugar. Una nota puede nombrar más de uno."""
     return Counter(p for n in notas for p in set(partes(n["lugar"]))
-                   if not es_general(p) and not es_capital(p) and p.casefold() != "interior").most_common()
+                   if not es_general(p) and not es_capital(p) and not es_ajeno(p) and p.casefold() != "interior").most_common()

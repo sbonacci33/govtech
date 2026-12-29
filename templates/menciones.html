@@ -11,7 +11,7 @@
   </nav>
   <p class="dato">Del {{ actores.desde|fecha_corta }} al {{ actores.hasta|fecha_media }}. Cierre del relevamiento a las {{ actores.hasta|hora }} h de Córdoba · {{ edicion.estado }}</p>
   {% if actores.revisadas %}
-    <p>Se revisaron el título y el cuerpo de {{ actores.revisadas }} de las {{ actores.total }} notas registradas. Solo se cuentan las revisadas.</p>
+    <p>Se revisaron el título y el cuerpo de {{ actores.revisadas }} de las {{ plural(actores.total, "nota") }} del período.{% if actores.revisadas < actores.total %} En las demás solo se buscaron nombres en el título registrado, así que puede haber más menciones.{% endif %}</p>
   {% else %}
     <p>Coincidencias en {{ plural(actores.total, "título") }} de la agenda. Los títulos registrados pueden estar resumidos. No se revisó el cuerpo de las notas para este conteo.</p>
   {% endif %}

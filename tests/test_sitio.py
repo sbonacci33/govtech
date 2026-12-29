@@ -154,8 +154,8 @@ class Copia(ConEntorno):
 
     def test_control_de_atrasos(self):
         datos = app.cargar()
-        a_tiempo = datetime(2026, 12, 20, 18, 40, tzinfo=exportar.CORDOBA)
-        tarde = datetime(2026, 12, 21, 18, 40, tzinfo=exportar.CORDOBA)
+        a_tiempo = datetime(2026, 12, 19, 22, 40, tzinfo=exportar.CORDOBA)
+        tarde = datetime(2026, 12, 20, 10, 25, tzinfo=exportar.CORDOBA)
         self.assertEqual(exportar.pendientes(datos, a_tiempo), [])
         self.assertEqual(len(exportar.pendientes(datos, tarde)), 1)
 

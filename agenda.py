@@ -4,6 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from hoja import FECHA, exigir, limpiar
+from menciones import desde_tabla
 
 PERIODOS = {"dia": 24, "semana": 168}
 DESTACADOS, LISTADOS = 3, 7
@@ -54,12 +55,12 @@ def calcular_periodo(base, corte, periodo, siguiente=None):
 
 
 def repartir(temas):
-    """Ordena la portada en tres partes: destacados, temas en más de un medio y el resto."""
-    destacados, otros = temas[:DESTACADOS], temas[DESTACADOS:]
-    varios = sorted((t for t in otros if t["medios"] > 1), key=lambda t: t["medios"], reverse=True)[:LISTADOS]
-    listados = {t["id"] for t in varios}
-    return {"destacados": destacados, "varios": varios,
-            "resto": [t for t in otros if t["id"] not in listados]}
+    """Ordena la portada: destacados, ranking y, fuera de él, los temas en varios medios y el resto."""
+    corte = DESTACADOS + LISTADOS
+    otros = temas[corte:]
+    return {"destacados": temas[:DESTACADOS], "ranking": temas[:corte],
+            "varios": sorted((t for t in otros if t["medios"] > 1), key=lambda t: t["medios"], reverse=True),
+            "resto": [t for t in otros if t["medios"] < 2]}
 
 
 def preparar(tablas):
@@ -80,8 +81,11 @@ def preparar(tablas):
     for tema in ultima["dia"]["temas"][:DESTACADOS + LISTADOS]:
         if not tema["resumen"]:
             avisos.append(f"Fichas: falta el resumen de «{tema['id']}» en el corte del {ultima['dia_id']}.")
+    revision, faltante = desde_tabla(tablas.get("Menciones"))
+    avisos.extend(faltante)
     return {"ediciones": ediciones, "temas": historia(base, ultima),
-            "medios": [m for m in base["medios"].values() if m["activo"]], "avisos": avisos}
+            "medios": [m for m in base["medios"].values() if m["activo"]],
+            "revision": revision, "avisos": avisos}
 
 
 def historia(base, ultima):

@@ -70,8 +70,13 @@ class Conteo(ConPlanilla):
         temas = [{"id": str(i), "medios": m} for i, m in enumerate([1, 4, 1] + [2] * 8 + [1, 3])]
         partes = {nombre: [t["id"] for t in lista] for nombre, lista in repartir(temas).items()}
         self.assertEqual(partes["destacados"], ["0", "1", "2"])
-        self.assertEqual(partes["varios"], ["12", "3", "4", "5", "6", "7", "8"])
-        self.assertEqual(partes["resto"], ["9", "10", "11"])
+        self.assertEqual(partes["ranking"], [str(i) for i in range(10)])
+        self.assertEqual(partes["varios"], ["12", "10"])
+        self.assertEqual(partes["resto"], ["11"])
+
+    def test_no_se_pierde_ningun_tema_en_varios_medios(self):
+        partes = repartir([{"id": str(i), "medios": 2} for i in range(60)])
+        self.assertEqual((len(partes["varios"]), partes["resto"]), (50, []))
 
     def test_primera_oracion(self):
         for valor, esperada in (("Uno. Dos.", "Uno."), ("Habló el Dr. Paz. Después cerró.", "Habló el Dr. Paz."),
@@ -180,8 +185,8 @@ class Territorio(unittest.TestCase):
             "capital": ("Córdoba capital", "Capital", "Accesos a Córdoba capital"),
             "interior": ("Río Cuarto", "Sur de Córdoba", "San Francisco y Morteros", "Río Cuarto y sur provincial"),
             "varias": ("Provincia de Córdoba", "Córdoba", "Gran Córdoba", "Capital e interior",
-                       "Río Cuarto y Córdoba capital", "Córdoba y otras provincias"),
-            "": ("", " "),
+                       "Río Cuarto y Córdoba capital", "Córdoba y otras provincias", "Alcance nacional"),
+            "": ("", " ", "Buenos Aires", "Rosario y Santa Fe"),
         }
         for zona, lugares in casos.items():
             for lugar in lugares:
@@ -197,6 +202,8 @@ class Territorio(unittest.TestCase):
         self.assertEqual(zonas["zonas"][1]["temas"], [{"id": "luz", "nombre": "Luz", "cantidad": 2}])
         self.assertEqual(lugares_del_interior(notas), [("Río Cuarto", 2), ("Morteros", 1)])
         self.assertIsNone(comparar(notas[-1:], temas))
+        self.assertEqual(ubicar("Ruta nacional 19"), "interior")
+        self.assertEqual(lugares_del_interior([{"lugar": "Río Cuarto y Buenos Aires"}]), [("Río Cuarto", 1)])
 
 
 class Evolucion(ConPlanilla):

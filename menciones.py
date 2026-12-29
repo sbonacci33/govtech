@@ -1,26 +1,75 @@
-"""Menciones por nota de Agenda. Nunca se mezclan las dos bases de comparación."""
+"""Menciones por nota de Agenda, con la misma regla para los diez dirigentes.
+
+Si un radar revisó el texto de la nota, vale esa revisión. En las demás se buscan nombres en el título.
+"""
 
 import json
 import re
+import unicodedata
 from datetime import datetime, timedelta
 
-from hoja import FECHA, palabra
+from hoja import FECHA, palabra, texto
 
 VENTANAS = (3, 7, 15)
-# Para apellidos ambiguos exigimos el nombre. Por ejemplo, "el juez" no identifica a Luis Juez.
-DIRIGENTES = {
-    "Martín Llaryora": "llaryora",
-    "Daniel Passerini": "passerini",
-    "Miguel Siciliano": "siciliano",
-    "Myrian Prunotto": "prunotto",
-    "Rodrigo de Loredo": "de loredo",
-    "Gabriel Bornoroni": "bornoroni",
-    "Luis Juez": "luis juez",
-    "Natalia de la Sota": "natalia de la sota",
-    "Manuel Calvo": "manuel calvo",
-    "Juan Pablo Quinteros": "juan pablo quinteros",
-}
-PATRONES = {nombre: re.compile(r"\b" + alias + r"\b") for nombre, alias in DIRIGENTES.items()}
+DIRIGENTES = ("Martín Llaryora", "Daniel Passerini", "Miguel Siciliano", "Myrian Prunotto", "Rodrigo de Loredo",
+              "Gabriel Bornoroni", "Luis Juez", "Natalia de la Sota", "Manuel Calvo", "Juan Pablo Quinteros")
+# «Juez» es también un cargo y «De la Sota» nombra a otras personas y lugares. Exigen el nombre completo.
+AMBIGUOS = {"Luis Juez", "Natalia de la Sota"}
+# Apellidos frecuentes: no cuentan si antes hay otro nombre, como en «Javier Calvo».
+FRECUENTES = {"Manuel Calvo", "Juan Pablo Quinteros"}
+NO_SON_NOMBRES = set("gobernador intendente ministro diputado legislador concejal presidente a al con contra de del "
+                     "el en entre para por pero segun sin sobre tras y".split())
+COLUMNAS = {"nota_id", "titulo", "titular", "texto"}
+
+
+def sin_tildes(valor):
+    return unicodedata.normalize("NFKD", valor).encode("ascii", "ignore").decode()
+
+
+def buscar(dirigente):
+    """Arma el buscador de un dirigente en un título: nombre completo o apellido inequívoco."""
+    completo = sin_tildes(dirigente)
+    exacto = re.compile(rf"\b{completo}\b", re.IGNORECASE)
+    apellido = completo.removeprefix("Juan Pablo ").split(maxsplit=1)[-1]
+    # Distingue mayúsculas, porque «siciliano» puede ser un gentilicio. «De Loredo» vale con D o con d.
+    inicial = f"[{apellido[0].upper()}{apellido[0]}]"
+    suelto = re.compile(rf"(?:\b([A-Za-z]+) )?\b{inicial}{apellido[1:]}\b")
+
+    def aparece(titulo):
+        titulo = " ".join(sin_tildes(titulo).split())
+        if exacto.search(titulo):
+            return True
+        if dirigente in AMBIGUOS:
+            return False
+        previas = [hallazgo[1] or "" for hallazgo in suelto.finditer(titulo)]
+        return any(dirigente not in FRECUENTES or not p[:1].isupper() or p.casefold() in NO_SON_NOMBRES
+                   for p in previas)
+    return aparece
+
+
+BUSCADORES = {nombre: buscar(nombre) for nombre in DIRIGENTES}
+# Los radares escriben «Martín Llaryora» o «martin_llaryora».
+CLAVES = {palabra(nombre): nombre for nombre in DIRIGENTES}
+
+
+def nombres(celda):
+    claves = (palabra(n.replace("_", " ")) for n in texto(celda).split("|"))
+    return sorted({CLAVES[c] for c in claves if c in CLAVES})
+
+
+def desde_tabla(tabla):
+    """Lee la revisión que entrega el puente. Devuelve las notas revisadas y los avisos."""
+    if tabla is None:
+        return {}, []
+    titulos, *filas = tabla or [[]]
+    if not COLUMNAS <= set(titulos) or not filas:
+        return {}, ["Menciones: el puente no entregó la revisión de los radares. Se usan solo los títulos."]
+    revision = {}
+    for fila in filas:
+        f = dict(zip(titulos, fila))
+        revision[texto(f.get("nota_id"))] = {"titulo": texto(f.get("titulo")),
+                                             "titular": nombres(f.get("titular")), "texto": nombres(f.get("texto"))}
+    return revision, []
 
 
 def leer_revision(archivo):
@@ -47,22 +96,23 @@ def calcular(datos, dias, revision):
     desde = (datetime.strptime(hasta, FECHA) - timedelta(days=dias)).strftime(FECHA)
     notas = [n for tema in datos["temas"].values() for n in tema["notas"]
              if desde <= n["fecha"] < hasta]
-    revisadas = [n for n in notas if revision.get(n["id"], {}).get("url") == n["url"]]
     grupos = {nombre: [] for nombre in DIRIGENTES}
-    for nota in sorted(revisadas or notas, key=lambda n: n["fecha"], reverse=True):
-        if revisadas:
-            ficha = revision[nota["id"]]
+    revisadas = 0
+    for nota in sorted(notas, key=lambda n: n["fecha"], reverse=True):
+        ficha = revision.get(nota["id"])
+        # La copia local incluye el enlace, para no asignar la revisión a otra nota.
+        if ficha and ficha.get("url", nota["url"]) == nota["url"]:
+            revisadas += 1
             if isinstance(ficha.get("titulo"), str) and ficha["titulo"].strip():
                 nota = {**nota, "titulo": ficha["titulo"]}
             titulares = set(ficha["titular"])
-            nombres = titulares | set(ficha["texto"])
+            nombrados = titulares | set(ficha["texto"])
         else:
-            titulo = " ".join(palabra(nota["titulo"]).split())
-            nombres = titulares = {n for n, patron in PATRONES.items() if patron.search(titulo)}
-        for nombre in nombres & grupos.keys():
+            nombrados = titulares = {n for n, aparece in BUSCADORES.items() if aparece(nota["titulo"])}
+        for nombre in nombrados & grupos.keys():
             grupos[nombre].append({**nota, "en_titulo": nombre in titulares})
     filas = [{"nombre": nombre, "notas": grupo, "medios": len({n["medio"] for n in grupo}),
               "titulares": sum(n["en_titulo"] for n in grupo)} for nombre, grupo in grupos.items()]
     filas.sort(key=lambda f: (-len(f["notas"]), -f["medios"], f["nombre"]))
-    return {"filas": filas, "total": len(notas), "revisadas": len(revisadas),
+    return {"filas": filas, "total": len(notas), "revisadas": revisadas,
             "dias": dias, "desde": desde, "hasta": hasta}

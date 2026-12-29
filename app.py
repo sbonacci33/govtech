@@ -14,7 +14,7 @@ from flask import Flask, abort, jsonify, render_template, send_from_directory
 import evolucion
 import menciones
 import territorio
-from agenda import DESTACADOS, LISTADOS, preparar, repartir
+from agenda import preparar, repartir
 from hoja import descargar, leer_google
 from lecturas import publicaciones
 
@@ -190,8 +190,9 @@ def create_app(datos_fijos=None, *, local=False):
             try:
                 revision = menciones.leer_revision(BASE / "instance" / "actores.json")
             except (OSError, ValueError):
-                app.logger.warning("No se pudo leer la revisión local. Solo se usarán títulos.")
-        return menciones.calcular(todo, dias, revision)
+                app.logger.warning("No se pudo leer la revisión local.")
+        # La revisión de los radares es más nueva que la copia local.
+        return menciones.calcular(todo, dias, {**revision, **todo["revision"]})
 
     def mostrar(dia, periodo):
         todo = datos()
@@ -201,14 +202,8 @@ def create_app(datos_fijos=None, *, local=False):
         if not edicion:
             abort(404)
         vista = edicion[periodo]
-        partes = repartir(vista["temas"])
-        # El ranking respeta el orden de cobertura. Evitá repetir sus temas en los desplegables.
-        ranking = vista["temas"][:DESTACADOS + LISTADOS]
-        incluidos = {t["id"] for t in ranking}
-        for grupo in ("varios", "resto"):
-            partes[grupo] = [t for t in partes[grupo] if t["id"] not in incluidos]
         return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=vista,
-                               partes=partes, ranking=ranking,
+                               partes=repartir(vista["temas"]),
                                zonas=territorio.comparar(notas_de(vista), vista["temas"]),
                                arcos=evolucion.notas_por_edicion(evolucion.recorrido(todo["ediciones"], edicion)),
                                actores=radar_actores(todo) if dia is None else None,
