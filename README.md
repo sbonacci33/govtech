@@ -35,8 +35,16 @@ en cada equipo. El código, la recova, las pruebas y la muestra se comparten por
 La portada abre con la publicación propia más reciente. Sin informes propios, muestra
 **La semana en los medios de Córdoba**, un informe que se arma con el período de 168 horas
 del último corte. Está también en Informes. Los ejemplos se identifican como tales.
-En Agenda actual, la fecha y la hora indican hasta dónde se relevó, en hora de Córdoba.
+La cabecera reúne Síntesis y su pregunta. La fecha de la publicación figura en la tapa.
+Debajo de Agenda actual se indica la fecha del relevamiento. El enlace al estado de
+cobertura lleva a la hora exacta de cierre, en el apartado de alcance.
 El selector de 24 horas o 7 días cambia la agenda. El archivo conserva el corte elegido.
+
+Si la página se ve distinta después de actualizar, detené Flask con Ctrl+C y verificá
+la carpeta con `git rev-parse --show-toplevel` y la versión con `git log -1 --oneline`.
+Reiniciá desde esa carpeta y entrá en la raíz de la web, sin `#agenda` ni `/archivo/`.
+En local, Flask vuelve a leer los cambios de plantillas al recargar. Los cambios en
+Python requieren reiniciar la aplicación.
 
 ### Ver un corte sin configurar Google
 

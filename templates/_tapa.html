@@ -6,7 +6,11 @@
     <p class="firma">
       <strong>{{ pieza.tipo if pieza else "Informe semanal" }}</strong>
       {% if pieza and pieza.autor %}<span>{{ pieza.autor }}</span>{% endif %}
-      <span>{{ (pieza.fecha if pieza else edicion.corte)|fecha_media }}</span>
+      {% if pieza %}
+        <span>{{ pieza.fecha|fecha_media }}</span>
+      {% else %}
+        <span>Semana al {{ edicion.corte|fecha_media }}</span>
+      {% endif %}
       {% if not pieza %}<span>{{ edicion.estado }}</span>{% endif %}
     </p>
     <h1><a href="{{ destino }}">{{ pieza.titulo if pieza else "La semana en los medios de Córdoba" }}</a></h1>

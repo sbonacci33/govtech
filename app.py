@@ -127,6 +127,7 @@ def create_app(datos_fijos=None, *, local=False):
     app.json.ensure_ascii = False
     origen, lector = fuente_local() if local else (None, None)
     if local:
+        app.config["TEMPLATES_AUTO_RELOAD"] = True
         app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost"]
     muestras = origen is None if local else con_muestra()
     memoria = Memoria(datos_fijos, lector)

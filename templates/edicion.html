@@ -4,7 +4,7 @@
 {% set enlace_dia = url_for("inicio") if ultima else url_for("edicion_dia", dia=edicion.dia_id) %}
 {% set enlace_semana = url_for("semana") if ultima else url_for("edicion_semana", dia=edicion.dia_id) %}
 
-{% block titulo %}{% if ultima and periodo == "dia" %}Síntesis · La agenda de los medios de Córdoba{% else %}Agenda {% if periodo == "semana" %}de la semana al{% else %}del{% endif %} {{ edicion.corte|fecha_corta }}, {{ edicion.corte|hora }} · Síntesis{% endif %}{% endblock %}
+{% block titulo %}{% if ultima %}Síntesis · ¿Cuándo se vuelve política una conversación?{% else %}Agenda {% if periodo == "semana" %}de la semana al{% else %}del{% endif %} {{ edicion.corte|fecha_corta }}, {{ edicion.corte|hora }} · Síntesis{% endif %}{% endblock %}
 
 {% block contenido %}
 {% if ultima %}{% include "_tapa.html" %}{% endif %}
@@ -20,7 +20,9 @@
           <a href="{{ enlace_semana }}{% if ultima %}#agenda{% endif %}" {% if periodo == "semana" %}aria-current="page"{% endif %}>7 días</a>
         </nav>
       </div>
-      <p class="fecha-corte">Datos relevados hasta el {{ edicion.corte|fecha_media }} a las {{ edicion.corte|hora }} h de Córdoba.</p>
+      {% if not ultima %}
+        <p class="fecha-corte">Edición del {{ edicion.corte|fecha_media }} con cierre a las {{ edicion.corte|hora }} h.</p>
+      {% endif %}
     </div>
     <ul class="cifras" aria-label="Cobertura del período">
       {% for cantidad, unidad in [(vista.cantidad, 'nota'), (vista.medios, 'medio'), (vista.temas|length, 'tema')] %}
@@ -32,6 +34,7 @@
 <div class="ancho cuerpo">
   <div class="guia">
     <div class="estado">
+      {% if ultima %}<span>Relevamiento del {{ edicion.corte|fecha_media }}</span>{% endif %}
       <a href="#alcance">{{ edicion.estado }}</a>
       {% if origen %}<span>{{ origen }}</span>{% endif %}
     </div>
@@ -147,6 +150,8 @@
   {% endif %}
 
   <section id="alcance" class="bloque aclaracion">
+    <h2>Alcance del relevamiento</h2>
+    <p>El relevamiento cerró el {{ edicion.corte|fecha_media }} a las {{ edicion.corte|hora }} h de Córdoba.</p>
     <p>{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}. <a class="enlace" href="{{ url_for('sobre') }}#metodo">Cómo se hace</a></p>
     {% if periodo == "semana" and vista.cantidad > 1 and vista.ultimas_24 * 2 > vista.cantidad %}
       <p>{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>

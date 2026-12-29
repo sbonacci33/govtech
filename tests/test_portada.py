@@ -27,12 +27,28 @@ class Portada(unittest.TestCase):
         html = self.publico.get("/").text
         self.assertLess(html.index("¿Cuándo se vuelve política"), html.index('<article class="ancho tapa">'))
         self.assertLess(html.index("La semana en los medios"), html.index('id="agenda"'))
-        self.assertIn("Datos relevados hasta el 15 de marzo de 2026 a las 10:00 h", html)
+        self.assertIn("El relevamiento cerró el 15 de marzo de 2026 a las 10:00 h", html)
         self.assertNotIn("Domingo 15 de marzo de 2026 · 10:00 h", html)
         self.assertIn("/informe-semanal/", self.publico.get("/publicaciones/").text)
         informe = self.publico.get("/informe-semanal/").text
         self.assertIn("Resumen semanal", informe)
         self.assertIn("https://example.org/v", informe)
+
+    def test_portada_distingue_marca_informe_y_cierre(self):
+        for ruta in ("/", "/semana/"):
+            html = self.publico.get(ruta).text
+            encabezado, principal = html.split('<main id="contenido">')
+            self.assertIn('class="cabecera-portada"', encabezado)
+            self.assertIn('class="pregunta">¿Cuándo se vuelve política una conversación?', encabezado)
+            tapa, radares = principal.split('id="agenda"')
+            self.assertIn("<h1>", tapa)
+            self.assertNotIn("10:00", encabezado + tapa)
+            self.assertNotIn("10:00", radares.split('<div class="dos-columnas temas">')[0])
+            self.assertIn("Relevamiento del 15 de marzo de 2026", radares)
+            self.assertIn("Agenda actual", radares)
+            self.assertIn("Menciones políticas", radares)
+        archivo = self.publico.get("/archivo/2026-03-15/").text
+        self.assertIn("con cierre a las 10:00 h", archivo)
 
     def test_publicacion_propia_solo_en_portada_local(self):
         carpeta = self.raiz / "instance" / "informes"

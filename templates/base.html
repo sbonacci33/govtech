@@ -38,11 +38,11 @@
   {% endmacro %}
 
   <a class="saltar" href="#contenido">Ir al contenido</a>
-  <header>
+  <header{% if ultima %} class="cabecera-portada"{% endif %}>
     <div class="ancho navegacion">
       <a class="identidad" href="{{ url_for('inicio') }}" aria-label="Síntesis · ¿Cuándo se vuelve política una conversación? Ir al inicio">
         {{ marca() }}
-        <span>¿Cuándo se vuelve política una conversación?</span>
+        <span class="pregunta">¿Cuándo se vuelve política una conversación?</span>
       </a>
       <nav aria-label="Secciones">
         <a href="{{ url_for('inicio') }}#agenda" {% if seccion == "agenda" %}aria-current="page"{% endif %}>Agenda</a>
