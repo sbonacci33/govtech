@@ -3,7 +3,7 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
 
-from hoja import FECHA, exigir, limpiar
+from hoja import FECHA, en_ventana, exigir, limpiar
 from menciones import desde_tabla
 
 PERIODOS = {"dia": 24, "semana": 168}
@@ -35,7 +35,7 @@ def calcular_periodo(base, corte, periodo, siguiente=None):
     cierre = datetime.strptime(corte, FECHA)
     desde = (cierre - timedelta(hours=PERIODOS[periodo])).strftime(FECHA)
     ayer = (cierre - timedelta(hours=24)).strftime(FECHA)
-    notas = sorted((n for n in base["notas"] if desde <= n["fecha"] < corte
+    notas = sorted((n for n in base["notas"] if en_ventana(n, desde, corte)
                     and not (siguiente and n["cargada"] >= siguiente)),
                    key=lambda n: n["fecha"], reverse=True)
     grupos = defaultdict(list)

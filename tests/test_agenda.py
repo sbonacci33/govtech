@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import app
 import evolucion
+import menciones
 from agenda import preparar, repartir
 from hoja import fecha, palabra
 from territorio import comparar, lugares_del_interior, ubicar
@@ -60,6 +61,18 @@ class Conteo(ConPlanilla):
         self.hoja["Notas"] += [nota("b", "2026-03-08 10:00"), nota("c", CORTE), nota("d", "2026-03-08 09:59")]
         edicion = self.edicion()
         self.assertEqual((edicion["dia"]["cantidad"], edicion["semana"]["cantidad"]), (1, 3))
+
+    def test_notas_sin_hora(self):
+        # El corte es el 15 a las 10. El 14 completo cae en la semana; el 8 y el 15 quedan cortados.
+        self.hoja["Notas"] += [nota(c, d, verificada="Sin hora") for c, d in (
+            ("b", "2026-03-14"), ("c", "2026-03-14 00:00"), ("d", "2026-03-08"), ("e", "2026-03-15"))]
+        edicion = self.edicion()
+        self.assertEqual((edicion["dia"]["cantidad"], edicion["semana"]["cantidad"]), (1, 4))
+        self.assertEqual(self.todo["avisos"], [])
+        self.assertEqual(menciones.calcular(self.todo, 3, {})["total"], 4)
+        html = app.create_app(self.todo).test_client().get("/temas/agua/").text
+        self.assertIn("14\u00a0mar, sin hora informada", html)
+        self.assertNotIn("a las 00:00", html)
 
     def test_orden(self):
         self.hoja["Notas"] += [nota("b", "2026-03-14 11:00", "luz"), nota("c", "2026-03-14 12:00", "luz")]

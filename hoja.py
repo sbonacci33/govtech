@@ -112,6 +112,22 @@ def fecha(valor):
     raise ValueError(f"fecha ilegible «{texto(valor)}»")
 
 
+def dia(valor):
+    """El comienzo del día, para las notas que no informan la hora."""
+    try:
+        return datetime.strptime(texto(valor), "%Y-%m-%d").strftime(FECHA)
+    except ValueError:
+        return fecha(valor)[:10] + " 00:00"
+
+
+def en_ventana(nota, desde, hasta):
+    """Una nota sin hora entra cuando su día completo cae dentro de la ventana [desde, hasta)."""
+    if nota["sin_hora"]:
+        fin = (datetime.strptime(nota["fecha"], FECHA) + timedelta(days=1)).strftime(FECHA)
+        return desde <= nota["fecha"] and fin <= hasta
+    return desde <= nota["fecha"] < hasta
+
+
 def exigir(condicion, mensaje):
     if not condicion:
         raise ValueError(mensaje)
@@ -169,8 +185,10 @@ def limpiar(tablas):
         temas[clave] = {"id": clave, "nombre": texto(f["tema"]), "area": texto(f["area"])}
 
     def nota(f):
-        if (palabra(f["lectura"]), palabra(f["verificada"]), palabra(f["estado"])) != (
-                "completa", "si", "incluida"):
+        verificada = palabra(f["verificada"])
+        # «sin hora»: el medio informa el día de publicación, pero no la hora.
+        if (palabra(f["lectura"]), palabra(f["estado"])) != ("completa", "incluida") or (
+                verificada not in {"si", "sin hora"}):
             return
         clave, origen = texto(f["nota_id"]), texto(f["medio_id"])
         exigir(clave and texto(f["titulo"]), "falta el identificador o el título")
@@ -178,9 +196,10 @@ def limpiar(tablas):
         exigir(texto(f["tema_id"]) in temas, f"tema desconocido «{texto(f['tema_id'])}»")
         url = comprobar_url(texto(f["url"]), medios[origen]["dominio"])
         exigir(clave not in notas and url not in enlaces, f"nota repetida «{clave}»")
-        publicada = fecha(f["publicada"])
+        sin_hora = verificada == "sin hora"
+        publicada = dia(f["publicada"]) if sin_hora else fecha(f["publicada"])
         lugar = texto(f.get("ubicacion"))
-        entrada = {"id": clave, "fecha": publicada, "fecha_dia": publicada[:10], "medio": origen,
+        entrada = {"id": clave, "fecha": publicada, "fecha_dia": publicada[:10], "sin_hora": sin_hora, "medio": origen,
                    "nombre_medio": medios[origen]["nombre"], "titulo": texto(f["titulo"]),
                    "url": texto(f["url"]), "tema": texto(f["tema_id"]),
                    "cargada": fecha(f["cargada"]) if texto(f.get("cargada")) else "",
@@ -203,8 +222,8 @@ def limpiar(tablas):
                 raise ValueError(f"estado de corte desconocido «{texto(f['estado'])}»")
             return
         cierre = fecha(f["hasta"])
-        dia, momento = cierre.split()
-        clave = dia if momento == CORTE_HABITUAL else f"{dia}-{momento.replace(':', '')}"
+        jornada, momento = cierre.split()
+        clave = jornada if momento == CORTE_HABITUAL else f"{jornada}-{momento.replace(':', '')}"
         exigir(clave not in cortes, f"corte repetido «{cierre}»")
         try:
             previstos, revisados = int(texto(f["previstos"])), int(texto(f["revisados"]))

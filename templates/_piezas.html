@@ -11,7 +11,7 @@
   <li>
     <a href="{{ nota.url }}" target="_blank" rel="noopener">
       <span class="titular">{{ nota.titulo }}</span>
-      <span class="dato"><b>{{ nota.nombre_medio }}</b>, {{ nota.fecha|fecha_corta }} a las {{ nota.fecha|hora }}</span>
+      <span class="dato"><b>{{ nota.nombre_medio }}</b>, {{ nota.fecha|fecha_corta }}{% if nota.sin_hora %}, sin hora informada{% else %} a las {{ nota.fecha|hora }}{% endif %}</span>
     </a>
   </li>
 {% endmacro %}

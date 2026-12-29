@@ -8,7 +8,7 @@ import re
 import unicodedata
 from datetime import datetime, timedelta
 
-from hoja import FECHA, palabra, texto
+from hoja import FECHA, en_ventana, palabra, texto
 
 VENTANAS = (3, 7, 15)
 DIRIGENTES = ("Martín Llaryora", "Daniel Passerini", "Miguel Siciliano", "Myrian Prunotto", "Rodrigo de Loredo",
@@ -95,7 +95,7 @@ def calcular(datos, dias, revision):
     hasta = datos["ediciones"][0]["corte"]
     desde = (datetime.strptime(hasta, FECHA) - timedelta(days=dias)).strftime(FECHA)
     notas = [n for tema in datos["temas"].values() for n in tema["notas"]
-             if desde <= n["fecha"] < hasta]
+             if en_ventana(n, desde, hasta)]
     grupos = {nombre: [] for nombre in DIRIGENTES}
     revisadas = 0
     for nota in sorted(notas, key=lambda n: n["fecha"], reverse=True):
