@@ -7,7 +7,19 @@ from hoja import FECHA, en_ventana, exigir, limpiar
 from menciones import desde_tabla
 
 PERIODOS = {"dia": 24, "semana": 168}
-DESTACADOS, LISTADOS = 3, 7
+DESTACADOS, LISTADOS = 5, 5
+# El informe del día es una fila más de Fichas: la primera línea es el título, la segunda la bajada
+# y las demás, los párrafos. Lo escribe la inteligencia artificial que hace el cierre.
+INFORME = "informe_diario"
+# Las áreas de la planilla, agrupadas para leer de un vistazo de qué se habló.
+ASUNTOS = {
+    "Política y gobierno": {"Elecciones", "Instituciones", "Gestión pública", "Participación ciudadana"},
+    "Seguridad, justicia y derechos": {"Seguridad", "Justicia", "Derechos humanos"},
+    "Economía, trabajo y producción": {"Economía", "Trabajo", "Producción", "Turismo"},
+    "Servicios, obras y transporte": {"Servicios públicos", "Obras públicas", "Transporte"},
+    "Salud, educación y comunidad": {"Salud", "Educación", "Cultura", "Comunidad"},
+    "Ambiente y clima": {"Ambiente"},
+}
 
 
 def elegir_resumen(fichas, tema, periodo, corte, notas):
@@ -55,12 +67,50 @@ def calcular_periodo(base, corte, periodo, siguiente=None):
 
 
 def repartir(temas):
-    """Ordena la portada: destacados, ranking y, fuera de él, los temas en varios medios y el resto."""
+    """Ordena la portada: los temas con resumen a la vista y los que siguen en cobertura."""
     corte = DESTACADOS + LISTADOS
-    otros = temas[corte:]
-    return {"destacados": temas[:DESTACADOS], "ranking": temas[:corte],
-            "varios": sorted((t for t in otros if t["medios"] > 1), key=lambda t: t["medios"], reverse=True),
-            "resto": [t for t in otros if t["medios"] < 2]}
+    return {"destacados": temas[:DESTACADOS], "siguientes": temas[DESTACADOS:corte]}
+
+
+def por_asunto(temas):
+    """Suma las notas de cada grupo de áreas. Un área nueva va a «Otros temas» hasta que se la asigne."""
+    grupos = defaultdict(list)
+    for tema in temas:
+        grupos[next((a for a, areas in ASUNTOS.items() if tema["area"] in areas), "Otros temas")].append(tema)
+    total = sum(len(t["notas"]) for t in temas) or 1
+    filas = [{"nombre": nombre, "temas": lista, "cantidad": sum(len(t["notas"]) for t in lista)}
+             for nombre, lista in grupos.items()]
+    for fila in filas:
+        fila["porcentaje"] = round(100 * fila["cantidad"] / total)
+    return sorted(filas, key=lambda f: (-f["cantidad"], f["nombre"]))
+
+
+def trayectorias(edicion):
+    """Las notas de cada tema en los siete tramos de 24 horas de la semana, del más viejo al más nuevo."""
+    cierre = datetime.strptime(edicion["corte"], FECHA)
+    salida = {}
+    for tema in edicion["semana"]["temas"]:
+        tramos = [0] * 7
+        for nota in tema["notas"]:
+            atras = cierre - datetime.strptime(nota["fecha"], FECHA)
+            # El inicio de la ventana es inclusivo: 24 horas justas atrás todavía es el último tramo.
+            tramos[6 - min(6, max(0, -(-atras // timedelta(days=1)) - 1))] += 1
+        maximo = max(tramos)
+        salida[tema["id"]] = {"dias": sum(c > 0 for c in tramos), "nuevo": not any(tramos[:6]),
+                              "tramos": [{"cantidad": c, "alto": round(100 * c / maximo)} for c in tramos]}
+    return salida
+
+
+def elegir_informe(fichas, corte, notas):
+    """El informe de este cierre, solo si todas sus fuentes están entre las notas de la edición."""
+    ids = {n["id"] for n in notas}
+    for ficha in reversed(fichas):
+        if (ficha["tema"], ficha["hasta"], ficha["horas"]) != (INFORME, corte, "24"):
+            continue
+        titulo, *cuerpo = [linea.strip() for linea in ficha["texto"].splitlines() if linea.strip()]
+        if cuerpo and ficha["fuentes"] <= ids:
+            return {"titulo": titulo, "bajada": cuerpo[0], "parrafos": cuerpo[1:], "fuentes": len(ficha["fuentes"])}
+    return None
 
 
 def preparar(tablas):
@@ -71,6 +121,8 @@ def preparar(tablas):
         edicion = {"dia_id": dia, **corte,
                    **{p: calcular_periodo(base, corte["corte"], p, siguiente) for p in PERIODOS}}
         siguiente = corte["corte"]
+        edicion["informe"] = elegir_informe(base["fichas"], corte["corte"],
+                                            [n for t in edicion["dia"]["temas"] for n in t["notas"]])
         if edicion["dia"]["cantidad"]:
             ediciones.append(edicion)
         else:
@@ -81,6 +133,8 @@ def preparar(tablas):
     for tema in ultima["dia"]["temas"][:DESTACADOS + LISTADOS]:
         if not tema["resumen"]:
             avisos.append(f"Fichas: falta el resumen de «{tema['id']}» en el corte del {ultima['dia_id']}.")
+    if not ultima["informe"] and any((f["tema"], f["hasta"]) == (INFORME, ultima["corte"]) for f in base["fichas"]):
+        avisos.append(f"Fichas: el informe del corte del {ultima['dia_id']} no tiene bajada o cita notas de otra ventana.")
     revision, faltante = desde_tabla(tablas.get("Menciones"))
     avisos.extend(faltante)
     return {"ediciones": ediciones, "temas": historia(base, ultima),

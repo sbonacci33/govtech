@@ -1,9 +1,10 @@
 {# Partes que se repiten en varias páginas. #}
 
-{% macro resumen(ficha) %}
+{# En una edición, la fecha del resumen se aclara solo si es de un cierre anterior. #}
+{% macro resumen(ficha, corte="") %}
   {% if ficha %}
     <p class="resumen">{{ ficha.texto|sin_cortes }}</p>
-    <p class="aclaracion">Resumen del {{ ficha.hasta|fecha_corta }}.{% if ficha.una_fuente %} Se basa en un solo medio.{% endif %}</p>
+    {% if ficha.hasta != corte or ficha.una_fuente %}<p class="aclaracion">{% if ficha.hasta != corte %}Resumen del {{ ficha.hasta|fecha_corta }}.{% endif %}{% if ficha.una_fuente %} Se basa en un solo medio.{% endif %}</p>{% endif %}
   {% endif %}
 {% endmacro %}
 
@@ -64,4 +65,14 @@
       {% else %}<li>Sin notas en este período.</li>{% endfor %}
     </ol>
   </section>
+{% endmacro %}
+
+{# La semana de un tema en siete arcos chicos. El último es el período de 24 horas más reciente. #}
+{% macro camino(tramo, nombre) %}
+  <p class="camino">
+    <span class="arquitos" role="img" aria-label="Notas por día sobre {{ nombre }}, de la más vieja a la más nueva: {{ tramo.tramos|map(attribute='cantidad')|join(', ') }}">
+      {% for t in tramo.tramos %}<i{% if not t.cantidad %} class="cero"{% elif loop.last %} class="hoy"{% endif %} style="height:{{ t.alto if t.cantidad else 6 }}%"></i>{% endfor %}
+    </span>
+    <span class="dato">{% if tramo.nuevo %}<b>Tema nuevo:</b> sin notas en los seis días anteriores{% else %}Tuvo notas en {{ tramo.dias }} de los últimos 7 días{% endif %}</span>
+  </p>
 {% endmacro %}

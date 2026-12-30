@@ -10,7 +10,7 @@ from unittest.mock import patch
 import app
 import evolucion
 import menciones
-from agenda import preparar, repartir
+from agenda import por_asunto, preparar, repartir, trayectorias
 from hoja import fecha, palabra
 from territorio import comparar, lugares_del_interior, ubicar
 
@@ -83,16 +83,51 @@ class Conteo(ConPlanilla):
         self.assertEqual([(t["id"], len(t["notas"])) for t in temas], [("luz", 2), ("agua", 1)])
 
     def test_partes_de_la_portada(self):
-        temas = [{"id": str(i), "medios": m} for i, m in enumerate([1, 4, 1] + [2] * 8 + [1, 3])]
+        temas = [{"id": str(i)} for i in range(13)]
         partes = {nombre: [t["id"] for t in lista] for nombre, lista in repartir(temas).items()}
-        self.assertEqual(partes["destacados"], ["0", "1", "2"])
-        self.assertEqual(partes["ranking"], [str(i) for i in range(10)])
-        self.assertEqual(partes["varios"], ["12", "10"])
-        self.assertEqual(partes["resto"], ["11"])
+        self.assertEqual(partes, {"destacados": list("01234"), "siguientes": list("56789")})
 
-    def test_no_se_pierde_ningun_tema_en_varios_medios(self):
-        partes = repartir([{"id": str(i), "medios": 2} for i in range(60)])
-        self.assertEqual((len(partes["varios"]), partes["resto"]), (50, []))
+    def test_los_asuntos_incluyen_todos_los_temas(self):
+        areas = ["Elecciones", "Instituciones", "Ambiente", "Área nueva", ""]
+        asuntos = por_asunto([{"area": a, "notas": [1] * n} for n, a in enumerate(areas, start=1)])
+        self.assertEqual([(a["nombre"], a["cantidad"], a["porcentaje"]) for a in asuntos],
+                         [("Otros temas", 9, 60), ("Ambiente y clima", 3, 20), ("Política y gobierno", 3, 20)])
+
+    def test_trayectoria_de_la_semana(self):
+        # «a» cae justo en el inicio de las 24 horas y «v», un día antes.
+        self.hoja["Notas"] += [nota("b", "2026-03-08 10:00"), nota("c", "2026-03-15 09:59", "luz")]
+        caminos = trayectorias(self.edicion())
+        self.assertEqual([t["cantidad"] for t in caminos["agua"]["tramos"]], [1, 0, 0, 0, 0, 1, 1])
+        self.assertEqual((caminos["agua"]["dias"], caminos["agua"]["nuevo"], caminos["luz"]["nuevo"]), (3, False, True))
+
+    def test_evolucion_no_queda_vacia_tras_el_cambio_de_medios(self):
+        with patch.object(evolucion, "CAMBIO_DE_MUESTRA", CORTE):
+            self.hoja["Cortes"].insert(1, ["2026-03-13 10:00", 1, 1, "cerrado", ""])
+            self.hoja["Notas"].append(nota("b", "2026-03-13 09:00"))
+            self.edicion()
+            html = app.create_app(self.todo).test_client().get("/evolucion/").text
+        self.assertIn("Estos gráficos llegan hasta el 14\u00a0mar", html)
+        self.assertIn('class="recova"', html)
+
+    def test_informe_del_dia(self):
+        def con(resumen, fuentes="a", hasta=CORTE):
+            self.hoja = tablas()
+            self.hoja["Fichas"].append([hasta, 24, "informe_diario", resumen, fuentes, "revisada"])
+            return self.edicion()["informe"]
+        self.assertEqual(con("Título\n\nBajada\nUno\n Dos "), {
+            "titulo": "Título", "bajada": "Bajada", "parrafos": ["Uno", "Dos"], "fuentes": 1})
+        self.assertEqual(self.todo["avisos"], [])
+        cliente = app.create_app(self.todo).test_client()
+        html = cliente.get("/").text
+        self.assertIn("<h1>Título</h1>", html)
+        self.assertIn("Escrito con inteligencia artificial", html)
+        self.assertNotIn("<h1>Título</h1>", cliente.get("/semana/").text)
+        # Una fuente de otra ventana o un texto sin bajada dejan un aviso y no se publican.
+        for informe in (con("Título\nBajada", "a|v"), con("Solo título")):
+            self.assertIsNone(informe)
+            self.assertIn("informe del corte", self.todo["avisos"][-1])
+        self.assertIsNone(con("Título\nBajada", hasta="2026-03-14 10:00"))
+        self.assertNotIn("Escrito con inteligencia", app.create_app(self.todo).test_client().get("/").text)
 
     def test_primera_oracion(self):
         for valor, esperada in (("Uno. Dos.", "Uno."), ("Habló el Dr. Paz. Después cerró.", "Habló el Dr. Paz."),

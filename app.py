@@ -14,7 +14,7 @@ from flask import Flask, abort, jsonify, render_template, send_from_directory
 import evolucion
 import menciones
 import territorio
-from agenda import preparar, repartir
+from agenda import por_asunto, preparar, repartir, trayectorias
 from hoja import descargar, leer_google
 from lecturas import publicaciones
 
@@ -114,6 +114,10 @@ def sin_cortes(valor):
     return re.sub(r"(?<=\d) (?=[°%])", "\u00a0", valor)
 
 
+def turno(valor):
+    return "mañana" if int(valor[11:13]) < 14 else "noche"
+
+
 def plural(cantidad, palabra):
     return f"{cantidad} {palabra}{'' if cantidad == 1 else 's'}"
 
@@ -132,7 +136,7 @@ def create_app(datos_fijos=None, *, local=False):
     muestras = origen is None if local else con_muestra()
     memoria = Memoria(datos_fijos, lector)
     app.jinja_env.filters.update(fecha_corta=fecha_corta, fecha_media=fecha_media,
-                                 fecha_larga=fecha_larga, hora=hora,
+                                 fecha_larga=fecha_larga, hora=hora, turno=turno,
                                  primera_oracion=primera_oracion, sin_cortes=sin_cortes)
     app.jinja_env.globals.update(plural=plural)
 
@@ -203,7 +207,8 @@ def create_app(datos_fijos=None, *, local=False):
             abort(404)
         vista = edicion[periodo]
         return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=vista,
-                               partes=repartir(vista["temas"]),
+                               partes=repartir(vista["temas"]), asuntos=por_asunto(vista["temas"]),
+                               caminos=trayectorias(edicion),
                                zonas=territorio.comparar(notas_de(vista), vista["temas"]),
                                arcos=evolucion.notas_por_edicion(evolucion.recorrido(todo["ediciones"], edicion)),
                                actores=radar_actores(todo) if dia is None else None,
@@ -255,14 +260,16 @@ def create_app(datos_fijos=None, *, local=False):
         todo = datos()
         if not todo:
             return en_espera()
-        edicion = todo["ediciones"][0]
+        ultima = todo["ediciones"][0]
+        # Tras un cambio de criterio hay una sola edición comparable: mientras tanto se muestra la etapa anterior.
+        edicion = next((e for e in todo["ediciones"] if len(evolucion.recorrido(todo["ediciones"], e)) > 1), ultima)
         tramo = evolucion.recorrido(todo["ediciones"], edicion)
         temas = edicion["semana"]["temas"][:6]
         areas = Counter()
         for tema in (t for e in tramo for t in e["dia"]["temas"]):
             areas[tema["area"]] += len(tema["notas"])
         return render_template(
-            "evolucion.html", edicion=edicion, total=evolucion.notas_por_edicion(tramo),
+            "evolucion.html", edicion=edicion, anterior=edicion["corte"] < evolucion.CAMBIO_DE_MUESTRA <= ultima["corte"], total=evolucion.notas_por_edicion(tramo),
             claves={t["nombre"]: t["id"] for t in temas},
             temas=evolucion.comparables(tramo, {t["nombre"]: evolucion.notas_del_tema(t["id"]) for t in temas}),
             areas=evolucion.comparables(tramo, {a: evolucion.notas_del_area(a) for a, _ in areas.most_common(8) if a}))

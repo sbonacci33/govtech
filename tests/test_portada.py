@@ -25,8 +25,8 @@ class Portada(unittest.TestCase):
 
     def test_informe_semanal_sin_carpeta_privada(self):
         html = self.publico.get("/").text
-        self.assertLess(html.index("¿Cuándo se vuelve política"), html.index('<article class="ancho tapa">'))
-        self.assertLess(html.index("La semana en los medios"), html.index('id="agenda"'))
+        self.assertLess(html.index("¿Cuándo se vuelve política"), html.index('<article class="tapa">'))
+        self.assertLess(html.index('id="agenda"'), html.index("La semana en los medios"))
         self.assertIn("El relevamiento cerró el 15 de marzo de 2026 a las 10:00 h", html)
         self.assertNotIn("Domingo 15 de marzo de 2026 · 10:00 h", html)
         self.assertIn("/informe-semanal/", self.publico.get("/publicaciones/").text)
@@ -43,7 +43,7 @@ class Portada(unittest.TestCase):
             tapa, radares = principal.split('id="agenda"')
             self.assertIn("<h1>", tapa)
             self.assertNotIn("10:00", encabezado + tapa)
-            self.assertNotIn("10:00", radares.split('<div class="dos-columnas temas">')[0])
+            self.assertNotIn("10:00", radares.split('<div class="dia">')[0])
             self.assertIn("Relevamiento del 15 de marzo de 2026", radares)
             self.assertIn("Agenda actual", radares)
             self.assertIn("Menciones políticas", radares)
@@ -58,7 +58,7 @@ class Portada(unittest.TestCase):
         (carpeta / "obra.webp").write_bytes(b"imagen")
         html = self.local.get("/").text
         self.assertIn("/ilustraciones/obra.webp", html)
-        self.assertLess(html.index("Mi ensayo"), html.index("Agenda actual"))
+        self.assertLess(html.index("Agenda actual"), html.index("Mi ensayo"))
         self.assertNotIn("Mi ensayo", self.publico.get("/").text)
         archivo = self.local.get("/archivo/2026-03-15/").text
         self.assertNotIn("Mi ensayo", archivo)

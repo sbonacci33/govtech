@@ -1,30 +1,42 @@
-{# Un informe siempre abre la portada, incluso sin publicaciones instaladas. #}
-{% set pieza = piezas|rejectattr("muestra")|first %}
-{% set destino = url_for('pieza', seccion=pieza.seccion, clave=pieza.id) if pieza else url_for('informe_semanal') %}
-<article class="ancho tapa">
-  <div>
-    <p class="firma">
-      <strong>{{ pieza.tipo if pieza else "Informe semanal" }}</strong>
-      {% if pieza and pieza.autor %}<span>{{ pieza.autor }}</span>{% endif %}
-      {% if pieza %}
-        <span>{{ pieza.fecha|fecha_media }}</span>
+{# La tapa: el informe del día y los temas con más notas dibujados como la recova del Cabildo.
+   Sin informe escrito, abre con el tema de más cobertura. #}
+{% set informe = edicion.informe if periodo == "dia" else none %}
+{% set lapso = "del día" if periodo == "dia" else "de la semana" %}
+{% set primero = partes.destacados[0] %}
+{% set maximo = partes.destacados|map(attribute="notas")|map("length")|max %}
+<article class="tapa">
+  <div class="ancho">
+    <div class="tapa-texto">
+      <p class="firma">
+        <strong>{% if informe %}Informe del día{% else %}El tema {{ lapso }}{% endif %}</strong>
+        <span>{% if periodo == "semana" %}Semana al {{ edicion.corte|fecha_media }}{% else %}{{ edicion.corte|fecha_larga|capitalize }}{% endif %}</span>
+        <span>Edición de la {{ edicion.corte|turno }}</span>
+      </p>
+      {% if informe %}
+        <h1>{{ informe.titulo }}</h1>
+        <p class="bajada">{{ informe.bajada|sin_cortes }}</p>
       {% else %}
-        <span>Semana al {{ edicion.corte|fecha_media }}</span>
+        <h1><a href="{{ url_for('tema', clave=primero.id) }}">{{ primero.nombre }}</a></h1>
+        <p class="bajada">Reunió {{ primero.notas|length }} de las {{ plural(vista.cantidad, "nota") }} {{ lapso }}.
+          {%- if partes.destacados|length > 2 %} También tuvieron mucha cobertura «{{ partes.destacados[1].nombre }}» y «{{ partes.destacados[2].nombre }}».{% endif %}</p>
       {% endif %}
-      {% if not pieza %}<span>{{ edicion.estado }}</span>{% endif %}
-    </p>
-    <h1><a href="{{ destino }}">{{ pieza.titulo if pieza else "La semana en los medios de Córdoba" }}</a></h1>
-    <p class="bajada">{% if pieza %}{{ pieza.bajada }}{% else %}Qué temas concentraron la cobertura y cómo los contaron los medios de la Capital y el interior.{% endif %}</p>
-    <div class="acciones">
-      <a class="boton" href="{{ destino }}">Leer {{ "el ensayo" if pieza and pieza.tipo == "Ensayo" else "la investigación" if pieza and pieza.tipo == "Investigación" else "el informe" }} <svg aria-hidden="true" width="20" height="16" viewBox="0 0 20 16"><path d="M1 8h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-      <a class="enlace" href="{{ url_for('indice') }}">Todos los informes</a>
+      <div class="acciones">
+        <a class="boton" href="#{{ 'informe' if informe and informe.parrafos else 'temas' }}">{{ "Leer el informe" if informe and informe.parrafos else "Ver los temas" }}</a>
+        <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se hace</a>
+      </div>
     </div>
+    <figure class="frente">
+      <ol>
+        {% for tema in partes.destacados %}
+          <li>
+            <a href="#tema-{{ loop.index }}" title="{{ tema.nombre }}" aria-label="{{ tema.nombre }}: {{ plural(tema.notas|length, 'nota') }}">
+              <span class="hueco" style="height:{{ (100 * tema.notas|length / maximo)|round(1) }}%"><b>{{ tema.notas|length }}</b></span>
+              <span class="zocalo"><b>{{ loop.index }}</b>{{ tema.area or "Tema" }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+      <figcaption>Cada arco es un tema. Cuanto más alto, más notas tuvo.</figcaption>
+    </figure>
   </div>
-  <a class="ilustracion" href="{{ destino }}" tabindex="-1" aria-hidden="true">
-    {% if pieza and pieza.ilustrada %}
-      <img src="{{ url_for('ilustracion', clave=pieza.id) }}" alt="" fetchpriority="high">
-    {% else %}
-      <img src="{{ url_for('static', filename='cordoba.svg') }}" alt="" width="600" height="420" fetchpriority="high">
-    {% endif %}
-  </a>
 </article>
