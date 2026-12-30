@@ -71,7 +71,7 @@
       {% if actores %}
       <div class="adelanto">
         <h2><a href="{{ url_for('pagina_menciones') }}">Menciones políticas</a></h2>
-        <p class="aclaracion">{{ actores.dias }} días · {% if actores.revisadas %}Título y cuerpo · {{ actores.revisadas }} de {{ actores.total }} notas revisadas{% else %}Solo títulos registrados{% endif %}</p>
+        <p class="aclaracion">{{ actores.dias }} días · {% if actores.revisadas %}Texto revisado en {{ actores.revisadas }} de {{ plural(actores.total, "nota") }}{% else %}Solo títulos registrados{% endif %}</p>
         <ol>
           {% for fila in actores.filas if fila.notas and fila.notas|length >= actores.filas[2].notas|length %}
             <li>
@@ -89,7 +89,7 @@
       <h2>Temas con más cobertura</h2>
       <p class="aclaracion">Abrí cada tema para leer las notas de {{ "las últimas 24 horas" if periodo == "dia" else "los últimos 7 días" }}.</p>
       <ol class="ranking">
-        {% for tema in ranking %}
+        {% for tema in partes.ranking %}
           <li>
             <details>
               <summary>
@@ -152,7 +152,7 @@
   <section id="alcance" class="bloque aclaracion">
     <h2>Alcance del relevamiento</h2>
     <p>El relevamiento cerró el {{ edicion.corte|fecha_media }} a las {{ edicion.corte|hora }} h de Córdoba.</p>
-    <p>{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}. <a class="enlace" href="{{ url_for('sobre') }}#metodo">Cómo se hace</a></p>
+    <p>{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}. <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se hace</a></p>
     {% if periodo == "semana" and vista.cantidad > 1 and vista.ultimas_24 * 2 > vista.cantidad %}
       <p>{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>
     {% endif %}

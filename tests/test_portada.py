@@ -65,7 +65,7 @@ class Portada(unittest.TestCase):
         self.assertIn("Archivo de la agenda", archivo)
         self.assertNotIn("Menciones políticas", archivo)
 
-    def test_revision_privada_exige_id_y_url_y_no_mezcla_metodos(self):
+    def test_revision_privada_exige_id_y_url(self):
         carpeta = self.raiz / "instance"
         carpeta.mkdir()
         archivo = carpeta / "actores.json"
@@ -79,6 +79,7 @@ class Portada(unittest.TestCase):
         cliente = app.create_app(local=True).test_client()
         html = cliente.get("/menciones/").text
         self.assertIn("1 de las 2 notas", html)
+        self.assertIn("solo se buscaron nombres en el título", html)
         self.assertIn("Título original", html)
         self.assertIn("https://example.org/a", html)
         self.assertNotIn("https://example.org/v", html)
@@ -105,3 +106,35 @@ class Portada(unittest.TestCase):
             self.assertEqual(filas[0]["nombre"], "Luis Juez")
             self.assertEqual(sum(len(f["notas"]) for f in filas), cantidad)
         self.assertEqual(self.publico.get("/menciones/30/").status_code, 404)
+
+    def test_revision_de_los_radares(self):
+        hoja = tablas()
+        hoja["Notas"][2][3] = "Llaryora viajó"
+        hoja["Notas"].append(nota("b", "2026-03-14 11:00"))
+        hoja["Notas"][-1][3] = "Passerini habló"
+        hoja["Menciones"] = [["nota_id", "titulo", "titular", "texto"],
+                             ["a", "Original", "luis_juez", "Martín Llaryora|Otra Persona"], ["b", "", "", ""]]
+        datos = preparar(hoja)
+        self.assertEqual(datos["avisos"], [])
+        actores = menciones.calcular(datos, 3, datos["revision"])
+        self.assertEqual((actores["revisadas"], actores["total"]), (2, 3))
+        # «v» no fue revisada y suma por su título. «b» fue revisada sin menciones y no suma.
+        self.assertEqual({f["nombre"]: (len(f["notas"]), f["titulares"]) for f in actores["filas"] if f["notas"]},
+                         {"Martín Llaryora": (2, 1), "Luis Juez": (1, 1)})
+        html = app.create_app(datos).test_client().get("/menciones/").text
+        self.assertIn("2 de las 3 notas", html)
+        self.assertIn("Original", html)
+
+    def test_puente_sin_revision(self):
+        for tabla in ([["nota_id", "titulo", "titular", "texto"]], []):
+            datos = preparar({**tablas(), "Menciones": tabla})
+            self.assertEqual(datos["revision"], {})
+            self.assertIn("no entregó la revisión", datos["avisos"][-1])
+
+    def test_nombres_en_titulos(self):
+        casos = {"Juez federal ordenó una pericia": [], "Un plato siciliano": [], "Javier Calvo ganó": [],
+                 "Avenida José Manuel de la Sota": [], "Tras Bornoroni y De Loredo": ["Rodrigo de Loredo", "Gabriel Bornoroni"],
+                 "Quinteros: “Trabajamos”": ["Juan Pablo Quinteros"], "Según Calvo, hay fondos": ["Manuel Calvo"],
+                 "El ministro Quinteros habló": ["Juan Pablo Quinteros"], "MARTÍN LLARYORA": ["Martín Llaryora"]}
+        for titulo, esperados in casos.items():
+            self.assertEqual([n for n, aparece in menciones.BUSCADORES.items() if aparece(titulo)], esperados, titulo)

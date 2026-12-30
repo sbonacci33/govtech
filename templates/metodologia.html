@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set seccion = "metodologia" %}
+{% block titulo %}Metodología · Síntesis{% endblock %}
+{% block descripcion %}Cómo se reúnen, verifican, agrupan y cuentan las notas de Síntesis, y qué límites tiene el trabajo.{% endblock %}
+{% block contenido %}
+<div class="ancho lectura">
+  <h1>Cómo trabajamos</h1>
+  <p class="bajada">Cada número de Síntesis sale de notas que se pueden abrir y comprobar. Acá está el recorrido completo, desde la búsqueda hasta la página.</p>
+
+  <h2 id="recorrido">El recorrido de una nota</h2>
+  <ol class="pasos">
+    <li><b>La buscamos.</b> Revisamos los <a class="enlace" href="{{ url_for('sobre') }}#medios">medios que seguimos</a>: su portada, sus secciones y su archivo.</li>
+    <li><b>La leemos.</b> Abrimos la publicación original y registramos título, medio, enlace, día y hora. Si el texto no abre completo, la nota queda pendiente y no se cuenta.</li>
+    <li><b>Evitamos repetirla.</b> Una nota actualizada cuenta una sola vez. La copia textual de otro medio o de una agencia no suma.</li>
+    <li><b>Le asignamos un tema.</b> Cada nota va a un solo tema, definido por el hecho que cuenta. Si dos medios cubren el mismo hecho, son dos notas del mismo tema.</li>
+    <li><b>La ubicamos.</b> Registramos dónde pasa el hecho, que puede ser distinto del lugar donde está el medio.</li>
+    <li><b>La publicamos.</b> La web lee la planilla del relevamiento, cuenta las notas y arma las páginas. Una nota con datos incompletos queda afuera hasta que se corrige.</li>
+  </ol>
+
+  <h2>Qué entra y qué queda afuera</h2>
+  <div class="parrafos">
+    <p>Entran noticias sobre política, gestión, economía, sociedad y conflictos de la capital y del interior. Las nacionales entran cuando tienen consecuencias concretas en Córdoba.</p>
+    <p>Quedan afuera los deportes, los accidentes y los hechos policiales aislados. Tampoco se cuentan las notas que no pudimos leer completas.</p>
+  </div>
+
+  <h2 id="cierres">Los cierres y las ventanas de tiempo</h2>
+  <div class="parrafos">
+    <p>Los cierres habituales son a las 10 h y a las 22 h. Desde esa hora contamos hacia atrás: 24 horas para la vista del día y 7 días para la de la semana.</p>
+    <p>Cada edición reúne las notas cargadas hasta el cierre siguiente y después queda fija. Las que se recuperan más tarde se suman a la página de su tema y a las ediciones posteriores que abarquen su fecha.</p>
+    <p>Algunos medios informan el día de publicación, pero no la hora. Esas notas entran en la vista de la semana cuando su día quedó completo dentro de los siete días. No entran en la de 24 horas.</p>
+    <p>Un cierre dice «Cobertura parcial» cuando algún medio, sección o nota no se pudo revisar.</p>
+  </div>
+
+  <h2 id="agenda">La agenda de temas</h2>
+  <div class="parrafos">
+    <p>Primero va el tema con más notas. En un empate, el que aparece en más medios y después el más reciente.</p>
+    <p>Los resúmenes cuentan lo que informaron los medios. Se muestran solo si todas las notas en que se basan están a la vista, y avisan cuando la fuente es un solo medio.</p>
+  </div>
+
+  <h2 id="menciones">Las menciones políticas</h2>
+  <div class="parrafos">
+    <p>Contamos en cuántas notas aparece cada dirigente, en el título o en el cuerpo. Una nota cuenta una vez por persona, aunque la nombre varias veces. Cuando el cuerpo todavía no se revisó, solo se busca en el título, y la página lo aclara.</p>
+    <p>La lista es la misma en todos los cierres y se mide con el mismo criterio: {{ dirigentes|join(", ") }}. «Juez» y «De la Sota» cuentan solo con el nombre completo, para no confundirlos con el cargo o con otra persona.</p>
+    <p>Una mención puede ser favorable, crítica o neutra. El conteo no distingue el tono.</p>
+  </div>
+
+  <h2 id="territorio">Capital e interior</h2>
+  <div class="parrafos">
+    <p>Cada nota va a la capital, al interior o a un tercer grupo, el de las que hablan de toda la provincia o de varios lugares a la vez. Las que ocurren fuera de Córdoba no se cuentan como interior.</p>
+  </div>
+
+  <h2 id="evolucion">La evolución</h2>
+  <div class="parrafos">
+    <p>Los gráficos comparan hasta 14 ediciones con la misma hora de cierre. Así cada una cuenta 24 horas distintas y ninguna nota se repite. Un arco de contorno marca las ediciones reconstruidas después, con archivos de los medios.</p>
+  </div>
+
+  <h2 id="quienes">Quién hace cada cosa</h2>
+  <div class="parrafos">
+    <p>Santiago Bonacci define los criterios, las prioridades y qué se publica. También firma los informes y las editoriales.</p>
+    <p>El relevamiento, la clasificación y los resúmenes se hacen con asistencia de inteligencia artificial. Puede haber errores, y por eso cada título enlaza a la noticia original.</p>
+    <p>El conteo y el orden de los temas los hace un programa con reglas fijas, sin inteligencia artificial.</p>
+  </div>
+
+  <h2 id="limites">Qué no dicen estos números</h2>
+  <div class="parrafos">
+    <p>Describen la cobertura de los medios que seguimos. No miden opinión pública, audiencia ni intención de voto.</p>
+    <p>Hay medios que no se pueden leer con nuestras herramientas, y esa falta afecta el resultado. Cero notas quiere decir que se revisó y no hubo. Lo que no se pudo revisar se informa como cobertura parcial.</p>
+    <p>La conversación en redes sociales todavía no forma parte de estas páginas.</p>
+  </div>
+
+  <h2 id="cambios">Cambios de criterio</h2>
+  <div class="parrafos">
+    <p>Cuando cambia la forma de medir, anotamos la fecha. Los números de antes y de después no se comparan como si fueran iguales.</p>
+  </div>
+  <h3>29 de diciembre de 2026</h3>
+  <div class="parrafos">
+    <p>Las menciones pasan a contar el título y el cuerpo de las notas revisadas. Antes miraban solo el título.</p>
+    <p>Las notas sin hora empiezan a contar en la vista de la semana.</p>
+    <p>El cierre de las 22 prueba una búsqueda más amplia, con más medios. Todavía está en evaluación.</p>
+  </div>
+</div>
+{% endblock %}

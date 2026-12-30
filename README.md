@@ -46,6 +46,24 @@ Reiniciá desde esa carpeta y entrá en la raíz de la web, sin `#agenda` ni `/a
 En local, Flask vuelve a leer los cambios de plantillas al recargar. Los cambios en
 Python requieren reiniciar la aplicación.
 
+### Conectar los radares (recomendado)
+
+Un solo enlace trae la agenda y las menciones, en la computadora y en la publicación.
+
+1. Entrá a [script.google.com](https://script.google.com) con la cuenta dueña de la planilla y creá un proyecto. Pegá
+   [planilla/puente.gs](planilla/puente.gs) y completá arriba los dos identificadores: el de la planilla (entre `/d/`
+   y `/edit`) y el de la carpeta con los archivos `Actores_` y `Control_` (lo que sigue a `/folders/`).
+2. Ejecutá `probar` y aceptá el permiso. Tiene que informar las filas de seis tablas, incluida Menciones.
+   Google muestra un permiso amplio sobre Drive y las planillas, pero este código solo lee.
+3. Elegí *Implementar → Nueva implementación → Aplicación web*, con *Ejecutar como: yo* y *Acceso: cualquier usuario*.
+   Copiá la dirección que termina en `/exec`. Quien la tenga puede leer esos datos: no la compartas.
+4. En el archivo privado `.env`, junto a `app.py`, agregá `SINTESIS_ENLACE=` seguido de la dirección. Si hay una línea
+   `SINTESIS_PLANILLA`, quitala, porque tiene prioridad. Reiniciá `app.py`.
+
+Debajo de las cifras tiene que figurar **Puente de lectura**. Al cargar la página se vuelven a leer los datos si pasaron
+más de cinco minutos. Si después cambiás `puente.gs`, actualizalo con *Implementar → Administrar implementaciones →
+Editar → Versión nueva*: así la dirección no cambia.
+
 ### Ver un corte sin configurar Google
 
 Guardá la copia privada del radar en `datos/agenda.json` y volvé a iniciar `app.py`.
@@ -121,14 +139,16 @@ los archivos de autorización y cualquier exportación privada fuera de Git.
 
 El desarrollo local no requiere estos pasos. **El sitio queda público** desde el paso 3.
 
-1. **Puente.** Entrá a [script.google.com](https://script.google.com) con la cuenta dueña de la planilla y creá un proyecto nuevo. Pegá el contenido de [planilla/puente.gs](planilla/puente.gs) y completá el identificador de la planilla (la parte de su dirección entre `/d/` y `/edit`). Ejecutá `probar` una vez para dar el permiso. Después elegí *Implementar → Nueva implementación → Aplicación web*, con *Ejecutar como: yo* y *Acceso: cualquier usuario*. Copiá la dirección que termina en `/exec`.
+1. **Puente.** Seguí los pasos 1 a 3 de [Conectar los radares](#conectar-los-radares-recomendado).
 2. **Páginas.** En GitHub, *Settings → Pages → Source*, elegí **GitHub Actions**.
 3. **Secreto.** En *Settings → Secrets and variables → Actions*, creá `SINTESIS_ENLACE` con la dirección del puente.
 4. **Primera publicación.** En *Actions → Publicar Síntesis*, tocá **Run workflow**.
 
 La dirección del puente permite leer las cinco pestañas a quien la tenga, así que va solo en el secreto o en el archivo `.env`. Si se filtra, archivá la implementación y creá otra.
 
-Las actualizaciones están previstas para las 10:25, 13:25 y 22:35 de Córdoba, después de cada cierre. GitHub no garantiza el horario y puede demorarlas varias horas. Para actualizar en el momento, usá **Run workflow**. En la de las 22:35, GitHub avisa por correo si la edición tiene más de 36 horas o si una publicación tiene errores. GitHub pausa las tareas programadas de los repositorios públicos después de 60 días sin cambios. Se reactivan desde la pestaña *Actions*.
+Las actualizaciones están previstas para las 10:25, 13:25 y 22:35 de Córdoba, después de cada cierre. GitHub no garantiza el horario y puede demorarlas varias horas. Para actualizar en el momento, usá **Run workflow**. GitHub avisa por correo si la edición tiene más de 14 horas, es decir, si faltó un cierre, o si una publicación tiene errores. GitHub pausa las tareas programadas de los repositorios públicos después de 60 días sin cambios. Se reactivan desde la pestaña *Actions*.
+
+**Publicar al terminar cada carga (opcional).** [planilla/aviso.gs](planilla/aviso.gs) evita esa demora: revisa cada diez minutos si hay un cierre nuevo y le pide a GitHub que publique. Va en el mismo proyecto que el puente. Creá en GitHub un token de acceso detallado, solo para este repositorio y solo con el permiso *Actions: Read and write*. Guardalo en *Configuración del proyecto → Propiedades de la secuencia de comandos* con el nombre `GITHUB_TOKEN` y ejecutá `activarAviso` una vez. Los tokens vencen: al renovarlo, reemplazá esa propiedad.
 
 ## Cargar un informe o una editorial
 
@@ -178,37 +198,42 @@ url = "https://example.org/nota"
 - **Conservá los identificadores** de temas y medios. Para dejar de seguir un medio, poné `no` en `activo`: sus notas anteriores se mantienen.
 - **Puede haber más de un corte por día.** El de las 10 h usa la fecha como dirección, `/archivo/2026-12-23/`. Los demás suman la hora: `/archivo/2026-12-23-2200/`.
 
+- **Una nota sin hora se declara.** Si el medio informa el día pero no la hora, `verificada` lleva `no` y `publicada`, solo la fecha. Si lleva `no` y una hora, la nota queda afuera con un aviso.
 - **Una reconstrucción se marca en la observación del corte.** Si empieza con «Reconstrucción», los gráficos la muestran con un arco de contorno.
 
 ### Regla de conteo
 
-Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
+Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. Una nota sin hora entra en una ventana solo si su día completo cae adentro: suma en los 7 días y en las menciones de 3 o más días, nunca en las 24 horas. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
 
 ### Menciones políticas
 
 La portada muestra tres dirigentes y los empates de la tercera posición. En
 `/menciones/` se pueden elegir 3, 7 o 15 días hasta el último cierre, con las notas
-originales enlazadas. Una nota cuenta una vez por dirigente. La selección de diez
-personas y las coincidencias para títulos están en `menciones.py`. Los títulos de
-Agenda pueden ser resúmenes, por lo que las coincidencias son orientativas.
+originales enlazadas. Una nota cuenta una vez por dirigente.
 
-Solo en Flask local con datos reales se admite una revisión opcional en
-`instance/actores.json`. El objeto tiene por claves los identificadores de nota
-y registra también artículos revisados sin ninguna mención. Puede incluir el campo
-`titulo` con el título original verificado. Ejemplo de formato:
+El puente entrega la revisión de título y texto que los radares guardan en Drive. Si dos
+cierres revisaron la misma nota, vale el más reciente. En las notas sin revisar se buscan
+nombres en el título registrado, que puede estar resumido: por eso puede haber más menciones
+que las contadas. La página indica cuántas notas tienen el texto revisado.
+
+En los títulos valen el nombre completo o el apellido inequívoco. «Juez» y «De la Sota»
+exigen el nombre completo. La lista de diez personas y estas reglas están en `menciones.py`.
+Las notas que los radares registran fuera de Agenda, por ejemplo las que no tienen hora,
+no se cuentan.
+
+Este criterio rige desde el 29/12/2026. Antes, con una sola nota revisada se contaban solo
+las revisadas. Las cifras de los dos criterios no son comparables.
+
+En Flask local se admite además una revisión propia en `instance/actores.json`, para las
+notas que el puente no traiga. Ejemplo de formato:
 
 ```json
 {"ejemplo": {"url": "https://example.org/nota", "titular": [], "texto": ["Luis Juez"]}}
 ```
 
-Si hay revisiones con ID y URL coincidentes en la ventana, la comparación usa solo
-esas notas y muestra cuántas se revisaron. En caso contrario, el radar busca nombres
-solo en los títulos registrados y lo indica. No se suman los dos métodos. El archivo
-privado es una copia, no se actualiza desde Drive ni se incluye en la exportación.
-
 ### Territorio y evolución
 
-`territorio.py` lee la columna `ubicacion` y asigna cada nota a la capital, al interior, o a toda la provincia y varias zonas. «Córdoba» sola va a este último grupo, porque puede ser la ciudad o la provincia.
+`territorio.py` lee la columna `ubicacion` y asigna cada nota a la capital, al interior, o a toda la provincia y varias zonas. «Córdoba» sola va a este último grupo, porque puede ser la ciudad o la provincia. Los lugares de fuera de Córdoba no suman al interior.
 
 `evolucion.py` compara las últimas 14 ediciones con la misma hora de cierre. Así cada una cuenta 24 horas distintas y ninguna nota se repite.
 
@@ -221,11 +246,13 @@ privado es una copia, no se actualiza desde Drive ni se incluye en la exportaci�
 | Páginas de territorio y evolución | [templates/territorio.html](templates/territorio.html) y [templates/evolucion.html](templates/evolucion.html) |
 | Gráficos y piezas que se repiten | [templates/_piezas.html](templates/_piezas.html) |
 | Página de un tema | [templates/tema.html](templates/tema.html) |
-| Texto «Sobre» y metodología | [templates/sobre.html](templates/sobre.html) |
+| Textos «Metodología» y «Sobre» | [templates/metodologia.html](templates/metodologia.html) y [templates/sobre.html](templates/sobre.html) |
 | Colores, tamaños, celular e impresión | [static/estilos.css](static/estilos.css) |
 | Reglas de conteo y cantidad de temas en la portada | [agenda.py](agenda.py) |
 | Reglas de territorio y de evolución | [territorio.py](territorio.py) y [evolucion.py](evolucion.py) |
 | Lectura y limpieza de la planilla | [hoja.py](hoja.py) |
+| Menciones de dirigentes | [menciones.py](menciones.py) |
+| Enlace con Google y aviso de cierre | [planilla/puente.gs](planilla/puente.gs) y [planilla/aviso.gs](planilla/aviso.gs) |
 | Horarios de actualización | [.github/workflows/publicar.yml](.github/workflows/publicar.yml) |
 
 ## Diseño

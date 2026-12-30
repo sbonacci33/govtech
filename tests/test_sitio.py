@@ -42,7 +42,7 @@ class Paginas(ConEntorno):
                     self.assertEqual(len(claves), len(set(claves)), ruta)
                     pendientes |= set(re.findall(r'(?:href|src)="(/[^"#]*)', respuesta.text)) - vistas
         for esperada in ("/semana/", "/territorio/", "/evolucion/", "/temas/desempleo/", "/informes/trabajo/", "/editoriales/parada/",
-                         "/archivo/2026-12-19/", "/sobre/", "/publicaciones/"):
+                         "/archivo/2026-12-19/", "/metodologia/", "/sobre/", "/publicaciones/"):
             self.assertIn(esperada, vistas)
 
     def test_direcciones_inexistentes(self):
@@ -71,7 +71,7 @@ class Paginas(ConEntorno):
                 respuesta = cliente.get(ruta)
                 self.assertEqual(respuesta.status_code, 503)
                 self.assertNotIn("detalle interno", respuesta.text)
-            for ruta in ("/sobre/", "/archivo/", "/publicaciones/"):
+            for ruta in ("/metodologia/", "/sobre/", "/archivo/", "/publicaciones/"):
                 self.assertEqual(cliente.get(ruta).status_code, 200)
 
     def test_el_puente_explica_sus_fallas(self):
@@ -154,8 +154,8 @@ class Copia(ConEntorno):
 
     def test_control_de_atrasos(self):
         datos = app.cargar()
-        a_tiempo = datetime(2026, 12, 20, 18, 40, tzinfo=exportar.CORDOBA)
-        tarde = datetime(2026, 12, 21, 18, 40, tzinfo=exportar.CORDOBA)
+        a_tiempo = datetime(2026, 12, 19, 22, 40, tzinfo=exportar.CORDOBA)
+        tarde = datetime(2026, 12, 20, 10, 25, tzinfo=exportar.CORDOBA)
         self.assertEqual(exportar.pendientes(datos, a_tiempo), [])
         self.assertEqual(len(exportar.pendientes(datos, tarde)), 1)
 

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import app
 import evolucion
+import menciones
 from agenda import preparar, repartir
 from hoja import fecha, palabra
 from territorio import comparar, lugares_del_interior, ubicar
@@ -61,6 +62,21 @@ class Conteo(ConPlanilla):
         edicion = self.edicion()
         self.assertEqual((edicion["dia"]["cantidad"], edicion["semana"]["cantidad"]), (1, 3))
 
+    def test_notas_sin_hora(self):
+        # El corte es el 15 a las 10. El 14 completo cae en la semana; el 8 y el 15 quedan cortados.
+        self.hoja["Notas"] += [nota(c, d, verificada="no") for c, d in (
+            ("b", "2026-03-14"), ("c", "2026-03-14 00:00"), ("d", "2026-03-08"), ("e", "2026-03-15"))]
+        edicion = self.edicion()
+        self.assertEqual((edicion["dia"]["cantidad"], edicion["semana"]["cantidad"]), (1, 4))
+        self.assertEqual(self.todo["avisos"], [])
+        self.assertEqual(menciones.calcular(self.todo, 3, {})["total"], 4)
+        self.hoja["Notas"].append(nota("f", "2026-03-14 11:00", verificada="no"))
+        self.assertEqual(self.edicion()["semana"]["cantidad"], 4)
+        self.assertIn("la hora de la nota no está verificada", self.todo["avisos"][0])
+        html = app.create_app(self.todo).test_client().get("/temas/agua/").text
+        self.assertIn("14\u00a0mar, sin hora informada", html)
+        self.assertNotIn("a las 00:00", html)
+
     def test_orden(self):
         self.hoja["Notas"] += [nota("b", "2026-03-14 11:00", "luz"), nota("c", "2026-03-14 12:00", "luz")]
         temas = self.edicion()["dia"]["temas"]
@@ -70,8 +86,13 @@ class Conteo(ConPlanilla):
         temas = [{"id": str(i), "medios": m} for i, m in enumerate([1, 4, 1] + [2] * 8 + [1, 3])]
         partes = {nombre: [t["id"] for t in lista] for nombre, lista in repartir(temas).items()}
         self.assertEqual(partes["destacados"], ["0", "1", "2"])
-        self.assertEqual(partes["varios"], ["12", "3", "4", "5", "6", "7", "8"])
-        self.assertEqual(partes["resto"], ["9", "10", "11"])
+        self.assertEqual(partes["ranking"], [str(i) for i in range(10)])
+        self.assertEqual(partes["varios"], ["12", "10"])
+        self.assertEqual(partes["resto"], ["11"])
+
+    def test_no_se_pierde_ningun_tema_en_varios_medios(self):
+        partes = repartir([{"id": str(i), "medios": 2} for i in range(60)])
+        self.assertEqual((len(partes["varios"]), partes["resto"]), (50, []))
 
     def test_primera_oracion(self):
         for valor, esperada in (("Uno. Dos.", "Uno."), ("Habló el Dr. Paz. Después cerró.", "Habló el Dr. Paz."),
@@ -180,8 +201,8 @@ class Territorio(unittest.TestCase):
             "capital": ("Córdoba capital", "Capital", "Accesos a Córdoba capital"),
             "interior": ("Río Cuarto", "Sur de Córdoba", "San Francisco y Morteros", "Río Cuarto y sur provincial"),
             "varias": ("Provincia de Córdoba", "Córdoba", "Gran Córdoba", "Capital e interior",
-                       "Río Cuarto y Córdoba capital", "Córdoba y otras provincias"),
-            "": ("", " "),
+                       "Río Cuarto y Córdoba capital", "Córdoba y otras provincias", "Alcance nacional"),
+            "": ("", " ", "Buenos Aires", "Rosario y Santa Fe"),
         }
         for zona, lugares in casos.items():
             for lugar in lugares:
@@ -197,6 +218,8 @@ class Territorio(unittest.TestCase):
         self.assertEqual(zonas["zonas"][1]["temas"], [{"id": "luz", "nombre": "Luz", "cantidad": 2}])
         self.assertEqual(lugares_del_interior(notas), [("Río Cuarto", 2), ("Morteros", 1)])
         self.assertIsNone(comparar(notas[-1:], temas))
+        self.assertEqual(ubicar("Ruta nacional 19"), "interior")
+        self.assertEqual(lugares_del_interior([{"lugar": "Río Cuarto y Buenos Aires"}]), [("Río Cuarto", 1)])
 
 
 class Evolucion(ConPlanilla):
