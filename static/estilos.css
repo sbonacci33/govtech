@@ -305,7 +305,6 @@ tbody th { font-weight: 400; }
   .navegacion nav { display: grid; width: 100%; max-width: 25rem; grid-template-columns: repeat(12, 1fr); gap: 0; font-size: .94rem; font-stretch: 88%; }
   .cabecera-portada nav a { padding: .45rem 0; }
   .navegacion nav a { grid-column: span 3; justify-self: center; }
-  .navegacion nav a:nth-child(n+5) { grid-column: span 4; }
   .identidad { gap: .6rem; }
   .pregunta { padding-left: .6rem; }
   .firma { font-size: .8rem; gap: .45rem; }
