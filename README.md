@@ -246,7 +246,7 @@ notas que el puente no traiga. Ejemplo de formato:
 | Páginas de territorio y evolución | [templates/territorio.html](templates/territorio.html) y [templates/evolucion.html](templates/evolucion.html) |
 | Gráficos y piezas que se repiten | [templates/_piezas.html](templates/_piezas.html) |
 | Página de un tema | [templates/tema.html](templates/tema.html) |
-| Texto «Sobre» y metodología | [templates/sobre.html](templates/sobre.html) |
+| Textos «Metodología» y «Sobre» | [templates/metodologia.html](templates/metodologia.html) y [templates/sobre.html](templates/sobre.html) |
 | Colores, tamaños, celular e impresión | [static/estilos.css](static/estilos.css) |
 | Reglas de conteo y cantidad de temas en la portada | [agenda.py](agenda.py) |
 | Reglas de territorio y de evolución | [territorio.py](territorio.py) y [evolucion.py](evolucion.py) |

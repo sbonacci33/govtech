@@ -152,7 +152,7 @@
   <section id="alcance" class="bloque aclaracion">
     <h2>Alcance del relevamiento</h2>
     <p>El relevamiento cerró el {{ edicion.corte|fecha_media }} a las {{ edicion.corte|hora }} h de Córdoba.</p>
-    <p>{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}. <a class="enlace" href="{{ url_for('sobre') }}#metodo">Cómo se hace</a></p>
+    <p>{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}. <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se hace</a></p>
     {% if periodo == "semana" and vista.cantidad > 1 and vista.ultimas_24 * 2 > vista.cantidad %}
       <p>{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>
     {% endif %}

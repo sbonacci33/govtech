@@ -42,7 +42,7 @@ class Paginas(ConEntorno):
                     self.assertEqual(len(claves), len(set(claves)), ruta)
                     pendientes |= set(re.findall(r'(?:href|src)="(/[^"#]*)', respuesta.text)) - vistas
         for esperada in ("/semana/", "/territorio/", "/evolucion/", "/temas/desempleo/", "/informes/trabajo/", "/editoriales/parada/",
-                         "/archivo/2026-12-19/", "/sobre/", "/publicaciones/"):
+                         "/archivo/2026-12-19/", "/metodologia/", "/sobre/", "/publicaciones/"):
             self.assertIn(esperada, vistas)
 
     def test_direcciones_inexistentes(self):
@@ -71,7 +71,7 @@ class Paginas(ConEntorno):
                 respuesta = cliente.get(ruta)
                 self.assertEqual(respuesta.status_code, 503)
                 self.assertNotIn("detalle interno", respuesta.text)
-            for ruta in ("/sobre/", "/archivo/", "/publicaciones/"):
+            for ruta in ("/metodologia/", "/sobre/", "/archivo/", "/publicaciones/"):
                 self.assertEqual(cliente.get(ruta).status_code, 200)
 
     def test_el_puente_explica_sus_fallas(self):

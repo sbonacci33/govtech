@@ -22,7 +22,7 @@ DEMORA_MAXIMA = timedelta(hours=14)  # Hay un cierre cada 12 horas.
 
 
 def rutas(datos, piezas):
-    yield from ("/", "/semana/", "/territorio/", "/evolucion/", "/archivo/", "/sobre/", "/datos.json")
+    yield from ("/", "/semana/", "/territorio/", "/evolucion/", "/archivo/", "/metodologia/", "/sobre/", "/datos.json")
     yield from ("/publicaciones/", "/informe-semanal/", "/menciones/", "/menciones/7/", "/menciones/15/")
     for edicion in datos["ediciones"]:
         yield f"/archivo/{edicion['dia_id']}/"

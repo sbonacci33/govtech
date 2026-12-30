@@ -297,6 +297,10 @@ def create_app(datos_fijos=None, *, local=False):
                 return render_template("lectura.html", pieza=entrada)
         abort(404)
 
+    @app.get("/metodologia/")
+    def metodologia():
+        return render_template("metodologia.html", dirigentes=menciones.DIRIGENTES)
+
     @app.get("/sobre/")
     def sobre():
         return render_template("sobre.html", medios=(datos() or {}).get("medios", []))
