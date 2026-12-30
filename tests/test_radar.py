@@ -99,7 +99,7 @@ class RadarLocal(unittest.TestCase):
         self.guardar(datos)
         cliente = app.create_app(local=True).test_client()
         dia = cliente.get("/").text
-        self.assertEqual(dia.count('class="puesto"'), 10)
+        self.assertEqual((dia.count('class="puesto"'), dia.count('<details class="resto">')), (5, 5))
         self.assertLess(dia.index("Tema 00"), dia.index("Tema 01"))
         self.assertIn("Tema 11", dia)
         self.assertIn("https://example.org/tema-00", dia)

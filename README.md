@@ -11,7 +11,7 @@ Relevamiento diario  →  Planilla de Google  →  Puente de lectura  →  GitHu
   (ya existe)             (queda intacta)       (planilla/puente.gs)   (cuatro intentos por turno)
 ```
 
-El sitio no usa IA ni servidor propio: lee la planilla, cuenta y publica páginas. Si un día falta la planilla o viene con errores, queda en línea la última versión buena.
+El sitio no llama a servicios de IA ni usa servidor propio. Los textos hechos con IA llegan escritos en la planilla. El programa lee la planilla, cuenta y publica páginas. Si un día falta la planilla o viene con errores, queda en línea la última versión buena.
 
 ## Usar el radar en la computadora
 
@@ -32,10 +32,10 @@ en cada equipo. El código, la recova, las pruebas y la muestra se comparten por
 
 ### Qué se ve al abrir la web
 
-La portada abre con la publicación propia más reciente. Sin informes propios, muestra
-**La semana en los medios de Córdoba**, un informe que se arma con el período de 168 horas
-del último corte. Está también en Informes. Los ejemplos se identifican como tales.
-La cabecera reúne Síntesis y su pregunta. La fecha de la publicación figura en la tapa.
+La portada abre con el **informe del día** si el cierre lo trae. Si no, abre con el tema de más
+cobertura. Al lado, cada arco es uno de los cinco temas principales y su altura es la cantidad de notas.
+Las publicaciones propias y **La semana en los medios de Córdoba** quedan en la franja
+«Para leer con más tiempo» y en Informes. Los ejemplos se identifican como tales.
 Debajo de Agenda actual se indica la fecha del relevamiento. El enlace al estado de
 cobertura lleva a la hora exacta de cierre, en el apartado de alcance.
 El selector de 24 horas o 7 días cambia la agenda. El archivo conserva el corte elegido.
@@ -110,9 +110,8 @@ un aviso y se conserva la última lectura válida en memoria. Si todavía no hub
 válida, aparece un error. Se reintenta al volver a consultar después de un minuto.
 Para regresar a la copia local, quitá las variables que tengan prioridad y reiniciá.
 
-El ranking muestra hasta diez temas en el orden de cobertura de la vista seleccionada.
-Cada fila despliega su resumen, si lo hay, y las notas del período. El historial de cada tema
-reúne todas sus notas. Los desplegables de abajo agrupan los temas que quedan fuera del ranking.
+Cinco temas se muestran con su resumen y otros cinco, plegados. «¿De qué se habló?» reúne todos los
+temas de la vista por asunto. Los grupos de áreas están en `ASUNTOS`, en `agenda.py`.
 
 ### Pruebas y exportación
 
@@ -204,13 +203,25 @@ url = "https://example.org/nota"
 - **Una nota sin hora se declara.** Si el medio informa el día pero no la hora, `verificada` lleva `no` y `publicada`, solo la fecha. Si lleva `no` y una hora, la nota queda afuera con un aviso.
 - **Una reconstrucción se marca en la observación del corte.** Si empieza con «Reconstrucción», los gráficos la muestran con un arco de contorno.
 
+### El informe del día
+
+Es una fila más de Fichas, sin columnas ni hojas nuevas:
+
+| hasta | horas | tema_id | resumen | fuentes | estado |
+| --- | --- | --- | --- | --- | --- |
+| el cierre | 24 | `informe_diario` | título, bajada y párrafos, uno por renglón (Alt+Enter en la celda) | identificadores de las notas, separados por `\|` | revisada |
+
+`informe_diario` no se agrega a Temas. El informe se publica solo si es del mismo cierre y todas sus
+fuentes están entre las notas de 24 horas. Si no cumple, queda un aviso y la portada abre con el tema
+de más cobertura. Si hay más de una fila válida para el mismo cierre, vale la última.
+
 ### Regla de conteo
 
 Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. Una nota sin hora entra en una ventana solo si su día completo cae adentro: suma en los 7 días y en las menciones de 3 o más días, nunca en las 24 horas. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
 
 ### Menciones políticas
 
-La portada muestra tres dirigentes y los empates de la tercera posición. En
+La portada muestra cinco dirigentes y los empates de la quinta posición. En
 `/menciones/` se pueden elegir 3, 7 o 15 días hasta el último cierre, con las notas
 originales enlazadas. Una nota cuenta una vez por dirigente.
 
@@ -244,6 +255,7 @@ notas que el puente no traiga. Ejemplo de formato:
 
 | Para cambiar | Archivo |
 | --- | --- |
+| Tapa de la portada | [templates/_tapa.html](templates/_tapa.html) |
 | Portada y ediciones anteriores | [templates/edicion.html](templates/edicion.html) |
 | Menú y pie | [templates/base.html](templates/base.html) |
 | Páginas de territorio y evolución | [templates/territorio.html](templates/territorio.html) y [templates/evolucion.html](templates/evolucion.html) |

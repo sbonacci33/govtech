@@ -30,6 +30,7 @@
   <h1>Cómo cambia la agenda</h1>
   {% if total|length > 1 %}
     <p class="bajada">Qué temas y qué áreas ganan o pierden lugar en los medios de Córdoba de una edición a la siguiente.</p>
+    {% if anterior %}<p class="aclaracion"><b>Estos gráficos llegan hasta el {{ edicion.corte|fecha_corta }}.</b> Desde el cierre siguiente se siguen más medios, y los números no se pueden comparar. La etapa nueva aparece cuando reúna dos ediciones con la misma hora de cierre.</p>{% endif %}
     <p class="aclaracion">{{ nota_de_arcos(total) }} En rosa, la última edición. Dentro de cada grupo todos los gráficos usan la misma escala, así que las alturas se pueden comparar.</p>
     {{ grupo("Los temas con más notas de la semana", temas, claves) }}
     {{ grupo("Las áreas con más notas", areas) }}

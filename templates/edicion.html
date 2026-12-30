@@ -1,40 +1,41 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import noticia, resumen, recova, reparto, lista_de_zona with context %}
+{% from "_piezas.html" import noticia, resumen, recova, reparto, lista_de_zona, tarjeta, camino with context %}
 {% set seccion = "agenda" if ultima else "archivo" %}
 {% set enlace_dia = url_for("inicio") if ultima else url_for("edicion_dia", dia=edicion.dia_id) %}
 {% set enlace_semana = url_for("semana") if ultima else url_for("edicion_semana", dia=edicion.dia_id) %}
+{% set lapso = "las últimas 24 horas" if periodo == "dia" else "los últimos 7 días" %}
+{% set con_informe = periodo == "dia" and edicion.informe and edicion.informe.parrafos %}
 
 {% block titulo %}{% if ultima %}Síntesis · ¿Cuándo se vuelve política una conversación?{% else %}Agenda {% if periodo == "semana" %}de la semana al{% else %}del{% endif %} {{ edicion.corte|fecha_corta }}, {{ edicion.corte|hora }} · Síntesis{% endif %}{% endblock %}
+{% block descripcion %}{% if edicion.informe and periodo == "dia" %}{{ edicion.informe.titulo }}. {{ edicion.informe.bajada }}{% else %}{{ super() }}{% endif %}{% endblock %}
 
 {% block contenido %}
-{% if ultima %}{% include "_tapa.html" %}{% endif %}
+{% if not ultima %}
+  <div class="aviso-archivo"><p class="ancho">Edición del {{ edicion.corte|fecha_media }} con cierre a las {{ edicion.corte|hora }} h. <a class="enlace" href="{{ url_for('inicio') }}">Ir a la edición de hoy</a></p></div>
+{% endif %}
+{% include "_tapa.html" %}
 
-<section class="fachada apertura" id="agenda" aria-labelledby="titulo-agenda">
-  <div class="ancho portada">
-    <div>
-      <div class="encabezado">
-        {% if ultima %}<h2 id="titulo-agenda">Agenda actual</h2>
-        {% else %}<h1 id="titulo-agenda">Archivo de la agenda</h1>{% endif %}
-        <nav class="intervalos" aria-label="Período de agenda">
-          <a href="{{ enlace_dia }}{% if ultima %}#agenda{% endif %}" {% if periodo == "dia" %}aria-current="page"{% endif %}>24 horas</a>
-          <a href="{{ enlace_semana }}{% if ultima %}#agenda{% endif %}" {% if periodo == "semana" %}aria-current="page"{% endif %}>7 días</a>
-        </nav>
-      </div>
-      {% if not ultima %}
-        <p class="fecha-corte">Edición del {{ edicion.corte|fecha_media }} con cierre a las {{ edicion.corte|hora }} h.</p>
-      {% endif %}
+<section class="fachada" id="agenda" aria-labelledby="titulo-agenda">
+  <div class="ancho">
+    <div class="encabezado">
+      <h2 id="titulo-agenda">{{ "Agenda actual" if ultima else "Archivo de la agenda" }}</h2>
+      <nav class="intervalos" aria-label="Período de agenda">
+        <a href="{{ enlace_dia }}" {% if periodo == "dia" %}aria-current="page"{% endif %}>24 horas</a>
+        <a href="{{ enlace_semana }}" {% if periodo == "semana" %}aria-current="page"{% endif %}>7 días</a>
+      </nav>
     </div>
-    <ul class="cifras" aria-label="Cobertura del período">
-      {% for cantidad, unidad in [(vista.cantidad, 'nota'), (vista.medios, 'medio'), (vista.temas|length, 'tema')] %}
-        <li><b>{{ cantidad }}</b> {{ unidad }}{{ "s" if cantidad != 1 }}</li>
-      {% endfor %}
-    </ul>
+    <dl class="cifras">
+      <div><dt><b>{{ vista.cantidad }}</b> nota{{ "s" if vista.cantidad != 1 }}</dt><dd>Noticias de {{ lapso }}, leídas y enlazadas una por una.</dd></div>
+      <div><dt><b>{{ vista.medios }}</b> medio{{ "s" if vista.medios != 1 }}</dt><dd>Publicaron esas notas. Se revisaron {{ edicion.revisados }} de {{ edicion.previstos }}.</dd></div>
+      <div><dt><b>{{ vista.temas|length }}</b> tema{{ "s" if vista.temas|length != 1 }}</dt><dd>Cada tema junta las notas que cuentan un mismo asunto.</dd></div>
+    </dl>
   </div>
 </section>
+
 <div class="ancho cuerpo">
   <div class="guia">
     <div class="estado">
-      {% if ultima %}<span>Relevamiento del {{ edicion.corte|fecha_media }}</span>{% endif %}
+      <span>Relevamiento del {{ edicion.corte|fecha_media }}</span>
       <a href="#alcance">{{ edicion.estado }}</a>
       {% if origen %}<span>{{ origen }}</span>{% endif %}
     </div>
@@ -50,119 +51,167 @@
     </details>
   {% endif %}
 
-  <div class="dos-columnas temas">
-    <section>
-      <h2>Los temas principales</h2>
-      <ol class="destacados">
-        {% for tema in partes.destacados %}
-          <li><a href="{{ url_for('tema', clave=tema.id) }}">
-            <span class="rubro">{{ "%02d"|format(loop.index) }}{% if tema.area %} / {{ tema.area }}{% endif %}</span>
-            <h3>{{ tema.nombre }}</h3>
-            {% if tema.resumen %}<p>{{ tema.resumen.texto|primera_oracion|sin_cortes }}</p>{% endif %}
-            <span class="dato">{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}
-              {%- if tema.resumen and tema.resumen.hasta != edicion.corte %}. Resumen del {{ tema.resumen.hasta|fecha_corta }}{% endif %}
-              {%- if tema.resumen and tema.resumen.una_fuente and tema.medios > 1 %}. Resumen de un solo medio{% endif %}</span>
-          </a></li>
-        {% endfor %}
-      </ol>
-    </section>
+  <div class="dia">
+    <div class="principal">
+      {% if con_informe %}
+      <section id="informe" class="informe">
+        <h2>El día, en pocas palabras</h2>
+        <div class="prosa">{% for parrafo in edicion.informe.parrafos %}<p>{{ parrafo|sin_cortes }}</p>{% endfor %}</div>
+        <p class="aclaracion">Escrito con inteligencia artificial a partir de {{ plural(edicion.informe.fuentes, "nota") }}. Las fuentes están en cada tema.</p>
+      </section>
+      {% endif %}
 
-    <section>
-      {% if actores %}
-      <div class="adelanto">
-        <h2><a href="{{ url_for('pagina_menciones') }}">Menciones políticas</a></h2>
-        <p class="aclaracion">{{ actores.dias }} días · {% if actores.revisadas %}Texto revisado en {{ actores.revisadas }} de {{ plural(actores.total, "nota") }}{% else %}Solo títulos registrados{% endif %}</p>
-        <ol>
-          {% for fila in actores.filas if fila.notas and fila.notas|length >= actores.filas[2].notas|length %}
-            <li>
-              <span>{{ fila.nombre }}</span>
-              <span class="riel"><i style="width:{{ (100 * fila.notas|length / actores.filas[0].notas|length)|round(1) }}%"></i></span>
-              <b>{{ plural(fila.notas|length, "nota") }}</b>
+      <section id="temas">
+        <h2>Los temas con más cobertura</h2>
+        <ol class="claves">
+          {% for tema in partes.destacados %}
+            <li id="tema-{{ loop.index }}">
+              <span class="puesto" aria-hidden="true">{{ loop.index }}</span>
+              <div>
+                <h3><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }}</a></h3>
+                <p class="dato">{% if tema.area %}{{ tema.area }} · {% endif %}{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}</p>
+                {# Con el informe ya leído, alcanza con la primera oración. El resumen completo se abre con las notas. #}
+                {% set breve = con_informe and tema.resumen %}
+                {% if breve %}<p class="resumen">{{ tema.resumen.texto|primera_oracion|sin_cortes }}</p>{% else %}{{ resumen(tema.resumen, edicion.corte) }}{% endif %}
+                {{ camino(caminos[tema.id], tema.nombre) }}
+                <details class="fuentes">
+                  <summary>{{ "Resumen completo y " if breve else "Leer " }}{{ "la nota" if tema.notas|length == 1 else "las " ~ tema.notas|length ~ " notas" }}</summary>
+                  {% if breve %}{{ resumen(tema.resumen, edicion.corte) }}{% endif %}
+                  <ul class="noticias">{% for n in tema.notas %}{{ noticia(n) }}{% endfor %}</ul>
+                </details>
+              </div>
             </li>
-          {% else %}
-            <li class="sin-coincidencias">Sin coincidencias en la selección.</li>
           {% endfor %}
         </ol>
-        <a class="enlace" href="{{ url_for('pagina_menciones') }}">Ver menciones y fuentes</a>
-      </div>
-      {% endif %}
-      <h2>Temas con más cobertura</h2>
-      <p class="aclaracion">Abrí cada tema para leer las notas de {{ "las últimas 24 horas" if periodo == "dia" else "los últimos 7 días" }}.</p>
-      <ol class="ranking">
-        {% for tema in partes.ranking %}
-          <li>
-            <details>
-              <summary>
-                <span class="puesto" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
-                <span>{{ tema.nombre }}</span>
-                <span class="recuento">{{ plural(tema.notas|length, "nota") }}<br>{{ plural(tema.medios, "medio") }}</span>
-              </summary>
-              {{ resumen(tema.resumen) }}
+        {% if partes.siguientes %}
+          <h3 class="siguen">Los que siguen</h3>
+          {% for tema in partes.siguientes %}
+            <details class="resto">
+              <summary><span>{{ tema.nombre }}</span> <span class="recuento">{{ plural(tema.notas|length, "nota") }}</span></summary>
+              {{ resumen(tema.resumen, edicion.corte) }}
               <ul class="noticias">{% for n in tema.notas %}{{ noticia(n) }}{% endfor %}</ul>
-              <a class="enlace" href="{{ url_for('tema', clave=tema.id) }}">Historial del tema</a>
+              <p><a class="enlace" href="{{ url_for('tema', clave=tema.id) }}">Historial del tema</a></p>
             </details>
-          </li>
-        {% endfor %}
-      </ol>
-      {% if partes.varios %}
-        <details class="resto">
-          <summary>Otros temas en más de un medio</summary>
+          {% endfor %}
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="costado">
+      {% if actores %}
+      <section>
+        <h2>¿De quién se habló?</h2>
+        <p class="aclaracion">Menciones políticas en {{ actores.dias }} días. {% if actores.revisadas %}Texto revisado en {{ actores.revisadas }} de {{ plural(actores.total, "nota") }}.{% else %}Solo títulos registrados.{% endif %}</p>
+        <ol class="nombres">
+          {% for fila in actores.filas if fila.notas and fila.notas|length >= actores.filas[4].notas|length %}
+            <li>
+              <span>{{ fila.nombre }}</span> <b>{{ plural(fila.notas|length, "nota") }}</b>
+              <span class="riel"><i style="width:{{ (100 * fila.notas|length / actores.filas[0].notas|length)|round(1) }}%"></i></span>
+            </li>
+          {% else %}
+            <li>Sin coincidencias en la selección.</li>
+          {% endfor %}
+        </ol>
+        <p class="aclaracion">Una mención puede ser a favor, en contra o neutra.</p>
+        <a class="enlace" href="{{ url_for('pagina_menciones') }}">Ver menciones y fuentes</a>
+      </section>
+      {% endif %}
+
+      {% if zonas %}
+      <section>
+        <h2>¿Dónde pasó?</h2>
+        {{ reparto(zonas) }}
+        {{ lista_de_zona(zonas.zonas[0], 3) }}
+        {{ lista_de_zona(zonas.zonas[1], 3) }}
+        {% if ultima %}<p><a class="enlace" href="{{ url_for('pagina_territorio') }}">Ver la semana por territorio</a></p>{% endif %}
+      </section>
+      {% endif %}
+
+      {% if periodo == "dia" %}
+      {% set nuevos, siguen = [], [] %}
+      {% for t in vista.temas %}
+        {% if caminos[t.id].nuevo %}{{ nuevos.append(t) or "" }}{% elif caminos[t.id].dias > 2 %}{{ siguen.append(t) or "" }}{% endif %}
+      {% endfor %}
+      {% if nuevos or siguen %}
+      <section>
+        <h2>¿Qué es nuevo y qué sigue?</h2>
+        {% for rotulo, lista in [("Aparecieron en el día", nuevos), ("Siguen en la agenda", siguen)] if lista %}
+          <h3>{{ rotulo }}</h3>
           <ul class="compacta">
-            {% for tema in partes.varios %}
-              <li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }} <span>{{ plural(tema.medios, "medio") }}</span></a></li>
+            {% for t in lista[:4] %}
+              <li><a href="{{ url_for('tema', clave=t.id) }}">{{ t.nombre }} <span>{% if caminos[t.id].nuevo %}{{ plural(t.notas|length, "nota") }}{% else %}{{ caminos[t.id].dias }} de 7 días{% endif %}</span></a></li>
             {% endfor %}
           </ul>
-        </details>
+        {% endfor %}
+        <p class="aclaracion">Nuevo quiere decir que no registramos notas en los seis días anteriores.</p>
+      </section>
       {% endif %}
-      {% if partes.resto %}
-        <details class="resto">
-          <summary>Más temas por área</summary>
-          {% for area, temas in partes.resto|groupby("area") %}
-            <h3>{{ area or "Sin área" }}</h3>
-            <ul class="compacta">
-              {% for tema in temas %}<li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }}</a></li>{% endfor %}
-            </ul>
-          {% endfor %}
-        </details>
       {% endif %}
-    </section>
+    </div>
   </div>
+
+  <section class="bloque">
+    <h2>¿De qué se habló?</h2>
+    <p class="aclaracion">Todos los temas de {{ lapso }}, agrupados por asunto. Abrí un grupo para ver qué contiene.</p>
+    <div class="asuntos">
+      {% for a in asuntos %}
+        <details>
+          <summary>
+            <span class="asunto">{{ a.nombre }}</span>
+            <span class="riel"><i style="width:{{ (100 * a.cantidad / asuntos[0].cantidad)|round(1) }}%"></i></span>
+            <span class="recuento">{{ plural(a.cantidad, "nota") }} · {{ a.porcentaje }} %</span>
+          </summary>
+          <ul class="compacta">
+            {% for t in a.temas %}<li><a href="{{ url_for('tema', clave=t.id) }}">{{ t.nombre }} <span>{{ plural(t.notas|length, "nota") }}</span></a></li>{% endfor %}
+          </ul>
+        </details>
+      {% endfor %}
+    </div>
+  </section>
 
   {% if arcos|length > 1 %}
   <section class="bloque">
-    <h2>Notas por día</h2>
-    <p class="aclaracion">Elegí un arco para abrir esa edición. El naranja señala el período elegido y los contornos indican días reconstruidos.</p>
+    <h2>¿Hubo más o menos noticias?</h2>
+    <p class="aclaracion">Cada arco es una edición. Elegí uno para abrirla. El naranja señala el período que estás viendo{% if arcos|selectattr("reconstruida")|list %} y los contornos, los días reconstruidos después{% endif %}.</p>
     <div class="fachada con-recova serie-portada">
       {{ recova(arcos, "Notas por edición", 7 if periodo == "semana" else 1, true) }}
     </div>
   </section>
   {% endif %}
-  {% if zonas %}
-  <section class="bloque">
-    <h2>Capital e interior</h2>
-    {{ reparto(zonas) }}
-    <div class="dos-columnas">
-      {{ lista_de_zona(zonas.zonas[0], 4) }}
-      {{ lista_de_zona(zonas.zonas[1], 4) }}
-    </div>
-    {% if ultima %}<p><a class="enlace" href="{{ url_for('pagina_territorio') }}">Ver la semana por territorio</a></p>{% endif %}
-  </section>
-  {% endif %}
-
-  <section id="alcance" class="bloque aclaracion">
-    <h2>Alcance del relevamiento</h2>
-    <p>El relevamiento cerró el {{ edicion.corte|fecha_media }} a las {{ edicion.corte|hora }} h de Córdoba.</p>
-    <p>{{ plural(vista.cantidad, "nota") }} de {{ plural(vista.medios, "medio") }}. <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se hace</a></p>
-    {% if periodo == "semana" and vista.cantidad > 1 and vista.ultimas_24 * 2 > vista.cantidad %}
-      <p>{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>
-    {% endif %}
-    {% set revisados %}{{ edicion.estado }}. Se revisaron {{ edicion.revisados }} de {{ edicion.previstos }} medios.{% endset %}
-    {% if origen and edicion.observacion %}
-      <details class="alcance"><summary>{{ revisados }}</summary><p>{{ edicion.observacion }}</p></details>
-    {% else %}
-      <p>{{ revisados }}</p>
-    {% endif %}
-  </section>
 </div>
 
+{% if ultima %}
+<section class="banda" aria-labelledby="titulo-informes">
+  <div class="ancho propias">
+    {% set propias = (piezas|rejectattr("muestra")|list)[:2] %}
+    {% if propias and propias[0].ilustrada %}<img src="{{ url_for('ilustracion', clave=propias[0].id) }}" alt="" loading="lazy">
+    {% else %}<img src="{{ url_for('static', filename='cordoba.svg') }}" alt="" width="600" height="420" loading="lazy">{% endif %}
+    <div>
+      <h2 id="titulo-informes">Para leer con más tiempo</h2>
+      {% for pieza in propias %}{{ tarjeta(pieza) }}{% endfor %}
+      <article class="tarjeta">
+        <p class="dato">Informe semanal</p>
+        <h3><a href="{{ url_for('informe_semanal') }}">La semana en los medios de Córdoba</a></h3>
+        <p>Los tres temas que más espacio ocuparon en los últimos siete días.</p>
+      </article>
+      <a class="enlace" href="{{ url_for('indice') }}">Todos los informes</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section id="alcance" class="ancho alcance-final aclaracion">
+  <h2>Hasta dónde llega esta edición</h2>
+  <p>El relevamiento cerró el {{ edicion.corte|fecha_media }} a las {{ edicion.corte|hora }} h de Córdoba. Los números describen la cobertura de los medios que seguimos. No miden opinión pública ni intención de voto.</p>
+  {% if periodo == "semana" and vista.cantidad > 1 and vista.ultimas_24 * 2 > vista.cantidad %}
+    <p>{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>
+  {% endif %}
+  {% set revisados %}{{ edicion.estado }}. Se revisaron {{ edicion.revisados }} de {{ edicion.previstos }} medios.{% endset %}
+  {% if origen and edicion.observacion %}
+    <details class="alcance"><summary>{{ revisados }}</summary><p>{{ edicion.observacion }}</p></details>
+  {% else %}
+    <p>{{ revisados }}</p>
+  {% endif %}
+  <p><a class="enlace" href="{{ url_for('metodologia') }}">Cómo trabajamos</a></p>
+</section>
 {% endblock %}
