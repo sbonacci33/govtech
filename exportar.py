@@ -91,6 +91,13 @@ def avisar(tipo, mensajes):
         print(prefijo + mensaje)
 
 
+def ultimo_turno(ahora):
+    """Hora del último cierre previsto en Córdoba, también al reintentar de madrugada."""
+    hora = 10 if 10 <= ahora.hour < 22 else 22
+    cierre = ahora.replace(hour=hora, minute=0, second=0, microsecond=0)
+    return cierre if cierre <= ahora else cierre - timedelta(days=1)
+
+
 def preparar_publicacion():
     """Comprueba la misma lectura que se exporta. Los registros de Actions son públicos."""
     if not os.getenv("SINTESIS_ENLACE") or not os.getenv("SINTESIS_CLAVE"):
@@ -101,7 +108,8 @@ def preparar_publicacion():
         edicion = datos["ediciones"][0]
         momento = datetime.strptime(edicion["corte"], FECHA).replace(tzinfo=CORDOBA)
         revision = menciones.calcular(datos, 7, datos["revision"])
-        if momento > datetime.now(CORDOBA) or pendientes(datos):
+        ahora = datetime.now(CORDOBA)
+        if momento > ahora or pendientes(datos, ahora):
             avisar("error", ["Revisá el cierre, su antigüedad (14 h) y los informes antes de publicar."])
             return 1
         if not revision["revisadas"]:
@@ -110,6 +118,9 @@ def preparar_publicacion():
         if any(a.startswith("Cortes") for a in datos["avisos"]):
             avisar("error", ["Hay cierres inválidos o sin notas. Revisá Cortes."])
             return 1
+        if os.getenv("GITHUB_EVENT_NAME") == "schedule" and momento < ultimo_turno(ahora):
+            avisar("warning", ["Todavía falta el cierre del turno. Se conserva la edición publicada."])
+            return 0
         total = exportar(DESTINO, datos)
         if datos["avisos"]:
             avisar("warning", [f'{len(datos["avisos"])} avisos de datos. Revisá la fuente en privado.'])

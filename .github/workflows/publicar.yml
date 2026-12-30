@@ -12,10 +12,9 @@ on:
         required: false
         default: false
   schedule:
-    - cron: "25 13 * * *"  # 10:25 de Córdoba
-    - cron: "25 16 * * *"  # 13:25
-    - cron: "35 1 * * *"   # 22:35
-    - cron: "35 3 * * *"   # 00:35, segundo intento nocturno
+    # Hora de Córdoba (UTC−3). Hay margen para que cada radar termine su carga.
+    - cron: "25 13,14,15,16 * * *"  # 10:25, 11:25, 12:25, 13:25
+    - cron: "35 1,2,3,4 * * *"      # 22:35, 23:35, 00:35, 01:35
 
 permissions:
   contents: read
@@ -91,9 +90,27 @@ jobs:
           SINTESIS_ENLACE: ${{ secrets.SINTESIS_ENLACE }}
           SINTESIS_CLAVE: ${{ secrets.SINTESIS_CLAVE }}
           SINTESIS_SITIO: ${{ steps.pages.outputs.base_url }}
+      - name: Comprobar si cambió la edición
+        id: cambios
+        if: hashFiles('dist/index.html') != ''
+        env:
+          VERSION: ${{ hashFiles('dist/**') }}
+          SITIO: ${{ steps.pages.outputs.base_url }}
+        run: |
+          test -n "$VERSION"
+          echo "$VERSION" > dist/version.txt
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
+              curl -fsS --max-time 15 "$SITIO/version.txt" -o "$RUNNER_TEMP/publicada.txt" &&
+              cmp -s dist/version.txt "$RUNNER_TEMP/publicada.txt"; then
+            echo "La edición publicada ya está al día."
+          else
+            echo "publicar=si" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-pages-artifact@v5
+        if: steps.cambios.outputs.publicar == 'si'
         with:
           path: dist
       - name: Publicar
         id: despliegue
+        if: steps.cambios.outputs.publicar == 'si'
         uses: actions/deploy-pages@v5

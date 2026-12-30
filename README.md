@@ -8,7 +8,7 @@
 
 ```
 Relevamiento diario  →  Planilla de Google  →  Puente de lectura  →  GitHub arma el sitio  →  Web
-  (ya existe)             (queda intacta)       (planilla/puente.gs)   (cuatro intentos por día)
+  (ya existe)             (queda intacta)       (planilla/puente.gs)   (cuatro intentos por turno)
 ```
 
 El sitio no usa IA ni servidor propio: lee la planilla, cuenta y publica páginas. Si un día falta la planilla o viene con errores, queda en línea la última versión buena.
@@ -135,7 +135,18 @@ Hasta que habilites la variable de publicación, los ensayos manuales no suben p
 2. En Settings → Secrets and variables → Actions, creá los secretos de repositorio `SINTESIS_ENLACE` y `SINTESIS_CLAVE`. No uses variables públicas para estos valores.
 3. En Actions → Publicar Síntesis → Run workflow elegí main y dejá Publicar desmarcado. Deben pasar probar y ensayo. La generación exige las seis tablas, revisiones de la semana y una edición válida de hasta 14 horas de antigüedad. Los datos rechazados nunca se reemplazan por muestras en este flujo.
 4. Al decidir publicar, seleccioná Settings → Pages → Source → GitHub Actions. En la pestaña Variables de Actions creá la variable de repositorio `SINTESIS_PUBLICAR` con valor `si`. Desde entonces los cambios en main y los horarios programados pueden publicar. Para lanzar de inmediato, ejecutá el flujo en main con Publicar marcado. Revisá la dirección del paso Publicar.
-5. La web pública es estática. Las tareas de GitHub intentan actualizar a las 10:25, 13:25, 22:35 y 00:35 de Córdoba. Pueden demorarse. Después de 60 días sin actividad en un repositorio público pueden quedar deshabilitadas. Controlá periódicamente la fecha de la portada y Actions.
+5. GitHub intenta renovar la web en estos horarios de Córdoba. El inicio puede demorarse.
+
+| Cierre del radar | Primera lectura | Reintentos |
+| --- | --- | --- |
+| 10 h | 10:25 | 11:25, 12:25 y 13:25 |
+| 22 h | 22:35 | 23:35, 00:35 y 01:35 |
+
+Cada ejecución programada busca el cierre del turno en la planilla. Después de medianoche sigue esperando el de las 22 h del día anterior. Si todavía está abierto, conserva la edición publicada. Si la última edición tiene más de 14 horas, falla el control de antigüedad y se mantiene la última versión válida.
+
+Para incluir correcciones y menciones que llegan más tarde, se compara el contenido público completo con la versión en línea (`version.txt`). Si coincide, se evita repetir el despliegue. Si no se puede verificar la versión, se publica la nueva generación validada. La publicación manual y los cambios en main no dependen de esta comparación. Los horarios de los radares se gestionan por separado.
+
+Después de 60 días sin actividad en un repositorio público, GitHub puede deshabilitar las ejecuciones programadas. Controlá periódicamente la fecha de la portada y Actions.
 6. Para frenar futuras publicaciones, cambiá la variable a `no` y cancelá ejecuciones de publicación pendientes. Esto no retira la edición que ya está en línea.
 
 **Publicar al terminar cada carga (opcional).** [planilla/aviso.gs](planilla/aviso.gs) es independiente de los horarios y solo funciona con la variable de publicación habilitada. Este aviso revisa cada diez minutos si hay un cierre nuevo y le pide a GitHub que publique. Va en el mismo proyecto que el puente. Creá en GitHub un token de acceso detallado, solo para este repositorio y solo con el permiso *Actions: Read and write*. Guardalo en *Configuración del proyecto → Propiedades de la secuencia de comandos* con el nombre `GITHUB_TOKEN` y ejecutá `activarAviso` una vez. Los tokens vencen: al renovarlo, reemplazá esa propiedad.

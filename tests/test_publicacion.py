@@ -70,6 +70,24 @@ class Publicacion(unittest.TestCase):
         for c in cortes:
             self.assertEqual(evolucion.recorrido(cortes,c), [c])
 
+    def test_turnos_de_cordoba_incluso_despues_de_medianoche(self):
+        for hora, esperado in [(0, "2026-12-31 22:00"), (9, "2026-12-31 22:00"),
+                               (10, "2027-01-01 10:00"), (21, "2027-01-01 10:00"),
+                               (22, "2027-01-01 22:00"), (23, "2027-01-01 22:00")]:
+            ahora = datetime(2027, 1, 1, hora, tzinfo=exportar.CORDOBA)
+            self.assertEqual(exportar.ultimo_turno(ahora).strftime("%Y-%m-%d %H:%M"), esperado)
+
+    def test_programada_espera_el_nuevo_cierre(self):
+        datos = preparar(self.hoja)  # Último cierre válido a las 10. El abierto se ignora.
+        for hora, debe_generar in [(11, True), (12, True), (22, False), (23, False)]:
+            with self.subTest(hora=hora), patch.dict(os.environ, GITHUB_EVENT_NAME="schedule"), \
+                    patch("exportar.sitio.cargar", return_value=datos), \
+                    patch("exportar.datetime", wraps=datetime) as reloj, \
+                    patch("exportar.exportar", return_value=1) as generar, patch("builtins.print"):
+                reloj.now.return_value = datetime(2026, 3, 15, hora, 35, tzinfo=exportar.CORDOBA)
+                self.assertEqual(exportar.principal(["--preparar"]), 0)
+                self.assertEqual(generar.called, debe_generar)
+
     def test_datos_atrasados_o_sin_revision_frenan_el_envio(self):
         casos = [(15, 12, self.hoja, 0), (15, 12, tablas(), 1),
                  (15, 9, self.hoja, 1), (16, 12, self.hoja, 1)]
