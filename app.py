@@ -310,7 +310,12 @@ def create_app(datos_fijos=None, *, local=False):
         todo = datos()
         if not todo:
             return jsonify(error="La agenda se está actualizando."), 503
-        return jsonify(todo["ediciones"][0])
+        edicion = todo["ediciones"][0]
+        # La exportación pública se limita a la fecha, la cobertura y los totales.
+        salida = {k: edicion[k] for k in ("corte", "estado", "previstos", "revisados")}
+        for periodo in ("dia", "semana"):
+            salida[periodo] = {k: edicion[periodo][k] for k in ("cantidad", "medios")}
+        return jsonify(salida)
 
     @app.errorhandler(404)
     def no_encontrado(_):

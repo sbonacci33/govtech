@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import app as sitio
+import menciones
 from hoja import FECHA
 from lecturas import publicaciones
 
@@ -90,7 +91,38 @@ def avisar(tipo, mensajes):
         print(prefijo + mensaje)
 
 
+def preparar_publicacion():
+    """Comprueba la misma lectura que se exporta. Los registros de Actions son públicos."""
+    if not os.getenv("SINTESIS_ENLACE") or not os.getenv("SINTESIS_CLAVE"):
+        avisar("error", ["Falta configurar la conexión en Actions."])
+        return 1
+    try:
+        datos = sitio.cargar()
+        edicion = datos["ediciones"][0]
+        momento = datetime.strptime(edicion["corte"], FECHA).replace(tzinfo=CORDOBA)
+        revision = menciones.calcular(datos, 7, datos["revision"])
+        if momento > datetime.now(CORDOBA) or pendientes(datos):
+            avisar("error", ["Revisá el cierre, su antigüedad (14 h) y los informes antes de publicar."])
+            return 1
+        if not revision["revisadas"]:
+            avisar("error", ["Sin revisiones de menciones asociadas a las notas de la semana."])
+            return 1
+        if any(a.startswith("Cortes") for a in datos["avisos"]):
+            avisar("error", ["Hay cierres inválidos o sin notas. Revisá Cortes."])
+            return 1
+        total = exportar(DESTINO, datos)
+        if datos["avisos"]:
+            avisar("warning", [f'{len(datos["avisos"])} avisos de datos. Revisá la fuente en privado.'])
+        print("Conexión y controles correctos. Se generó el sitio." if total else "Sin páginas.")
+        return 0
+    except Exception:
+        avisar("error", ["No se generó la edición. Verificá el puente, sus permisos y las seis tablas."])
+        return 1
+
+
 def principal(argumentos):
+    if "--preparar" in argumentos:
+        return preparar_publicacion()
     try:
         datos = sitio.cargar()
     except Exception as error:

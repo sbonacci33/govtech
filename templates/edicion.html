@@ -157,7 +157,7 @@
       <p>{{ vista.ultimas_24 }} de las {{ vista.cantidad }} notas son de las últimas 24 horas, por eso pesan más los temas recientes.</p>
     {% endif %}
     {% set revisados %}{{ edicion.estado }}. Se revisaron {{ edicion.revisados }} de {{ edicion.previstos }} medios.{% endset %}
-    {% if edicion.observacion %}
+    {% if origen and edicion.observacion %}
       <details class="alcance"><summary>{{ revisados }}</summary><p>{{ edicion.observacion }}</p></details>
     {% else %}
       <p>{{ revisados }}</p>

@@ -4,9 +4,10 @@
  * Entrega las cinco pestañas que usa la agenda, únicamente estas columnas,
  * y la revisión de menciones que los radares guardan en Drive.
  */
-const PLANILLA = "PEGAR_ACA_EL_IDENTIFICADOR_DE_LA_PLANILLA";
-// Carpeta con los archivos Actores_ (ChatGPT) y Control_ (Claude). Vacía, la web busca nombres solo en los títulos.
-const CARPETA_MENCIONES = "PEGAR_ACA_EL_IDENTIFICADOR_DE_LA_CARPETA";
+// Estas tres propiedades se configuran solo en el proyecto privado de Apps Script.
+const PROPIEDADES = PropertiesService.getScriptProperties();
+const PLANILLA = PROPIEDADES.getProperty("PLANILLA");
+const CARPETA_MENCIONES = PROPIEDADES.getProperty("CARPETA_MENCIONES");
 const DIAS_DE_MENCIONES = 20; // La web muestra hasta 15.
 
 const COLUMNAS = {
@@ -18,19 +19,41 @@ const COLUMNAS = {
   Cortes: ["hasta", "previstos", "revisados", "estado", "observacion"],
 };
 
-function doGet() {
-  let salida;
-  try {
-    salida = leerPlanilla();
-  } catch (error) {
-    console.error(error);
-    salida = { error: "No se pudo leer la planilla." };
-  }
-  return ContentService.createTextOutput(JSON.stringify(salida))
+function respuesta_(objeto) {
+  return ContentService.createTextOutput(JSON.stringify(objeto))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function doGet() {
+  return respuesta_({error: "Acceso denegado"});
+}
+
+function clave_() {
+  const valor = PROPIEDADES.getProperty("SINTESIS_CLAVE") || "";
+  return /^[a-f0-9]{64}$/.test(valor) ? valor : null;
+}
+
+// Solo GitHub o el cliente local envían la clave en el cuerpo HTTPS.
+// La dirección abierta en un navegador no entrega tablas.
+function doPost(e) {
+  const esperada = clave_();
+  let recibida;
+  try {
+    const cuerpo = e.postData.contents;
+    if (cuerpo.length <= 256) recibida = JSON.parse(cuerpo).clave;
+  } catch (_) {
+    recibida = null;
+  }
+  if (!esperada || recibida !== esperada) return doGet();
+  try {
+    return respuesta_(leerPlanilla());
+  } catch (_) {
+    return respuesta_({error: "Lectura incompleta"});
+  }
+}
+
 function leerPlanilla() {
+  if (!PLANILLA || !CARPETA_MENCIONES) throw new Error("Faltan los identificadores privados.");
   const libro = SpreadsheetApp.openById(PLANILLA);
   const zona = libro.getSpreadsheetTimeZone();
   const salida = {};
@@ -45,11 +68,19 @@ function leerPlanilla() {
         .map((fila) => posiciones.map((i) => celdaComoTexto(fila[i], zona)))
     );
   }
+  // El texto operativo del equipo no sale de Google.
+  const cortes = salida.Cortes;
+  const pos = cortes[0].indexOf("observacion");
+  if (pos >= 0) {
+    cortes[0][pos] = "reconstruida";
+    for (const fila of cortes.slice(1)) fila[pos] = /^reconstrucci[oó]n/i.test(String(fila[pos]).trim());
+  }
   salida.Menciones = leerMenciones();
+  if (salida.Menciones.length <= 1) throw new Error("Faltan las revisiones de menciones.");
   return salida;
 }
 
-/** Una fila por nota revisada, aunque no nombre a nadie. Si Drive falla, la agenda sale igual. */
+/** Una fila por nota revisada, aunque no nombre a nadie. Una lectura vacía impide renovar el sitio. */
 function leerMenciones() {
   const tabla = [["nota_id", "titulo", "titular", "texto"]];
   if (!CARPETA_MENCIONES) return tabla;
@@ -123,6 +154,7 @@ function celdaComoTexto(valor, zona) {
 
 /** Ejecutala una vez desde el editor para dar el permiso y ver cuántas filas lee. */
 function probar() {
+  if (!clave_()) throw new Error("Revisá SINTESIS_CLAVE en las propiedades del script.");
   const datos = leerPlanilla();
   for (const nombre in datos) console.log(nombre + ": " + (datos[nombre].length - 1) + " filas");
 }

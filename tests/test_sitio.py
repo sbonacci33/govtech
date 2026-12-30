@@ -60,7 +60,7 @@ class Paginas(ConEntorno):
         self.assertNotIn("<script>externo", html)
         self.assertNotIn("enlace.reservado", html)
         self.assertIn("Resumen diario", html)
-        self.assertIn("Alcance de prueba", html)
+        self.assertNotIn("Alcance de prueba", html)
         self.assertNotIn("Muestra", html)
 
     def test_planilla_caida(self):
@@ -74,13 +74,15 @@ class Paginas(ConEntorno):
             for ruta in ("/metodologia/", "/sobre/", "/archivo/", "/publicaciones/"):
                 self.assertEqual(cliente.get(ruta).status_code, 200)
 
+    @patch.dict(os.environ, {"SINTESIS_CLAVE": "c" * 64})
     def test_el_puente_explica_sus_fallas(self):
+        enlace = "https://script.google.com/macros/s/simulacion/exec"
         with patch("hoja.urlopen", side_effect=URLError("x")), self.assertRaisesRegex(RuntimeError, "no respondió"):
-            descargar("https://example.org")
-        for cuerpo, mensaje in ((b"<html>Iniciar sesion</html>", "cualquier usuario"),
-                                (b'{"error": "x"}', "identificador")):
+            descargar(enlace)
+        for cuerpo, mensaje in ((b"<html>Iniciar sesion</html>", "implementación"),
+                                (b'{"error": "x"}', "rechazó")):
             with patch("hoja.urlopen", return_value=io.BytesIO(cuerpo)), self.assertRaisesRegex(RuntimeError, mensaje):
-                descargar("https://example.org")
+                descargar(enlace)
 
 
 class Publicaciones(unittest.TestCase):

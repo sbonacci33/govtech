@@ -29,7 +29,7 @@ function avisarCierreNuevo() {
       method: "post",
       contentType: "application/json",
       headers: { Authorization: "Bearer " + propiedades.getProperty("GITHUB_TOKEN"), Accept: "application/vnd.github+json" },
-      payload: JSON.stringify({ ref: "main" }),
+      payload: JSON.stringify({ ref: "main", inputs: { publicar: "true" } }),
       muteHttpExceptions: true,
     });
   const codigo = respuesta.getResponseCode();

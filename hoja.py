@@ -4,6 +4,7 @@ Una fila con un error queda afuera y deja un aviso. El resto de la edición sigu
 """
 
 import json
+import os
 import re
 import unicodedata
 from datetime import datetime, timedelta
@@ -33,17 +34,25 @@ ESTADOS = {"muestra": "Edición de muestra", "piloto": "Muestra piloto",
 
 
 def descargar(enlace):
-    """Pide las cinco pestañas al puente de Apps Script (planilla/puente.gs)."""
+    """Pide las seis tablas por HTTPS. No envía la clave a URLs configurables de otros sitios."""
+    clave = os.getenv("SINTESIS_CLAVE", "")
+    if not re.fullmatch(r"[a-f0-9]{64}", clave):
+        raise RuntimeError("Falta configurar la clave privada del puente.")
+    if not re.fullmatch(r"https://script[.]google[.]com/macros/s/[A-Za-z0-9_-]+/exec", enlace):
+        raise RuntimeError("Revisá la dirección /exec de Apps Script.")
+    pedido = Request(enlace, data=json.dumps({"clave": clave}).encode("utf-8"),
+                     headers={"User-Agent": "Sintesis", "Content-Type": "application/json"})
     try:
-        with urlopen(Request(enlace, headers={"User-Agent": "Sintesis"}), timeout=45) as respuesta:
+        with urlopen(pedido, timeout=60) as respuesta:
             tablas = json.loads(respuesta.read().decode("utf-8"))
-    except (URLError, TimeoutError) as error:
-        raise RuntimeError("El puente de la planilla no respondió.") from error
-    except ValueError as error:
-        raise RuntimeError("El puente no devolvió datos. Revisá que la implementación de "
-                           "Apps Script permita el acceso a cualquier usuario.") from error
+    except (URLError, TimeoutError, OSError, ValueError):
+        raise RuntimeError("El puente no respondió con datos válidos. Revisá la implementación.") from None
     if not isinstance(tablas, dict) or "error" in tablas:
-        raise RuntimeError("El puente informó un error. Revisá el identificador de la planilla.")
+        raise RuntimeError("El puente rechazó el pedido o no pudo leer las fuentes.")
+    if not all(isinstance(tablas.get(n), list) and tablas[n] for n in (*COLUMNAS, "Menciones")):
+        raise RuntimeError("El puente no entregó las seis tablas.")
+    if len(tablas["Menciones"]) < 2:
+        raise RuntimeError("El puente no entregó revisiones de menciones.")
     return tablas
 
 
@@ -235,7 +244,8 @@ def limpiar(tablas):
         observacion = texto(f.get("observacion"))
         cortes[clave] = {"corte": cierre, "estado": ESTADOS[estado], "previstos": previstos,
                          "revisados": revisados, "observacion": observacion,
-                         "reconstruida": palabra(observacion).startswith("reconstruccion")}
+                         "reconstruida": palabra(f.get("reconstruida")) == "si"
+                         or palabra(observacion).startswith("reconstruccion")}
 
     for nombre, convertir in (("Medios", medio), ("Temas", tema), ("Notas", nota),
                               ("Fichas", ficha), ("Cortes", corte)):

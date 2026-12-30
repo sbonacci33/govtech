@@ -8,7 +8,7 @@
 
 ```
 Relevamiento diario  →  Planilla de Google  →  Puente de lectura  →  GitHub arma el sitio  →  Web
-  (ya existe)             (queda intacta)       (planilla/puente.gs)   (tres veces por día)
+  (ya existe)             (queda intacta)       (planilla/puente.gs)   (cuatro intentos por día)
 ```
 
 El sitio no usa IA ni servidor propio: lee la planilla, cuenta y publica páginas. Si un día falta la planilla o viene con errores, queda en línea la última versión buena.
@@ -48,27 +48,19 @@ Python requieren reiniciar la aplicación.
 
 ### Conectar los radares (recomendado)
 
-Un solo enlace trae la agenda y las menciones, en la computadora y en la publicación.
+Una aplicación de Google entrega cinco tablas de Agenda y una de Menciones. Solo el proceso de generación conoce la clave. No la envíes en la URL ni la incluyas en código, archivos, capturas o conversaciones.
 
-1. Entrá a [script.google.com](https://script.google.com) con la cuenta dueña de la planilla y creá un proyecto. Pegá
-   [planilla/puente.gs](planilla/puente.gs) y completá arriba los dos identificadores: el de la planilla (entre `/d/`
-   y `/edit`) y el de la carpeta con los archivos `Actores_` y `Control_` (lo que sigue a `/folders/`).
-2. Ejecutá `probar` y aceptá el permiso. Tiene que informar las filas de seis tablas, incluida Menciones.
-   Google muestra un permiso amplio sobre Drive y las planillas, pero este código solo lee.
-3. Elegí *Implementar → Nueva implementación → Aplicación web*, con *Ejecutar como: yo* y *Acceso: cualquier usuario*.
-   Copiá la dirección que termina en `/exec`. Quien la tenga puede leer esos datos: no la compartas.
-4. En el archivo privado `.env`, junto a `app.py`, agregá `SINTESIS_ENLACE=` seguido de la dirección. Si hay una línea
-   `SINTESIS_PLANILLA`, quitala, porque tiene prioridad. Reiniciá `app.py`.
-
-Debajo de las cifras tiene que figurar **Puente de lectura**. Al cargar la página se vuelven a leer los datos si pasaron
-más de cinco minutos. Si después cambiás `puente.gs`, actualizalo con *Implementar → Administrar implementaciones →
-Editar → Versión nueva*: así la dirección no cambia.
+1. En [Apps Script](https://script.google.com) usá un proyecto privado de la cuenta propietaria sin otros editores. Pegá el contenido actualizado de [planilla/puente.gs](planilla/puente.gs).
+2. En Configuración del proyecto, Propiedades de la secuencia de comandos, definí `PLANILLA` y `CARPETA_MENCIONES` con los dos identificadores correspondientes. Agregá `SINTESIS_CLAVE` con 64 caracteres hexadecimales aleatorios en minúscula generados en privado.
+3. Ejecutá `probar`. Revisá los permisos de Google y comprobá las seis tablas, con filas en Menciones. La prueba no crea un enlace web.
+4. Solo si decidís habilitar este servicio, desplegá como aplicación web que se ejecuta como propietario y recibe pedidos de cualquier usuario. La dirección de la aplicación es pública y consume cuota. El código exige la clave en el cuerpo de cada POST antes de leer Sheets o Drive. Archivá los despliegues previos sin protección. Abrí la dirección terminada en `/exec` en una ventana privada y comprobá que deniegue la lectura.
+5. Para pruebas locales del puente, definí `SINTESIS_ENLACE` y `SINTESIS_CLAVE` solo en el entorno del proceso. `SINTESIS_PLANILLA` tiene prioridad en la vista local. Reiniciá Flask si cambia la fuente. Para Pages usá los secretos de Actions.
 
 ### Ver un corte sin configurar Google
 
 Guardá la copia privada del radar en `datos/agenda.json` y volvé a iniciar `app.py`.
 Es un JSON con las cinco pestañas en el formato del puente, cada una con su fila de
-encabezados. La salida `/datos.json` contiene solo la edición procesada y no sirve como entrada.
+encabezados. La salida `/datos.json` contiene solo el cierre, la cobertura y los totales y no sirve como entrada.
 La portada indica **Copia local**. Para actualizarla, reemplazá el archivo por una copia nueva.
 Git ignora este archivo. Conservá `datos/ejemplo.json` tal como está.
 
@@ -76,7 +68,7 @@ Git ignora este archivo. Conservá `datos/ejemplo.json` tal como está.
 
 Esta opción usa la cuenta autorizada en tu computadora. No requiere publicar la hoja,
 implementar otro puente ni modificar la automatización. Si ya tenés un puente de lectura
-operativo, también podés seguir usando `SINTESIS_ENLACE`.
+anterior, actualizalo antes de usarlo con la nueva clave.
 
 1. Instalá el complemento en el mismo entorno de Flask con
    `.\.venv\Scripts\python.exe -m pip install "google-auth[requests]>=2.30,<3"`.
@@ -107,7 +99,7 @@ Al iniciar `app.py` se elige la primera fuente disponible en este orden:
 | Configuración | Origen en la portada |
 | --- | --- |
 | `SINTESIS_PLANILLA` | Google Sheets |
-| `SINTESIS_ENLACE` | Puente de lectura ya configurado |
+| `SINTESIS_ENLACE` y `SINTESIS_CLAVE` | Puente de lectura protegido |
 | `SINTESIS_ARCHIVO` | Archivo local indicado, por ejemplo `datos/reales.json` |
 | `datos/agenda.json` | Copia local |
 | Sin configuración ni copia | Edición de muestra |
@@ -137,18 +129,16 @@ los archivos de autorización y cualquier exportación privada fuera de Git.
 
 ## Publicación opcional en GitHub Pages
 
-El desarrollo local no requiere estos pasos. **El sitio queda público** desde el paso 3.
+Hasta que habilites la variable de publicación, los ensayos manuales no suben páginas ni artefactos.
 
-1. **Puente.** Seguí los pasos 1 a 3 de [Conectar los radares](#conectar-los-radares-recomendado).
-2. **Páginas.** En GitHub, *Settings → Pages → Source*, elegí **GitHub Actions**.
-3. **Secreto.** En *Settings → Secrets and variables → Actions*, creá `SINTESIS_ENLACE` con la dirección del puente.
-4. **Primera publicación.** En *Actions → Publicar Síntesis*, tocá **Run workflow**.
+1. Integrá los cambios y comprobá las pruebas sobre main. Configurá el [puente protegido](#conectar-los-radares-recomendado) y verificá que abrir su enlace no devuelva tablas.
+2. En Settings → Secrets and variables → Actions, creá los secretos de repositorio `SINTESIS_ENLACE` y `SINTESIS_CLAVE`. No uses variables públicas para estos valores.
+3. En Actions → Publicar Síntesis → Run workflow elegí main y dejá Publicar desmarcado. Deben pasar probar y ensayo. La generación exige las seis tablas, revisiones de la semana y una edición válida de hasta 14 horas de antigüedad. Los datos rechazados nunca se reemplazan por muestras en este flujo.
+4. Al decidir publicar, seleccioná Settings → Pages → Source → GitHub Actions. En la pestaña Variables de Actions creá la variable de repositorio `SINTESIS_PUBLICAR` con valor `si`. Desde entonces los cambios en main y los horarios programados pueden publicar. Para lanzar de inmediato, ejecutá el flujo en main con Publicar marcado. Revisá la dirección del paso Publicar.
+5. La web pública es estática. Las tareas de GitHub intentan actualizar a las 10:25, 13:25, 22:35 y 00:35 de Córdoba. Pueden demorarse. Después de 60 días sin actividad en un repositorio público pueden quedar deshabilitadas. Controlá periódicamente la fecha de la portada y Actions.
+6. Para frenar futuras publicaciones, cambiá la variable a `no` y cancelá ejecuciones de publicación pendientes. Esto no retira la edición que ya está en línea.
 
-La dirección del puente permite leer las cinco pestañas a quien la tenga, así que va solo en el secreto o en el archivo `.env`. Si se filtra, archivá la implementación y creá otra.
-
-Las actualizaciones están previstas para las 10:25, 13:25 y 22:35 de Córdoba, después de cada cierre. GitHub no garantiza el horario y puede demorarlas varias horas. Para actualizar en el momento, usá **Run workflow**. GitHub avisa por correo si la edición tiene más de 14 horas, es decir, si faltó un cierre, o si una publicación tiene errores. GitHub pausa las tareas programadas de los repositorios públicos después de 60 días sin cambios. Se reactivan desde la pestaña *Actions*.
-
-**Publicar al terminar cada carga (opcional).** [planilla/aviso.gs](planilla/aviso.gs) evita esa demora: revisa cada diez minutos si hay un cierre nuevo y le pide a GitHub que publique. Va en el mismo proyecto que el puente. Creá en GitHub un token de acceso detallado, solo para este repositorio y solo con el permiso *Actions: Read and write*. Guardalo en *Configuración del proyecto → Propiedades de la secuencia de comandos* con el nombre `GITHUB_TOKEN` y ejecutá `activarAviso` una vez. Los tokens vencen: al renovarlo, reemplazá esa propiedad.
+**Publicar al terminar cada carga (opcional).** [planilla/aviso.gs](planilla/aviso.gs) es independiente de los horarios y solo funciona con la variable de publicación habilitada. Este aviso revisa cada diez minutos si hay un cierre nuevo y le pide a GitHub que publique. Va en el mismo proyecto que el puente. Creá en GitHub un token de acceso detallado, solo para este repositorio y solo con el permiso *Actions: Read and write*. Guardalo en *Configuración del proyecto → Propiedades de la secuencia de comandos* con el nombre `GITHUB_TOKEN` y ejecutá `activarAviso` una vez. Los tokens vencen: al renovarlo, reemplazá esa propiedad.
 
 ## Cargar un informe o una editorial
 
@@ -179,7 +169,7 @@ nombre = "Medio · Título de la nota"
 url = "https://example.org/nota"
 ```
 
-3. Guardá con *Commit changes* en `main`. El sitio se actualiza solo.
+3. Guardá con *Commit changes* en `main`. El sitio se actualiza si la publicación está habilitada.
 
 `autor`, `pdf` (un enlace `https://`, antes de `texto`) y `fuentes` son opcionales. El repositorio es público: guardá los borradores en otro lado. Los dos textos de muestra se ven únicamente con los datos de muestra. Para publicar uno, borrá su línea `muestra = true`.
 
@@ -193,7 +183,7 @@ url = "https://example.org/nota"
 | Fichas | Resumen por cierre y período (24 o 168 horas), con los identificadores de sus notas separados por `\|` |
 | Cortes | Fecha y hora de cierre, medios previstos y revisados, estado y observación (opcional) |
 
-- **Una fila con errores queda afuera** y el resto se publica. Los avisos aparecen en el resumen de cada tarea de *Actions* y no en el sitio. Como el repositorio es público, esos avisos también lo son: nombran la fila y el motivo.
+- **Controles.** Las filas inválidas se excluyen. Un cierre inválido o sin notas impide publicar. Los avisos menores solo indican una cantidad en Actions. Las observaciones internas no se muestran en Pages.
 - **Los resúmenes son opcionales.** Alcanza con los de 24 horas de los diez temas con más notas. La vista semanal usa el resumen más reciente cuyas fuentes estén a la vista. Un tema sin resumen muestra sus notas.
 - **Conservá los identificadores** de temas y medios. Para dejar de seguir un medio, poné `no` en `activo`: sus notas anteriores se mantienen.
 - **Puede haber más de un corte por día.** El de las 10 h usa la fecha como dirección, `/archivo/2026-12-23/`. Los demás suman la hora: `/archivo/2026-12-23-2200/`.
@@ -235,7 +225,7 @@ notas que el puente no traiga. Ejemplo de formato:
 
 `territorio.py` lee la columna `ubicacion` y asigna cada nota a la capital, al interior, o a toda la provincia y varias zonas. «Córdoba» sola va a este último grupo, porque puede ser la ciudad o la provincia. Los lugares de fuera de Córdoba no suman al interior.
 
-`evolucion.py` compara las últimas 14 ediciones con la misma hora de cierre. Así cada una cuenta 24 horas distintas y ninguna nota se repite.
+`evolucion.py` compara hasta 14 ediciones con la misma hora de cierre dentro de cada etapa, separadas por el cambio del 29/12/2026 a las 22 h. Así cada una cuenta 24 horas distintas y ninguna nota se repite.
 
 ## Qué archivo toca cada cosa
 

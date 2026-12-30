@@ -1,22 +1,27 @@
-# Prueba cada cambio y publica el sitio. La publicación espera hasta que exista el secreto SINTESIS_ENLACE.
 name: Publicar Síntesis
 
 on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:           # También lo usa planilla/aviso.gs al terminar cada carga.
-  schedule:                   # Horario UTC. Córdoba tiene tres horas menos.
-    - cron: "25 13 * * *"     # 10:25, después del corte de las 10
-    - cron: "25 16 * * *"     # 13:25, por si la carga se demoró
-    - cron: "35 1 * * *"      # 22:35, después del corte de las 22
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar en Pages si SINTESIS_PUBLICAR vale si (desmarcado = solo probar)"
+        type: boolean
+        required: false
+        default: false
+  schedule:
+    - cron: "25 13 * * *"  # 10:25 de Córdoba
+    - cron: "25 16 * * *"  # 13:25
+    - cron: "35 1 * * *"   # 22:35
+    - cron: "35 3 * * *"   # 00:35, segundo intento nocturno
 
 permissions:
   contents: read
 
 jobs:
   probar:
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,27 +32,38 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests
-
-  configuracion:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    outputs:
-      lista: ${{ steps.secreto.outputs.lista }}
-    steps:
-      - id: secreto
-        env:
-          ENLACE: ${{ secrets.SINTESIS_ENLACE }}
+      - run: node tests/puente.cjs
+      - name: Comprobar permiso de publicación manual
+        if: github.event_name == 'workflow_dispatch' && inputs.publicar && vars.SINTESIS_PUBLICAR != 'si'
         run: |
-          if [ -n "$ENLACE" ]; then
-            echo "lista=si" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::Falta el secreto SINTESIS_ENLACE. El sitio se publica cuando lo cargues."
-          fi
+          echo "::error::Publicación desactivada. Revisá SINTESIS_PUBLICAR."
+          exit 1
+
+  ensayo:
+    needs: probar
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Generar y controlar sin publicar ni subir archivos
+        run: python exportar.py --preparar
+        env:
+          SINTESIS_ENLACE: ${{ secrets.SINTESIS_ENLACE }}
+          SINTESIS_CLAVE: ${{ secrets.SINTESIS_CLAVE }}
+          SINTESIS_SITIO: https://sbonacci33.github.io/govtech
 
   publicar:
-    needs: [probar, configuracion]
-    # En las tareas programadas «probar» se saltea, y eso no tiene que frenar la publicación.
-    if: ${{ !failure() && !cancelled() && needs.configuracion.outputs.lista == 'si' }}
+    needs: probar
+    if: >-
+      github.ref == 'refs/heads/main' && vars.SINTESIS_PUBLICAR == 'si' &&
+      (github.event_name == 'schedule' || github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publicar))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -69,10 +85,11 @@ jobs:
       - run: pip install -r requirements.txt
       - id: pages
         uses: actions/configure-pages@v6
-      - name: Armar el sitio
-        run: python exportar.py
+      - name: Generar y controlar antes de publicar
+        run: python exportar.py --preparar
         env:
           SINTESIS_ENLACE: ${{ secrets.SINTESIS_ENLACE }}
+          SINTESIS_CLAVE: ${{ secrets.SINTESIS_CLAVE }}
           SINTESIS_SITIO: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -80,9 +97,3 @@ jobs:
       - name: Publicar
         id: despliegue
         uses: actions/deploy-pages@v5
-
-      # Va al final: el sitio ya está publicado y GitHub manda un correo si algo quedó pendiente.
-      - name: Controlar
-        run: python exportar.py --controlar
-        env:
-          SINTESIS_ENLACE: ${{ secrets.SINTESIS_ENLACE }}

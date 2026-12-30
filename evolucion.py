@@ -5,12 +5,15 @@ distintas y ninguna nota se repite.
 """
 
 EDICIONES = 14
+CAMBIO_DE_MUESTRA = '2026-12-29 22:00'
 
 
 def recorrido(ediciones, edicion):
     """Las últimas ediciones con la misma hora de cierre, de la más vieja a la más nueva."""
     hora = edicion["corte"][11:]
-    iguales = [e for e in ediciones if e["corte"][11:] == hora and e["corte"] <= edicion["corte"]]
+    ampliada = edicion["corte"] >= CAMBIO_DE_MUESTRA
+    iguales = [e for e in ediciones if e["corte"][11:] == hora and e["corte"] <= edicion["corte"]
+               and (e["corte"] >= CAMBIO_DE_MUESTRA) == ampliada]
     return sorted(iguales, key=lambda e: e["corte"])[-EDICIONES:]
 
 
