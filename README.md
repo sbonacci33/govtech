@@ -146,6 +146,8 @@ Cada ejecución programada busca el cierre del turno en la planilla. Después de
 
 Para incluir correcciones y menciones que llegan más tarde, se compara el contenido público completo con la versión en línea (`version.txt`). Si coincide, se evita repetir el despliegue. Si no se puede verificar la versión, se publica la nueva generación validada. La publicación manual y los cambios en main no dependen de esta comparación. Los horarios de los radares se gestionan por separado.
 
+GitHub también consulta la web pública y verifica que la versión, la portada y los totales coincidan con la edición validada. Si Pages tarda en actualizarse, espera y vuelve a comprobar. Si no logra confirmar la coincidencia, la ejecución queda marcada como fallida en Actions. Este control es posterior al despliegue y no lo revierte.
+
 Después de 60 días sin actividad en un repositorio público, GitHub puede deshabilitar las ejecuciones programadas. Controlá periódicamente la fecha de la portada y Actions.
 6. Para frenar futuras publicaciones, cambiá la variable a `no` y cancelá ejecuciones de publicación pendientes. Esto no retira la edición que ya está en línea.
 

@@ -114,3 +114,25 @@ jobs:
         id: despliegue
         if: steps.cambios.outputs.publicar == 'si'
         uses: actions/deploy-pages@v5
+      - name: Verificar la portada y los totales en la web pública
+        if: steps.cambios.outcome == 'success'
+        env:
+          SITIO: ${{ steps.pages.outputs.base_url }}
+        run: |
+          base="${SITIO%/}"
+          verificar_archivo() {
+            local ruta="$1" archivo="$2"
+            curl -fsS --compressed --max-time 12 "$base/$ruta" -o "$RUNNER_TEMP/$archivo" &&
+              cmp -s "dist/$archivo" "$RUNNER_TEMP/$archivo"
+          }
+          for espera in 0 10 20 30 60; do
+            sleep "$espera"
+            if verificar_archivo version.txt version.txt &&
+                verificar_archivo datos.json datos.json &&
+                verificar_archivo "" index.html; then
+              echo "La portada y los totales en línea coinciden con la edición validada."
+              exit 0
+            fi
+          done
+          echo "::error::No se pudo confirmar que la edición validada esté visible en Pages."
+          exit 1
