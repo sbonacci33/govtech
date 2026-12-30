@@ -9,7 +9,7 @@ from menciones import desde_tabla
 PERIODOS = {"dia": 24, "semana": 168}
 DESTACADOS, LISTADOS = 5, 5
 # El informe del día es una fila más de Fichas: la primera línea es el título, la segunda la bajada
-# y las demás, los párrafos. Lo escribe la inteligencia artificial que hace el cierre.
+# y las demás, los párrafos. Se escribe a las 12 con las notas del cierre de las 10.
 INFORME = "informe_diario"
 # Las áreas de la planilla, agrupadas para leer de un vistazo de qué se habló.
 ASUNTOS = {
@@ -101,15 +101,22 @@ def trayectorias(edicion):
     return salida
 
 
-def elegir_informe(fichas, corte, notas):
-    """El informe de este cierre, solo si todas sus fuentes están entre las notas de la edición."""
-    ids = {n["id"] for n in notas}
-    for ficha in reversed(fichas):
-        if (ficha["tema"], ficha["hasta"], ficha["horas"]) != (INFORME, corte, "24"):
-            continue
+def elegir_informe(base, corte):
+    """El informe más reciente de las 24 horas previas al cierre, solo si sus fuentes son de su propia ventana.
+
+    Se escribe una vez por día, sobre el cierre de las 10. Por eso sigue en la portada después del de las 22.
+    """
+    desde = (datetime.strptime(corte, FECHA) - timedelta(hours=24)).strftime(FECHA)
+    candidatas = [f for f in base["fichas"]
+                  if f["tema"] == INFORME and f["horas"] == "24" and desde < f["hasta"] <= corte]
+    # Con el mismo cierre vale la última fila: el orden de la planilla se conserva al invertir y ordenar.
+    for ficha in sorted(reversed(candidatas), key=lambda f: f["hasta"], reverse=True):
+        inicio = (datetime.strptime(ficha["hasta"], FECHA) - timedelta(hours=24)).strftime(FECHA)
+        ids = {n["id"] for n in base["notas"] if en_ventana(n, inicio, ficha["hasta"])}
         titulo, *cuerpo = [linea.strip() for linea in ficha["texto"].splitlines() if linea.strip()]
         if cuerpo and ficha["fuentes"] <= ids:
-            return {"titulo": titulo, "bajada": cuerpo[0], "parrafos": cuerpo[1:], "fuentes": len(ficha["fuentes"])}
+            return {"titulo": titulo, "bajada": cuerpo[0], "parrafos": cuerpo[1:],
+                    "fuentes": len(ficha["fuentes"]), "hasta": ficha["hasta"]}
     return None
 
 
@@ -121,8 +128,7 @@ def preparar(tablas):
         edicion = {"dia_id": dia, **corte,
                    **{p: calcular_periodo(base, corte["corte"], p, siguiente) for p in PERIODOS}}
         siguiente = corte["corte"]
-        edicion["informe"] = elegir_informe(base["fichas"], corte["corte"],
-                                            [n for t in edicion["dia"]["temas"] for n in t["notas"]])
+        edicion["informe"] = elegir_informe(base, corte["corte"])
         if edicion["dia"]["cantidad"]:
             ediciones.append(edicion)
         else:

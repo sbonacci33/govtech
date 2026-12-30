@@ -115,7 +115,7 @@ class Conteo(ConPlanilla):
             self.hoja["Fichas"].append([hasta, 24, "informe_diario", resumen, fuentes, "revisada"])
             return self.edicion()["informe"]
         self.assertEqual(con("Título\n\nBajada\nUno\n Dos "), {
-            "titulo": "Título", "bajada": "Bajada", "parrafos": ["Uno", "Dos"], "fuentes": 1})
+            "titulo": "Título", "bajada": "Bajada", "parrafos": ["Uno", "Dos"], "fuentes": 1, "hasta": CORTE})
         self.assertEqual(self.todo["avisos"], [])
         cliente = app.create_app(self.todo).test_client()
         html = cliente.get("/").text
@@ -126,8 +126,20 @@ class Conteo(ConPlanilla):
         for informe in (con("Título\nBajada", "a|v"), con("Solo título")):
             self.assertIsNone(informe)
             self.assertIn("informe del corte", self.todo["avisos"][-1])
+        # El del día anterior ya no vale en el cierre de las 10.
         self.assertIsNone(con("Título\nBajada", hasta="2026-03-14 10:00"))
         self.assertNotIn("Escrito con inteligencia", app.create_app(self.todo).test_client().get("/").text)
+
+    def test_informe_sigue_en_la_portada_despues_del_cierre_de_la_noche(self):
+        self.hoja["Notas"].append(nota("n", "2026-03-15 20:00"))
+        self.hoja["Cortes"].append(["2026-03-15 22:00", 1, 1, "cerrado", ""])
+        self.hoja["Fichas"].append([CORTE, 24, "informe_diario", "Título\nBajada\nUno", "a", "revisada"])
+        self.edicion()
+        self.assertEqual([e["informe"]["hasta"] for e in self.todo["ediciones"][:2]], [CORTE, CORTE])
+        html = app.create_app(self.todo).test_client().get("/").text
+        self.assertIn("<h1>Título</h1>", html)
+        self.assertIn("Con las notas hasta las 10:00 h", html)
+        self.assertIn("son de un cierre posterior", html)
 
     def test_primera_oracion(self):
         for valor, esperada in (("Uno. Dos.", "Uno."), ("Habló el Dr. Paz. Después cerró.", "Habló el Dr. Paz."),

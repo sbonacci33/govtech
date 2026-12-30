@@ -57,7 +57,7 @@
       <section id="informe" class="informe">
         <h2>El día, en pocas palabras</h2>
         <div class="prosa">{% for parrafo in edicion.informe.parrafos %}<p>{{ parrafo|sin_cortes }}</p>{% endfor %}</div>
-        <p class="aclaracion">Escrito con inteligencia artificial a partir de {{ plural(edicion.informe.fuentes, "nota") }}. Las fuentes están en cada tema.</p>
+        <p class="aclaracion">Escrito con inteligencia artificial a partir de {{ plural(edicion.informe.fuentes, "nota") }}, publicadas en las 24 horas previas a las {{ edicion.informe.hasta|hora }} h del {{ edicion.informe.hasta|fecha_media }}.{% if edicion.informe.hasta != edicion.corte %} Los temas y las cifras de esta página son de un cierre posterior.{% endif %}</p>
       </section>
       {% endif %}
 
