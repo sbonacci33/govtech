@@ -32,7 +32,7 @@ en cada equipo. El código, la recova, las pruebas y la muestra se comparten por
 
 ### Qué se ve al abrir la web
 
-La portada abre con el **informe del día** si el cierre lo trae. Si no, abre con el tema de más
+La portada abre con el **informe del día**, que se escribe a las 12 h. Hasta que haya uno, abre con el tema de más
 cobertura. Al lado, cada arco es uno de los cinco temas principales y su altura es la cantidad de notas.
 Las publicaciones propias y **La semana en los medios de Córdoba** quedan en la franja
 «Para leer con más tiempo» y en Informes. Los ejemplos se identifican como tales.
@@ -150,7 +150,7 @@ GitHub también consulta la web pública y verifica que la versión, la portada 
 Después de 60 días sin actividad en un repositorio público, GitHub puede deshabilitar las ejecuciones programadas. Controlá periódicamente la fecha de la portada y Actions.
 6. Para frenar futuras publicaciones, cambiá la variable a `no` y cancelá ejecuciones de publicación pendientes. Esto no retira la edición que ya está en línea.
 
-**Publicar al terminar cada carga (opcional).** [planilla/aviso.gs](planilla/aviso.gs) es independiente de los horarios y solo funciona con la variable de publicación habilitada. Este aviso revisa cada diez minutos si hay un cierre nuevo y le pide a GitHub que publique. Va en el mismo proyecto que el puente. Creá en GitHub un token de acceso detallado, solo para este repositorio y solo con el permiso *Actions: Read and write*. Guardalo en *Configuración del proyecto → Propiedades de la secuencia de comandos* con el nombre `GITHUB_TOKEN` y ejecutá `activarAviso` una vez. Los tokens vencen: al renovarlo, reemplazá esa propiedad.
+**Publicar al terminar cada carga (opcional).** [planilla/aviso.gs](planilla/aviso.gs) es independiente de los horarios y solo funciona con la variable de publicación habilitada. Este aviso revisa cada diez minutos si hay un cierre o un informe del día nuevo y le pide a GitHub que publique. Va en el mismo proyecto que el puente. Creá en GitHub un token de acceso detallado, solo para este repositorio y solo con el permiso *Actions: Read and write*. Guardalo en *Configuración del proyecto → Propiedades de la secuencia de comandos* con el nombre `GITHUB_TOKEN` y ejecutá `activarAviso` una vez. Los tokens vencen: al renovarlo, reemplazá esa propiedad.
 
 ## Cargar un informe o una editorial
 
@@ -209,10 +209,11 @@ Es una fila más de Fichas, sin columnas ni hojas nuevas:
 
 | hasta | horas | tema_id | resumen | fuentes | estado |
 | --- | --- | --- | --- | --- | --- |
-| el cierre | 24 | `informe_diario` | título, bajada y párrafos, uno por renglón (Alt+Enter en la celda) | identificadores de las notas, separados por `\|` | revisada |
+| el cierre de las 10 | 24 | `informe_diario` | título, bajada y párrafos, uno por renglón (Alt+Enter en la celda) | identificadores de las notas, separados por `\|` | revisada |
 
-`informe_diario` no se agrega a Temas. El informe se publica solo si es del mismo cierre y todas sus
-fuentes están entre las notas de 24 horas. Si no cumple, queda un aviso y la portada abre con el tema
+`informe_diario` no se agrega a Temas. Se carga a las 12 h y queda en la portada
+hasta el cierre de las 10 h del día siguiente. Se publica solo si todas sus fuentes son notas de las
+24 horas previas a su `hasta`. Si no cumple, queda un aviso y la portada abre con el tema
 de más cobertura. Si hay más de una fila válida para el mismo cierre, vale la última.
 
 ### Regla de conteo

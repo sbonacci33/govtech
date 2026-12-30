@@ -38,13 +38,15 @@ function avisarCierreNuevo() {
   propiedades.setProperty("ULTIMO_AVISO", estado);
 }
 
-/** Cambia con cada cierre publicable y con cada archivo de menciones. */
+/** Cambia con cada cierre publicable, con cada informe del día y con cada archivo de menciones. */
 function estadoDeLaCarga() {
   const libro = SpreadsheetApp.openById(PLANILLA);
   const [titulos, ...filas] = libro.getSheetByName("Cortes").getDataRange().getDisplayValues();
   const columna = (nombre) => titulos.map((t) => t.trim().toLowerCase()).indexOf(nombre);
   const cierres = filas.filter((f) => f[columna("hasta")] && f[columna("estado")].trim().toLowerCase() !== "abierto");
   const archivos = CARPETA_MENCIONES ? archivosDeMenciones() : [];
+  const informes = libro.getSheetByName("Fichas").getDataRange().getDisplayValues()
+    .filter((f) => f.includes("informe_diario")).length;
   const ultimo = Math.max(0, ...archivos.map((a) => a.getLastUpdated().getTime()));
-  return cierres.length + "|" + (cierres.length ? cierres[cierres.length - 1][columna("hasta")] : "") + "|" + ultimo;
+  return cierres.length + "|" + (cierres.length ? cierres[cierres.length - 1][columna("hasta")] : "") + "|" + informes + "|" + ultimo;
 }

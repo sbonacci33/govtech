@@ -9,8 +9,8 @@
     <div class="tapa-texto">
       <p class="firma">
         <strong>{% if informe %}Informe del día{% else %}El tema {{ lapso }}{% endif %}</strong>
-        <span>{% if periodo == "semana" %}Semana al {{ edicion.corte|fecha_media }}{% else %}{{ edicion.corte|fecha_larga|capitalize }}{% endif %}</span>
-        <span>Edición de la {{ edicion.corte|turno }}</span>
+        <span>{% if periodo == "semana" %}Semana al {{ edicion.corte|fecha_media }}{% else %}{{ (informe.hasta if informe else edicion.corte)|fecha_larga|capitalize }}{% endif %}</span>
+        <span>{% if informe %}Con las notas hasta las {{ informe.hasta|hora }} h{% else %}Edición de la {{ edicion.corte|turno }}{% endif %}</span>
       </p>
       {% if informe %}
         <h1>{{ informe.titulo }}</h1>
