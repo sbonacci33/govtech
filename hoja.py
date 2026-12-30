@@ -117,7 +117,7 @@ def dia(valor):
     try:
         return datetime.strptime(texto(valor), "%Y-%m-%d").strftime(FECHA)
     except ValueError:
-        return fecha(valor)[:10] + " 00:00"
+        return fecha(valor)
 
 
 def en_ventana(nota, desde, hasta):
@@ -186,9 +186,8 @@ def limpiar(tablas):
 
     def nota(f):
         verificada = palabra(f["verificada"])
-        # «sin hora»: el medio informa el día de publicación, pero no la hora.
         if (palabra(f["lectura"]), palabra(f["estado"])) != ("completa", "incluida") or (
-                verificada not in {"si", "sin hora"}):
+                verificada not in {"si", "no"}):
             return
         clave, origen = texto(f["nota_id"]), texto(f["medio_id"])
         exigir(clave and texto(f["titulo"]), "falta el identificador o el título")
@@ -196,8 +195,10 @@ def limpiar(tablas):
         exigir(texto(f["tema_id"]) in temas, f"tema desconocido «{texto(f['tema_id'])}»")
         url = comprobar_url(texto(f["url"]), medios[origen]["dominio"])
         exigir(clave not in notas and url not in enlaces, f"nota repetida «{clave}»")
-        sin_hora = verificada == "sin hora"
+        # Una nota incluida con «no» tiene el día comprobado, pero el medio no informa la hora.
+        sin_hora = verificada == "no"
         publicada = dia(f["publicada"]) if sin_hora else fecha(f["publicada"])
+        exigir(not sin_hora or publicada.endswith(" 00:00"), "la hora de la nota no está verificada")
         lugar = texto(f.get("ubicacion"))
         entrada = {"id": clave, "fecha": publicada, "fecha_dia": publicada[:10], "sin_hora": sin_hora, "medio": origen,
                    "nombre_medio": medios[origen]["nombre"], "titulo": texto(f["titulo"]),

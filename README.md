@@ -198,12 +198,12 @@ url = "https://example.org/nota"
 - **Conservá los identificadores** de temas y medios. Para dejar de seguir un medio, poné `no` en `activo`: sus notas anteriores se mantienen.
 - **Puede haber más de un corte por día.** El de las 10 h usa la fecha como dirección, `/archivo/2026-12-23/`. Los demás suman la hora: `/archivo/2026-12-23-2200/`.
 
-- **Una nota sin hora se declara.** Si el medio informa el día pero no la hora, `verificada` lleva `sin hora` y `publicada`, solo la fecha.
+- **Una nota sin hora se declara.** Si el medio informa el día pero no la hora, `verificada` lleva `no` y `publicada`, solo la fecha. Si lleva `no` y una hora, la nota queda afuera con un aviso.
 - **Una reconstrucción se marca en la observación del corte.** Si empieza con «Reconstrucción», los gráficos la muestran con un arco de contorno.
 
 ### Regla de conteo
 
-Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. Una nota `sin hora` entra en una ventana solo si su día completo cae adentro: suma en los 7 días y en las menciones de 3 o más días, nunca en las 24 horas. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
+Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. Una nota sin hora entra en una ventana solo si su día completo cae adentro: suma en los 7 días y en las menciones de 3 o más días, nunca en las 24 horas. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
 
 ### Menciones políticas
 

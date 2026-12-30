@@ -64,12 +64,15 @@ class Conteo(ConPlanilla):
 
     def test_notas_sin_hora(self):
         # El corte es el 15 a las 10. El 14 completo cae en la semana; el 8 y el 15 quedan cortados.
-        self.hoja["Notas"] += [nota(c, d, verificada="Sin hora") for c, d in (
+        self.hoja["Notas"] += [nota(c, d, verificada="no") for c, d in (
             ("b", "2026-03-14"), ("c", "2026-03-14 00:00"), ("d", "2026-03-08"), ("e", "2026-03-15"))]
         edicion = self.edicion()
         self.assertEqual((edicion["dia"]["cantidad"], edicion["semana"]["cantidad"]), (1, 4))
         self.assertEqual(self.todo["avisos"], [])
         self.assertEqual(menciones.calcular(self.todo, 3, {})["total"], 4)
+        self.hoja["Notas"].append(nota("f", "2026-03-14 11:00", verificada="no"))
+        self.assertEqual(self.edicion()["semana"]["cantidad"], 4)
+        self.assertIn("la hora de la nota no está verificada", self.todo["avisos"][0])
         html = app.create_app(self.todo).test_client().get("/temas/agua/").text
         self.assertIn("14\u00a0mar, sin hora informada", html)
         self.assertNotIn("a las 00:00", html)
