@@ -1,21 +1,28 @@
 {% extends "base.html" %}
 {% from "_piezas.html" import noticia with context %}
 {% set seccion = "menciones" %}
-{% block titulo %}Menciones políticas en {{ actores.dias }} días · Síntesis{% endblock %}
+{% block titulo %}Menciones políticas en {{ "24 horas" if actores.dias == 1 else actores.dias|string + " días" }} · Síntesis{% endblock %}
 {% block contenido %}
 <div class="ancho lectura menciones">
-  <h1>Menciones políticas</h1>
-  <p class="bajada">Cuántas notas nombran a cada dirigente y qué publicaron los medios.</p>
+  <p class="rotulo">Menciones políticas</p>
+  <h1>¿Qué dirigentes aparecen más en la agenda de los medios?</h1>
+  <p class="bajada">{{ apertura }}</p>
   <nav class="ventanas" aria-label="Período de menciones">
-    {% for dias in ventanas %}<a href="{{ url_for('pagina_menciones', dias=dias) }}" {% if dias == actores.dias %}aria-current="page"{% endif %}>{{ dias }} días</a>{% endfor %}
+    {% for dias in ventanas %}<a href="{{ url_for('pagina_menciones', dias=dias) }}" {% if dias == actores.dias %}aria-current="page"{% endif %}>{{ "24 h" if dias == 1 else dias|string + " días" }}</a>{% endfor %}
   </nav>
   <p class="dato">Del {{ actores.desde|fecha_corta }} al {{ actores.hasta|fecha_media }}. Cierre del relevamiento a las {{ actores.hasta|hora }} h de Córdoba · {{ edicion.estado }}</p>
-  {% if actores.revisadas %}
-    <p>Se revisaron el título y el cuerpo de {{ actores.revisadas }} de las {{ plural(actores.total, "nota") }} del período.{% if actores.revisadas < actores.total %} En las demás solo se buscaron nombres en el título registrado, así que puede haber más menciones.{% endif %}</p>
-  {% else %}
-    <p>Coincidencias en {{ plural(actores.total, "título") }} de la agenda. Los títulos registrados pueden estar resumidos. No se revisó el cuerpo de las notas para este conteo.</p>
-  {% endif %}
-  <p class="aclaracion">Cada nota cuenta una vez por persona. La cobertura puede ser incompleta y no mide apoyo electoral.</p>
+  <div class="marco">
+    <h2>Del título al cuerpo de la nota</h2>
+    <p>Un nombre puede abrir una noticia, aparecer en la respuesta de un adversario o quedar al final de una crónica. Para saber quiénes aparecen y en qué contexto, Síntesis sigue a <a class="enlace" href="{{ url_for('metodologia') }}#menciones">diez dirigentes</a> en las noticias de la capital y el interior de Córdoba.</p>
+    {% if actores.revisadas %}
+    <p>En {{ actores.medios }} {{ "medio" if actores.medios == 1 else "medios" }} se revisaron el título y el texto de {{ actores.revisadas }} de las {{ plural(actores.total, "nota") }} del período.{% if actores.revisadas < actores.total %} En las demás solo se buscaron nombres en el título registrado. Algunas menciones pueden quedar afuera.{% endif %}</p>
+    {% else %}
+    <p>Coincidencias en {{ plural(actores.total, "título") }} de {{ plural(actores.medios, "medio") }}. En este período solo se revisaron los títulos registrados, que pueden estar resumidos.</p>
+    {% endif %}
+    <p>Cada artículo cuenta una vez por dirigente, aunque lo nombre varias veces. Una crítica y un elogio suman lo mismo. Las cifras muestran visibilidad en los <a class="enlace" href="{{ url_for('sobre') }}#medios">medios relevados</a> y no permiten inferir apoyo electoral.</p>
+  </div>
+  <h2>Quién aparece y en qué noticias</h2>
+  <p class="aclaracion">Abrí cada nombre para ver los medios y leer las notas originales.</p>
   {% for fila in actores.filas if fila.notas %}
     <details class="resto">
       <summary><span>{{ fila.nombre }}</span> <b>{{ plural(fila.notas|length, "nota") }}</b></summary>

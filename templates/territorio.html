@@ -6,12 +6,21 @@
 {% block contenido %}
 <div class="ancho cuerpo">
   <h1>Capital e interior</h1>
-  <p class="bajada">Dónde pasa lo que contaron los medios en los siete días hasta el {{ edicion.corte|fecha_media }}.</p>
+  <p class="bajada">¿Qué historias llegan a los medios desde la capital y cuáles desde el interior de Córdoba?</p>
+  <nav class="ventanas" aria-label="Período de territorio">
+    {% for dias in ventanas %}<a href="{{ url_for('pagina_territorio', dias=dias) }}" {% if dias == periodo.dias %}aria-current="page"{% endif %}>{{ dias }} días</a>{% endfor %}
+  </nav>
+  <p class="dato">Del {{ periodo.desde|fecha_media }} al {{ periodo.hasta|fecha_media }}, a las {{ periodo.hasta|hora }} h de Córdoba.</p>
+  <p class="balance">{{ plural(periodo.notas|length, "nota") }} de {{ plural(periodo.medios, "medio") }}</p>
+  {% if periodo.historial_corto and periodo.primera %}
+    <p class="aclaracion">El registro todavía no cubre los {{ periodo.dias }} días completos. La primera nota disponible es del {{ periodo.primera|fecha_media }}.</p>
+  {% endif %}
+  {% if cambio %}<p class="aclaracion">El 29 de diciembre de 2026 a las 22 h se amplió la selección de medios. Este período reúne las dos etapas.</p>{% endif %}
   {% if zonas %}
     <section class="bloque">
       <h2>Cómo se reparten las notas</h2>
       {{ reparto(zonas) }}
-      {% if zonas.sin_dato %}<p class="aclaracion">{{ plural(zonas.sin_dato, "nota") }} sin ubicación registrada.</p>{% endif %}
+      {% if zonas.sin_dato %}<p class="aclaracion">{{ plural(zonas.sin_dato, "nota") }} sin ubicación asignada en Córdoba.</p>{% endif %}
     </section>
     <section class="bloque">
       <h2>Los temas de cada lugar</h2>

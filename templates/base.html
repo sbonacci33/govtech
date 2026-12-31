@@ -45,12 +45,11 @@
         <span class="pregunta">¿Cuándo se vuelve política una conversación?</span>
       </a>
       <nav aria-label="Secciones">
-        <a href="{{ url_for('inicio') }}" {% if seccion == "agenda" %}aria-current="page"{% endif %}>Hoy</a>
+        <a href="{{ url_for('inicio') }}" {% if seccion == "hoy" %}aria-current="page"{% endif %}>Hoy</a>
+        <a href="{{ url_for('pagina_agenda') }}" {% if seccion == "agenda" %}aria-current="page"{% endif %}>Agenda</a>
         <a href="{{ url_for('pagina_menciones') }}" {% if seccion == "menciones" %}aria-current="page"{% endif %}>Menciones</a>
         <a href="{{ url_for('pagina_territorio') }}" {% if seccion == "territorio" %}aria-current="page"{% endif %}>Territorio</a>
-        <a href="{{ url_for('pagina_evolucion') }}" {% if seccion == "evolucion" %}aria-current="page"{% endif %}>Evolución</a>
         <a href="{{ url_for('indice') }}" {% if seccion == "publicaciones" %}aria-current="page"{% endif %}>Informes</a>
-        <a href="{{ url_for('archivo') }}" {% if seccion == "archivo" %}aria-current="page"{% endif %}>Archivo</a>
         <a href="{{ url_for('metodologia') }}" {% if seccion == "metodologia" %}aria-current="page"{% endif %}>Método</a>
         <a href="{{ url_for('sobre') }}" {% if seccion == "sobre" %}aria-current="page"{% endif %}>Sobre</a>
       </nav>

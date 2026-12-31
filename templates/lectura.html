@@ -5,13 +5,17 @@
 {% block tipo_og %}article{% endblock %}
 {% block contenido %}
 <article class="ancho lectura">
-  <p><a class="volver" href="{{ url_for('indice') }}">Volver a las publicaciones</a></p>
-  <p class="dato">{{ pieza.tipo }} del {{ pieza.fecha|fecha_media }}{% if pieza.muestra %} (muestra){% endif %}</p>
+  <p><a class="volver" href="{{ url_for('indice') }}">Volver a Informes</a></p>
+  <p class="rotulo">{{ pieza.tipo }}{% if pieza.muestra %} (muestra){% endif %}</p>
   <h1>{{ pieza.titulo }}</h1>
+  <p class="dato">Publicado el <time datetime="{{ pieza.fecha }}">{{ pieza.fecha|fecha_media }}</time></p>
+  {% if desde %}<p class="dato">Del {{ desde|fecha_media }} a las {{ desde|hora }} h al {{ pieza.corte|fecha_media }} a las {{ pieza.corte|hora }} h de Córdoba.</p>{% endif %}
   <p class="bajada">{{ pieza.bajada }}</p>
   {% if pieza.autor %}<p class="dato">Por {{ pieza.autor }}</p>{% endif %}
   <div class="prosa">{{ pieza.html|safe }}</div>
   {% if pieza.fuentes %}
+    {% if desde %}<p class="aclaracion">Análisis de Síntesis elaborado con asistencia de inteligencia artificial. <a class="enlace" href="{{ url_for('metodologia') }}#semanal">Cómo se hizo</a></p>{% endif %}
+    {% if archivo_semanal %}<p><a class="enlace" href="{{ url_for('edicion_semana', dia=archivo_semanal) }}">Consultar la agenda de esos siete días</a></p>{% endif %}
     <h2>Fuentes</h2>
     <ul class="noticias">
       {% for fuente in pieza.fuentes %}<li><a href="{{ fuente.url }}" target="_blank" rel="noopener"><span class="titular">{{ fuente.nombre }}</span></a></li>{% endfor %}

@@ -11,6 +11,7 @@ from time import monotonic
 
 from flask import Flask, abort, jsonify, render_template, send_from_directory
 
+import ediciones
 import evolucion
 import menciones
 import territorio
@@ -148,8 +149,11 @@ def create_app(datos_fijos=None, *, local=False):
         def ilustracion(clave):
             return send_from_directory(BASE / "instance" / "informes", clave + ".webp")
 
+    # Una sola lectura para todas las páginas de una exportación. En local se releen al refrescar.
+    catalogo = publicaciones(muestras) if datos_fijos is not None and not local else None
+
     def biblioteca():
-        piezas, avisos = publicaciones(muestras)
+        piezas, avisos = catalogo or publicaciones(muestras)
         if local:
             privadas, errores = publicaciones(False, BASE / "instance")
             for pieza in privadas:
@@ -169,7 +173,8 @@ def create_app(datos_fijos=None, *, local=False):
         piezas, avisos = biblioteca()
         for aviso in avisos:
             app.logger.warning("Publicación sin mostrar. %s", aviso)
-        return {"piezas": piezas, "sitio": os.getenv("SINTESIS_SITIO", "").rstrip("/"),
+        semanal = next((p for p in piezas if p.get("serie") == "semanal"), None)
+        return {"piezas": piezas, "semanal": semanal, "sitio": os.getenv("SINTESIS_SITIO", "").rstrip("/"),
                 "origen": origen, "muestra_local": local and muestras, "fallo": memoria.fallo}
 
     @app.after_request
@@ -198,25 +203,41 @@ def create_app(datos_fijos=None, *, local=False):
         # La revisión de los radares es más nueva que la copia local.
         return menciones.calcular(todo, dias, {**revision, **todo["revision"]})
 
-    def mostrar(dia, periodo):
+    def mostrar(dia, periodo, *, hoy=False):
         todo = datos()
         if not todo:
             return en_espera()
         edicion = next((e for e in todo["ediciones"] if dia in (None, e["dia_id"])), None)
         if not edicion:
             abort(404)
+        if hoy or (dia and periodo == "dia"):
+            edicion = {**edicion, "informe": ediciones.resumen_diario(todo, edicion)}
         vista = edicion[periodo]
+        dias = {"dia": 1, "semana": 7, "mes": 30}[periodo]
+        actores = radar_actores(todo, dias) if dia is None else None
         return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=vista,
+                               hoy=hoy, sintesis=ediciones.sinopsis(vista["temas"]) if hoy else [],
+                               apertura=menciones.apertura(actores, todo["temas"]) if hoy else "",
+                               inicio=todo["ediciones"][-1]["dia"]["desde"],
+                               primera=min(n["fecha"] for n in notas_de(vista)),
+                               cambio=vista["desde"] < evolucion.CAMBIO_DE_MUESTRA <= edicion["corte"],
                                partes=repartir(vista["temas"]), asuntos=por_asunto(vista["temas"]),
                                caminos=trayectorias(edicion),
                                zonas=territorio.comparar(notas_de(vista), vista["temas"]),
                                arcos=evolucion.notas_por_edicion(evolucion.recorrido(todo["ediciones"], edicion)),
-                               actores=radar_actores(todo) if dia is None else None,
-                               ultima=dia is None)
+                               actores=actores, ultima=dia is None)
 
     @app.get("/")
     def inicio():
+        return mostrar(None, "dia", hoy=True)
+
+    @app.get("/agenda/")
+    def pagina_agenda():
         return mostrar(None, "dia")
+
+    @app.get("/agenda/mes/")
+    def pagina_mes():
+        return mostrar(None, "mes")
 
     @app.get("/semana/")
     def semana():
@@ -243,16 +264,22 @@ def create_app(datos_fijos=None, *, local=False):
         arcos = evolucion.serie(evolucion.recorrido(ediciones, ediciones[0]), evolucion.notas_del_tema(clave))
         return render_template("tema.html", tema=encontrado, arcos=arcos)
 
-    @app.get("/territorio/")
-    def pagina_territorio():
+    @app.get("/territorio/", defaults={"dias": 7})
+    @app.get("/territorio/<int:dias>/")
+    def pagina_territorio(dias):
+        if dias not in territorio.VENTANAS:
+            abort(404)
         todo = datos()
         if not todo:
             return en_espera()
         edicion = todo["ediciones"][0]
-        notas = notas_de(edicion["semana"])
+        periodo = territorio.ventana(todo, dias)
+        notas = periodo["notas"]
         sedes = sorted({m["sede"] for m in todo["medios"]} - {"Córdoba", "Nacional"})
         return render_template("territorio.html", edicion=edicion, sedes=sedes,
-                               zonas=territorio.comparar(notas, edicion["semana"]["temas"]),
+                               periodo=periodo, ventanas=territorio.VENTANAS,
+                               cambio=periodo["desde"] < evolucion.CAMBIO_DE_MUESTRA <= edicion["corte"],
+                               zonas=territorio.comparar(notas, todo["temas"].values()),
                                lugares=territorio.lugares_del_interior(notas)[:10])
 
     @app.get("/evolucion/")
@@ -282,7 +309,8 @@ def create_app(datos_fijos=None, *, local=False):
         todo = datos()
         if not todo:
             return en_espera()
-        return render_template("menciones.html", actores=radar_actores(todo, dias),
+        actores = radar_actores(todo, dias)
+        return render_template("menciones.html", actores=actores, apertura=menciones.apertura(actores, todo["temas"]),
                                ventanas=menciones.VENTANAS, edicion=todo["ediciones"][0])
 
     @app.get("/informe-semanal/")
@@ -301,7 +329,11 @@ def create_app(datos_fijos=None, *, local=False):
     def pieza(seccion, clave):
         for entrada in biblioteca()[0]:
             if (entrada["seccion"], entrada["id"]) == (seccion, clave):
-                return render_template("lectura.html", pieza=entrada)
+                corte = entrada["corte"] if entrada.get("serie") == "semanal" else None
+                archivo = next((e["dia_id"] for e in (datos() or {}).get("ediciones", [])
+                                if e["corte"] == corte), None) if corte else None
+                return render_template("lectura.html", pieza=entrada, archivo_semanal=archivo,
+                                       desde=ediciones.periodo_semanal(corte) if corte else None)
         abort(404)
 
     @app.get("/metodologia/")

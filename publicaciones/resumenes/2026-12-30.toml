@@ -1,0 +1,20 @@
+fecha = 2026-12-31
+corte = "2026-12-30 22:00"
+titulo = "Del granizo a los reclamos, el día después del temporal"
+bajada = "Mientras la capital despejaba calles, en Río Cuarto y San Francisco la atención seguía puesta en el viento. En la discusión por el nuevo gabinete, dos nombres compartieron el primer lugar en las menciones."
+texto = """
+La mañana del miércoles empezó con la Costanera cortada y 598 reclamos en la vía pública. Por la tarde, Defensa Civil municipal ya había recibido 1.632 llamados. Ocho medios dedicaron 20 de las 79 notas del día a las consecuencias de la tormenta en Córdoba capital.
+En el sur, Puntal registró ráfagas de 70 kilómetros por hora en Río Cuarto. En el este, El Periódico siguió la alerta por vientos y tormentas en San Francisco. De las 79 noticias relevadas, 40 se ubicaron en la capital, 20 en el interior y 19 abarcaron varias zonas o toda la provincia.
+El recambio de funcionarios mantuvo en discusión el vínculo entre el municipio y la Provincia. En el conjunto de la cobertura, Daniel Passerini y Martín Llaryora aparecieron en nueve notas cada uno. El intendente llegó a cuatro títulos y el gobernador a uno.
+La investigación por la muerte del abogado Diego Britos tuvo una novedad por la tarde. La fiscalía imputó y detuvo a un policía. En la agenda de servicios, Cba24n informó que, desde el 1 de enero, Apross exigirá un código digital para retirar determinados medicamentos en farmacias.
+"""
+fuentes = [
+  "https://www.cadena3.com/noticia/radioinforme-3/fuerte-temporal-en-cordoba-598-reclamos-en-la-via-publica-y-corte-total-en-costanera_626037",
+  "https://www.cadena3.com/noticia/viva-la-radio/cordoba-continua-con-el-operativo-tras-el-temporal-mas-de-1600-reclamos-y-danos-en-la-ciudad_626226",
+  "https://www.cba24n.com.ar/cordoba/temporal-en-cordoba--cortes-de-luz--voladuras--100-arboles-caidos-y-anegaciones_a6b34cda12f7c311d85b18bfa",
+  "https://www.puntal.com.ar/rafagas/miercoles-super-ventoso-las-rafagas-alcanzan-los-70-kmh-rio-cuarto-n270843",
+  "https://el-periodico.com.ar/local/miercoles-inestable--con-alerta-por-vientos-y-tormentas-en-san-francisco_a6b3463a78e86fe809eecb1f8",
+  "https://informadoscba.com/passerini-renovo-su-gabinete-con-dos-funcionarios-de-llaryora-y-siciliano-rechazo-las-versiones-de-una-intervencion-provincial",
+  "https://eldoce.tv/actualidad/2026/12/30/imputaron-y-detuvieron-a-un-policia-por-el-crimen-del-abogado-diego-britos/",
+  "https://www.cba24n.com.ar/cordoba/el-token-de-apross-sera-obligatorio-desde-enero-para-retirar-algunos-medicamentos_a6b351bc22f7c311d85b50d46",
+]

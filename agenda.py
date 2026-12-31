@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from hoja import FECHA, en_ventana, exigir, limpiar
 from menciones import desde_tabla
 
-PERIODOS = {"dia": 24, "semana": 168}
+PERIODOS = {"dia": 24, "semana": 168, "mes": 720}
 DESTACADOS, LISTADOS = 5, 5
 # El informe del día es una fila más de Fichas: la primera línea es el título, la segunda la bajada
 # y las demás, los párrafos. Se escribe a las 12 con las notas del cierre de las 10.
@@ -126,7 +126,7 @@ def preparar(tablas):
     ediciones, siguiente = [], None
     for dia, corte in sorted(base["cortes"].items(), key=lambda c: c[1]["corte"], reverse=True):
         edicion = {"dia_id": dia, **corte,
-                   **{p: calcular_periodo(base, corte["corte"], p, siguiente) for p in PERIODOS}}
+                   **{p: calcular_periodo(base, corte["corte"], p, siguiente) for p in ("dia", "semana")}}
         siguiente = corte["corte"]
         edicion["informe"] = elegir_informe(base, corte["corte"])
         if edicion["dia"]["cantidad"]:
@@ -136,6 +136,8 @@ def preparar(tablas):
     exigir(ediciones, "No hay ningún corte con notas verificadas.")
 
     ultima = ediciones[0]
+    # Solo la pestaña Agenda necesita el mes. No multiplicar el histórico por treinta.
+    ultima["mes"] = calcular_periodo(base, ultima["corte"], "mes")
     for tema in ultima["dia"]["temas"][:DESTACADOS + LISTADOS]:
         if not tema["resumen"]:
             avisos.append(f"Fichas: falta el resumen de «{tema['id']}» en el corte del {ultima['dia_id']}.")

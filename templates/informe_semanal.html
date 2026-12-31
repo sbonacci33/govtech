@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_piezas.html" import noticia, resumen with context %}
 {% set seccion = "publicaciones" %}
-{% block titulo %}La semana en los medios de Córdoba · Síntesis{% endblock %}
+{% block titulo %}Los tres temas de los últimos siete días · Síntesis{% endblock %}
 {% block contenido %}
 <article class="ancho lectura">
   <p><a class="volver" href="{{ url_for('indice') }}">Todos los informes</a></p>
-  <p class="dato">Informe semanal · {{ edicion.estado }}</p>
-  <h1>La semana en los medios de Córdoba</h1>
+  <p class="dato">Agenda de siete días · {{ edicion.estado }}</p>
+  <h1>Los tres temas de los últimos siete días</h1>
   <p class="dato">Del {{ semana.desde|fecha_corta }} al {{ edicion.corte|fecha_media }}. Cierre del relevamiento a las {{ edicion.corte|hora }} h de Córdoba.</p>
   {% set principales = semana.temas[:3] %}
   <p class="bajada">En los siete días del relevamiento, Síntesis registró {{ plural(semana.cantidad, "nota") }} en {{ plural(semana.medios, "medio") }}.
@@ -30,6 +30,6 @@
     </details>
   {% endfor %}
   <p class="acciones"><a class="boton" href="{{ url_for('semana') }}#agenda">Toda la agenda semanal</a></p>
-  <p class="aclaracion">Este informe se arma automáticamente con cada cierre de la agenda. <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se cuentan las notas</a></p>
+  <p class="aclaracion">Este recuento se actualiza con cada cierre de la agenda. <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se cuentan las notas</a></p>
 </article>
 {% endblock %}

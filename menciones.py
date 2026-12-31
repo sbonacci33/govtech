@@ -4,13 +4,14 @@ Si un radar revisó el texto de la nota, vale esa revisión. En las demás se bu
 """
 
 import json
+from collections import Counter
 import re
 import unicodedata
 from datetime import datetime, timedelta
 
 from hoja import FECHA, en_ventana, palabra, texto
 
-VENTANAS = (3, 7, 15)
+VENTANAS = (1, 3, 7, 15)
 DIRIGENTES = ("Martín Llaryora", "Daniel Passerini", "Miguel Siciliano", "Myrian Prunotto", "Rodrigo de Loredo",
               "Gabriel Bornoroni", "Luis Juez", "Natalia de la Sota", "Manuel Calvo", "Juan Pablo Quinteros")
 # «Juez» es también un cargo y «De la Sota» nombra a otras personas y lugares. Exigen el nombre completo.
@@ -115,4 +116,35 @@ def calcular(datos, dias, revision):
               "titulares": sum(n["en_titulo"] for n in grupo)} for nombre, grupo in grupos.items()]
     filas.sort(key=lambda f: (-len(f["notas"]), -f["medios"], f["nombre"]))
     return {"filas": filas, "total": len(notas), "revisadas": revisadas,
+            "medios": len({n["medio"] for n in notas}),
             "dias": dias, "desde": desde, "hasta": hasta}
+
+
+def apertura(actores, temas):
+    """Una lectura del período que conserva los empates y separa menciones de titulares."""
+    filas = [f for f in actores["filas"] if f["notas"]]
+    if not filas:
+        return "En este período no encontramos menciones a los diez dirigentes que sigue Síntesis."
+    primero = filas[0]
+    total = len(primero["notas"])
+    iguales = [f["nombre"] for f in filas if len(f["notas"]) == total]
+    if len(iguales) > 1:
+        sujetos = ", ".join(iguales[:-1]) + " y " + iguales[-1]
+        veces = "una nota" if total == 1 else f"{total} notas"
+        return f"{sujetos} comparten el primer lugar. Cada nombre aparece en {veces} del período."
+    nombre, titulares = primero["nombre"], primero["titulares"]
+    notas = "una nota" if total == 1 else f"{total} notas"
+    medios = "un medio" if primero["medios"] == 1 else f'{primero["medios"]} medios'
+    if len(filas) == 1:
+        frase = f"De los diez dirigentes observados, solo {nombre} aparece en la cobertura. Su nombre figura en {notas} de {medios}."
+    else:
+        frase = f"{nombre} fue la figura más mencionada del grupo. Apareció en {notas} de {medios}."
+    temas_presentes = Counter(n["tema"] for n in primero["notas"])
+    tema, cantidad = temas_presentes.most_common(1)[0]
+    if cantidad > 1 and cantidad > total / 2:
+        return frase + f' De esas notas, {cantidad} trataron un mismo tema, «{temas[tema]["nombre"]}».'
+    if titulares == 0:
+        return frase + " En ninguna de ellas llegó al título."
+    if titulares == total:
+        return frase + (" Su nombre llegó al título." if total == 1 else " Su nombre llegó a todos esos títulos.")
+    return frase + f" Su nombre llegó a {titulares} de esos títulos."

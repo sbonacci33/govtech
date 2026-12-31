@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% from "_piezas.html" import tarjeta with context %}
 {% set seccion = "publicaciones" %}
-{% block titulo %}Informes y ensayos · Síntesis{% endblock %}
-{% block descripcion %}Informes y ensayos de Santiago Bonacci sobre política y medios en Córdoba.{% endblock %}
+{% block titulo %}Informes · Síntesis{% endblock %}
+{% block descripcion %}La semana en los medios y otros análisis de la conversación pública en Córdoba.{% endblock %}
 {% block contenido %}
-<div class="ancho lectura">
-  <h1>Informes y ensayos</h1>
-  <p class="bajada">Investigaciones y lecturas de Santiago Bonacci sobre medios, educación y política en Córdoba.</p>
+<div class="ancho lectura informes">
+  <h1>Informes</h1>
+  <p class="bajada">¿Qué queda de una noticia cuando deja de ser tapa? Cada domingo, Síntesis vuelve sobre los temas que marcaron la semana, las voces que se hicieron escuchar y las diferencias entre la capital y el interior.</p>
   <div class="lista">
     {% for pieza in piezas %}{{ tarjeta(pieza) }}{% endfor %}
-    {% if ediciones %}
-      <article class="tarjeta">
-        <p class="dato">Informe semanal · {{ ediciones[0].corte|fecha_media }} · {{ ediciones[0].estado }}</p>
-        <h2><a href="{{ url_for('informe_semanal') }}">La semana en los medios de Córdoba</a></h2>
-        <p>Los principales temas del período, los medios que los cubrieron y las notas originales.</p>
-      </article>
-    {% endif %}
   </div>
+  {% if ediciones %}
+  <aside class="marco">
+    <h2>La agenda hasta el {{ ediciones[0].corte|fecha_media }}</h2>
+    <p>El recuento de los últimos siete días cambia con cada cierre.</p>
+    <p><a class="enlace" href="{{ url_for('informe_semanal') }}">Ver los tres temas con más cobertura</a></p>
+  </aside>
+  {% endif %}
 </div>
 {% endblock %}

@@ -67,3 +67,21 @@ def lugares_del_interior(notas):
     """Cuenta en cuántas notas aparece cada lugar. Una nota puede nombrar más de uno."""
     return Counter(p for n in notas for p in set(partes(n["lugar"]))
                    if not es_general(p) and not es_capital(p) and not es_ajeno(p) and p.casefold() != "interior").most_common()
+
+
+VENTANAS = (3, 7, 30)
+
+
+def ventana(datos, dias):
+    """Filtra originales únicos. No suma ediciones de 24 h que se superponen."""
+    from datetime import datetime, timedelta
+    from hoja import FECHA, en_ventana  # hoja usa ubicar al cargar las notas
+
+    hasta = datos["ediciones"][0]["corte"]
+    desde = (datetime.strptime(hasta, FECHA) - timedelta(days=dias)).strftime(FECHA)
+    notas = [n for t in datos["temas"].values() for n in t["notas"] if en_ventana(n, desde, hasta)]
+    primera = min((n["fecha"] for n in notas), default=None)
+    inicio = datos["ediciones"][-1]["dia"]["desde"]
+    return {"dias": dias, "desde": desde, "hasta": hasta, "notas": notas,
+            "primera": primera, "historial_corto": desde < inicio,
+            "medios": len({n["medio"] for n in notas})}

@@ -1,0 +1,86 @@
+serie = "semanal"
+fecha = 2026-12-31
+corte = "2026-12-30 22:00"
+titulo = "Dos nombres, 24 títulos cada uno y dos formas de estar en la agenda"
+bajada = "Llaryora y Siciliano empataron en los títulos de los medios cordobeses. Al incluir el cuerpo de los artículos, el gobernador figura en casi el doble de notas que el nuevo secretario municipal. El cambio de gabinete en la Capital permite entender por qué."
+texto = """
+El martes 29 de diciembre, a las 19.40, El Doce publicó una nota sobre la llegada de Miguel Siciliano al gabinete de Daniel Passerini. Ocho minutos después, Cba24n publicó los cuestionamientos de la concejala Graciela Villata. A las 21.27, el título de El Doce ya incluía una palabra que el flamante secretario de Coordinación había salido a discutir en televisión. La palabra era «intervención».
+
+En menos de dos horas, la pregunta sobre quién entraba a la Municipalidad había dado paso a otra. ¿Cuánto poder iba a tener el gobernador en las decisiones del intendente?
+
+## Cómo viajó una palabra
+
+Villata interpretó los cambios como una intervención del gobierno provincial. Siciliano rechazó esa lectura en Telenoche. Al día siguiente, Informados CBA reunió en un título la llegada de dos funcionarios de Martín Llaryora y la negativa de Siciliano. Para entonces, hasta la desmentida servía para contar la noticia en los términos que había planteado la oposición.
+
+Esa secuencia permite seguir la circulación de una interpretación. Para determinar quién toma las decisiones en el municipio haría falta otra evidencia. Una pista será observar qué áreas quedan a cargo de los próximos anuncios, quiénes los firman y quiénes salen a explicarlos.
+
+## Lo que se pierde al leer solo los títulos
+
+En los siete días relevados, Martín Llaryora apareció en 70 notas de 18 medios. Miguel Siciliano, en 36 de 12. La distancia desaparece cuando miramos los títulos. Los dos llegaron a 24. Daniel Passerini quedó a un título de ambos, con 23 en un total de 41 artículos.
+
+El dato que explica buena parte del contraste está en los temas. De las 36 notas que nombraron a Siciliano, 35 pertenecen al grupo que reúne los movimientos políticos de cara a 2027. En el caso de Passerini fueron 35 de 41. El gobernador apareció en 40 artículos de ese mismo grupo y en otros 30 sobre asuntos tan distintos como la reforma electoral y un operativo antidrogas en Piquillín.
+
+Incluso dentro de la discusión política hubo diferencias. En ese grupo de noticias, Siciliano llegó a 23 títulos, Passerini a 20 y Llaryora a 9. El gobernador era una referencia recurrente dentro de los textos. Los nombres que más se leían antes de abrirlos eran los del intendente y su nuevo secretario.
+
+## La noche en que cambió la pregunta
+
+Los movimientos políticos hacia 2027 reunieron 47 notas de 13 medios en cuatro días. Fue el tema más cubierto de la semana. En las últimas 24 horas, en cambio, una de cada cuatro noticias trató sobre el temporal que golpeó a la capital. Fueron 20 de 79, repartidas entre ocho medios.
+
+En la cobertura de Cadena 3 se puede seguir ese cambio de escala. Por la mañana, la noticia era el corte de la Costanera y los 598 reclamos en la vía pública. Por la tarde, Defensa Civil municipal ya contabilizaba 1.632 llamados. La atención sobre el municipio pasó de los nombres que iban a ocupar los despachos a la capacidad de respuesta en la calle.
+
+## Muchas localidades, menos concentración
+
+El interior sumó 214 notas y la capital, 156. Otras 183 abarcaron varias zonas o el conjunto de la provincia. En la capital bastaron dos temas para reunir 61 artículos, entre la discusión política y el temporal. En el interior, ninguno pasó de diez.
+
+En San Francisco, El Periódico cubrió la alerta por vientos y tormentas. En Río Cuarto, Puntal registró ráfagas de 70 kilómetros por hora. El mismo medio encontró un vínculo local con el operativo de Piquillín al destacar que entre los policías condecorados había un riocuartense. El lugar desde donde se cuenta una historia también cambia a quién se elige nombrar.
+
+## Qué mirar la próxima semana
+
+Una hipótesis es que los cambios de gabinete vuelvan a los medios a través de la respuesta al temporal. Para ponerla a prueba habrá que ver si las próximas crónicas sobre reparaciones y servicios identifican a las nuevas autoridades, les piden explicaciones o les atribuyen decisiones. Si el seguimiento sigue concentrado en los equipos de emergencia, las dos historias habrán recorrido caminos distintos.
+
+## Alcance de esta edición inaugural
+
+Síntesis reunió 553 notas de 20 medios. En 493 revisó el título y el cuerpo para contar menciones. En las otras 60 solo pudo contar nombres en los títulos registrados. Hay 32 notas con fecha y sin hora que entran en la semana por corresponder a días completos. Cada artículo cuenta una vez por dirigente. Estas cifras miden visibilidad en la cobertura y no permiten inferir preferencias electorales.
+
+La lista de medios pasó de 9 a 20 el 29 de diciembre a las 22 h. El último cierre fue parcial, con 13 de los 20 medios revisados. Esa diferencia impide atribuir una variación del volumen de noticias únicamente a un cambio de interés de las redacciones.
+"""
+
+[[fuentes]]
+nombre = "El Doce · La asunción de los nuevos funcionarios del gabinete municipal"
+url = "https://eldoce.tv/politica/2026/12/29/miguel-siciliano-asumio-en-la-municipalidad-de-cordoba-los-cambios-en-el-gabinete-de-passerini/"
+
+[[fuentes]]
+nombre = "Cba24n · La lectura de la concejala Graciela Villata sobre los cambios"
+url = "https://www.cba24n.com.ar/cordoba/graciela-villata-cuestiono-los-cambios-en-el-gabinete-de-daniel-passerini_a6b343847cd83240d5073dd49"
+
+[[fuentes]]
+nombre = "El Doce · La respuesta de Miguel Siciliano en Telenoche"
+url = "https://eldoce.tv/politica/2026/12/29/siciliano-nego-una-intervencion-de-llaryora-en-la-gestion-de-passerini-y-advirtio-por-la-crisis-decidimos-hacernos-cargo/"
+
+[[fuentes]]
+nombre = "Informados CBA · El nuevo gabinete y el vínculo con la Provincia"
+url = "https://informadoscba.com/passerini-renovo-su-gabinete-con-dos-funcionarios-de-llaryora-y-siciliano-rechazo-las-versiones-de-una-intervencion-provincial"
+
+[[fuentes]]
+nombre = "Cba24n · Cortes de luz y calles anegadas tras el temporal"
+url = "https://www.cba24n.com.ar/cordoba/temporal-en-cordoba--cortes-de-luz--voladuras--100-arboles-caidos-y-anegaciones_a6b34cda12f7c311d85b18bfa"
+
+[[fuentes]]
+nombre = "Cadena 3 · El corte de la Costanera y los primeros 598 reclamos"
+url = "https://www.cadena3.com/noticia/radioinforme-3/fuerte-temporal-en-cordoba-598-reclamos-en-la-via-publica-y-corte-total-en-costanera_626037"
+
+[[fuentes]]
+nombre = "Cadena 3 · Los pedidos de asistencia al avanzar la tarde"
+url = "https://www.cadena3.com/noticia/viva-la-radio/cordoba-continua-con-el-operativo-tras-el-temporal-mas-de-1600-reclamos-y-danos-en-la-ciudad_626226"
+
+[[fuentes]]
+nombre = "El Periódico · La alerta por vientos en San Francisco"
+url = "https://el-periodico.com.ar/local/miercoles-inestable--con-alerta-por-vientos-y-tormentas-en-san-francisco_a6b3463a78e86fe809eecb1f8"
+
+[[fuentes]]
+nombre = "Puntal · Las ráfagas en Río Cuarto"
+url = "https://www.puntal.com.ar/rafagas/miercoles-super-ventoso-las-rafagas-alcanzan-los-70-kmh-rio-cuarto-n270843"
+
+[[fuentes]]
+nombre = "Puntal · El operativo de Piquillín visto desde Río Cuarto"
+url = "https://www.puntal.com.ar/llaryora/llaryora-condecoro-los-60-policias-que-participaron-del-historico-operativo-antidrogas-piquillin-ellos-el-riocuartense-n270725"

@@ -11,7 +11,7 @@ Relevamiento diario  →  Planilla de Google  →  Puente de lectura  →  GitHu
   (ya existe)             (queda intacta)       (planilla/puente.gs)   (cuatro intentos por turno)
 ```
 
-El sitio no llama a servicios de IA ni usa servidor propio. Los textos hechos con IA llegan escritos en la planilla. El programa lee la planilla, cuenta y publica páginas. Si un día falta la planilla o viene con errores, queda en línea la última versión buena.
+El sitio no llama a servicios de IA ni usa servidor propio. Las fichas de temas llegan de la planilla. El resumen de Hoy y los informes semanales tienen su propia edición en `publicaciones/`. El programa lee la planilla, cuenta y publica páginas. Si un día falta la planilla o viene con errores, queda en línea la última versión buena.
 
 ## Usar el radar en la computadora
 
@@ -32,13 +32,14 @@ en cada equipo. El código, la recova, las pruebas y la muestra se comparten por
 
 ### Qué se ve al abrir la web
 
-La portada abre con el **informe del día**, que se escribe a las 12 h. Hasta que haya uno, abre con el tema de más
-cobertura. Al lado, cada arco es uno de los cinco temas principales y su altura es la cantidad de notas.
-Las publicaciones propias y **La semana en los medios de Córdoba** quedan en la franja
-«Para leer con más tiempo» y en Informes. Los ejemplos se identifican como tales.
+**Hoy** resume las últimas 24 horas del último cierre. Las noticias, las menciones y el reparto territorial
+usan la misma ventana. Los módulos que se sumen a la portada deben seguir ese criterio. La recova muestra
+los cinco temas de mayor cobertura. La última entrega de **La semana en los medios** se destaca por separado
+con su fecha y permanece en Informes. Los ejemplos se identifican como tales.
 Debajo de Agenda actual se indica la fecha del relevamiento. El enlace al estado de
 cobertura lleva a la hora exacta de cierre, en el apartado de alcance.
-El selector de 24 horas o 7 días cambia la agenda. El archivo conserva el corte elegido.
+**Agenda** tiene vistas de día (24 h), semana (7 días) y mes (30 días). **Territorio** compara 3, 7 y 30 días.
+Cada ventana cuenta las notas originales una vez. El archivo de cierres y los gráficos históricos se consultan desde Método.
 
 Si la página se ve distinta después de actualizar, detené Flask con Ctrl+C y verificá
 la carpeta con `git rev-parse --show-toplevel` y la versión con `git log -1 --oneline`.
@@ -203,22 +204,39 @@ url = "https://example.org/nota"
 - **Una nota sin hora se declara.** Si el medio informa el día pero no la hora, `verificada` lleva `no` y `publicada`, solo la fecha. Si lleva `no` y una hora, la nota queda afuera con un aviso.
 - **Una reconstrucción se marca en la observación del corte.** Si empieza con «Reconstrucción», los gráficos la muestran con un arco de contorno.
 
-### El informe del día
+### Ediciones de Hoy e Informes
 
-Es una fila más de Fichas, sin columnas ni hojas nuevas:
+Las tareas editoriales de ChatGPT leen los cortes ya verificados, consultan las fuentes originales y agregan
+solo el texto público a main. Cada alta dispara el flujo habitual de pruebas y publicación. Los horarios son de Córdoba.
+No se guardan en el repositorio las planillas, el acceso a los radares ni las notas internas.
+
+- Al mediodía, el resumen de las últimas 24 horas va en `publicaciones/resumenes/AAAA-MM-DD.toml` con el día del
+  cierre de las 10 h. Incluye `fecha` de publicación, `corte` con hora, `titulo`, `bajada`, `texto` (un párrafo por línea)
+  y `fuentes` (lista de URL exactas de las notas de esa edición). Solo aparece en el cierre al que pertenece.
+  Si falta o alguna fuente no corresponde, se usa la ficha válida o las síntesis temáticas de la nueva ventana.
+- Los domingos a la mañana, el informe se agrega a `publicaciones/informes/semana-AAAA-MM-DD.toml` con la fecha
+  de publicación. Usa el formato de informes, `serie = "semanal"`, `corte` del sábado a las 22 h y fuentes públicas.
+  El cuerpo lleva subtítulos Markdown y los enlaces van en `[[fuentes]]`. La entrega inicial del 31/12/2026
+  es excepcional y usa el cierre del miércoles 30. Cada edición conserva su URL. El recuento móvil de
+  `/informe-semanal/` se calcula aparte.
+- Antes de crear una edición, revisar si ya existe. No sobrescribir una edición anterior. Comprobar el resultado
+  de Pages y la fecha visible. No duplicar tareas de relevamiento, cortes ni fichas.
+
+### Alternativa de resumen en la planilla
+
+Si ya existe una fila revisada de Fichas, se puede aprovechar sin columnas ni hojas nuevas:
 
 | hasta | horas | tema_id | resumen | fuentes | estado |
 | --- | --- | --- | --- | --- | --- |
 | el cierre de las 10 | 24 | `informe_diario` | título, bajada y párrafos, uno por renglón (Alt+Enter en la celda) | identificadores de las notas, separados por `\|` | revisada |
 
-`informe_diario` no se agrega a Temas. Se carga a las 12 h y queda en la portada
-hasta el cierre de las 10 h del día siguiente. Se publica solo si todas sus fuentes son notas de las
+`informe_diario` no se agrega a Temas. Si la ficha es de un cierre previo del mismo día, se aclara la diferencia. Se publica solo si todas sus fuentes son notas de las
 24 horas previas a su `hasta`. Si no cumple, queda un aviso y la portada abre con el tema
 de más cobertura. Si hay más de una fila válida para el mismo cierre, vale la última.
 
 ### Regla de conteo
 
-Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. La ventana de 24 horas o 7 días termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. Una nota sin hora entra en una ventana solo si su día completo cae adentro: suma en los 7 días y en las menciones de 3 o más días, nunca en las 24 horas. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
+Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. Cada ventana termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. Una nota sin hora entra en una ventana solo si su día completo cae adentro: suma en los 7 días y en las menciones de 3 o más días, nunca en las 24 horas. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
 
 ### Menciones políticas
 

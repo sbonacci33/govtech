@@ -25,9 +25,9 @@
 
   <h2 id="cierres">Los cierres y las ventanas de tiempo</h2>
   <div class="parrafos">
-    <p>Los cierres habituales son a las 10 h y a las 22 h. Desde esa hora contamos hacia atrás: 24 horas para la vista del día y 7 días para la de la semana.</p>
+    <p>Los cierres habituales son a las 10 h y a las 22 h. En Hoy contamos las 24 horas anteriores al último cierre. En Agenda podés elegir un día, una semana o un mes de 30 días, siempre hacia atrás desde el mismo cierre.</p>
     <p>Cada edición reúne las notas cargadas hasta el cierre siguiente y después queda fija. Las que se recuperan más tarde se suman a la página de su tema y a las ediciones posteriores que abarquen su fecha.</p>
-    <p>Algunos medios informan el día de publicación, pero no la hora. Esas notas entran en la vista de la semana cuando su día quedó completo dentro de los siete días. No entran en la de 24 horas.</p>
+    <p>Algunos medios informan el día de publicación, pero no la hora. Esas notas entran en los períodos de varios días cuando su fecha completa queda dentro del intervalo. No entran en la de 24 horas.</p>
     <p>Un cierre dice «Cobertura parcial» cuando algún medio, sección o nota no se pudo revisar.</p>
   </div>
 
@@ -38,9 +38,16 @@
     <p>La portada agrupa las áreas en seis asuntos, para ver de un vistazo de qué se habló. El dibujo de siete arcos muestra en qué días tuvo notas cada tema. «Tema nuevo» quiere decir que no registramos notas en los seis días anteriores. Un tema puede figurar como nuevo porque se sumó un medio que ya lo seguía.</p>
   </div>
 
-  <h2 id="informe-del-dia">El informe del día</h2>
+  <h2 id="informe-del-dia">El resumen de Hoy</h2>
   <div class="parrafos">
-    <p>Es un texto breve escrito con inteligencia artificial, una vez por día, a las 12 h. Usa las notas de las 24 horas previas al cierre de las 10 h y se publica solo si todas sus fuentes son de esa ventana. Sigue en la portada después del cierre de las 22 h, con su propia fecha. Si todavía no hay uno del día, la portada abre con el tema de más cobertura.</p>
+    <p>Al mediodía volvemos sobre las noticias de las 24 horas previas al cierre de la mañana. Todas las fuentes del resumen tienen que pertenecer a esa edición. La fecha bajo el título indica cuándo se publicó el texto. Al pie se aclara hasta qué hora se leyeron noticias.</p>
+    <p>El resumen escrito queda en su edición. Al cambiar el cierre, la portada reúne las síntesis de los temas principales, las menciones y los lugares de las nuevas 24 horas. Si se usa una ficha del mismo día con otro horario, avisamos la diferencia.</p>
+  </div>
+
+  <h2 id="semanal">La semana en los medios</h2>
+  <div class="parrafos">
+    <p>Los domingos por la mañana analizamos los siete días que terminan el sábado a las 22 h. Seguimos los temas que se sostuvieron, comparamos cómo los contaron distintos medios y observamos qué dirigentes y lugares aparecen. Cuando cambia la lista de medios o falta información, explicamos qué comparaciones se pueden hacer.</p>
+    <p>Cada informe conserva su fecha, el período observado y las fuentes. La primera entrega, publicada el 31 de diciembre de 2026, cierra excepcionalmente el miércoles 30 a las 22 h. El recuento de los últimos siete días se actualiza por separado con cada cierre.</p>
   </div>
 
   <h2 id="menciones">Las menciones políticas</h2>
@@ -52,18 +59,19 @@
 
   <h2 id="territorio">Capital e interior</h2>
   <div class="parrafos">
-    <p>Cada nota va a la capital, al interior o a un tercer grupo, el de las que hablan de toda la provincia o de varios lugares a la vez. Las que ocurren fuera de Córdoba no se cuentan como interior.</p>
+    <p>Podés elegir 3, 7 o 30 días. Contamos cada nota una sola vez, aunque aparezca en varios cierres. Cada nota va a la capital, al interior o a un tercer grupo, el de las que hablan de toda la provincia o de varios lugares a la vez. Las que ocurren fuera de Córdoba no se cuentan como interior.</p>
   </div>
 
-  <h2 id="evolucion">La evolución</h2>
+  <h2 id="evolucion">Cómo comparar distintos días</h2>
   <div class="parrafos">
     <p>Los gráficos comparan hasta 14 ediciones con la misma hora de cierre. Así cada una cuenta 24 horas distintas y ninguna nota se repite. Un arco de contorno marca las ediciones reconstruidas después, con archivos de los medios.</p>
+    <p><a class="enlace" href="{{ url_for('pagina_evolucion') }}">Comparar coberturas</a> · <a class="enlace" href="{{ url_for('archivo') }}">Consultar ediciones anteriores</a></p>
   </div>
 
   <h2 id="quienes">Quién hace cada cosa</h2>
   <div class="parrafos">
-    <p>Santiago Bonacci define los criterios, las prioridades y qué se publica. También firma los informes y las editoriales.</p>
-    <p>El relevamiento, la clasificación y los resúmenes se hacen con asistencia de inteligencia artificial. Puede haber errores, y por eso cada título enlaza a la noticia original.</p>
+    <p>Santiago Bonacci define los criterios, las prioridades y qué se publica. Los textos de autor llevan su firma.</p>
+    <p>El relevamiento, la clasificación, el resumen diario y el informe semanal se hacen con asistencia de inteligencia artificial. Puede haber errores, y por eso cada título enlaza a la noticia original.</p>
     <p>El conteo y el orden de los temas los hace un programa con reglas fijas, sin inteligencia artificial.</p>
   </div>
 
@@ -82,7 +90,7 @@
   <div class="parrafos">
     <p>Las menciones pasan a contar el título y el cuerpo de las notas revisadas. Antes miraban solo el título.</p>
     <p>Las notas sin hora empiezan a contar en la vista de la semana.</p>
-    <p>Desde el cierre de las 22 h se amplió la lista de medios. Cada edición indica cuántos se revisaron del total previsto. Los gráficos de evolución separan las dos etapas. Las ventanas de varios días que atraviesan el cambio reúnen coberturas de ambas etapas.</p>
+    <p>Desde el cierre de las 22 h se amplió la lista de 9 a 20 medios. Cada edición indica cuántos se revisaron del total previsto. Los gráficos de evolución separan las dos etapas. Las ventanas de varios días que atraviesan el cambio reúnen coberturas de ambas etapas.</p>
   </div>
 </div>
 {% endblock %}
