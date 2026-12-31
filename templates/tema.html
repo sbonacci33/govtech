@@ -5,7 +5,7 @@
 {% block descripcion %}{% if tema.resumen %}{{ tema.resumen.texto }}{% else %}Las notas de los medios de Córdoba sobre {{ tema.nombre }}.{% endif %}{% endblock %}
 {% block contenido %}
 <article class="ancho lectura">
-  <p><a class="volver" href="{{ url_for('inicio') }}">Volver a la agenda</a></p>
+  <p><a class="volver" href="{{ url_for('pagina_agenda') }}">Volver a la agenda</a></p>
   <h1>{{ tema.nombre }}</h1>
   <p class="dato">{% if tema.area %}{{ tema.area }}. {% endif %}{{ plural(tema.notas|length, "nota") }} de {{ plural(tema.medios, "medio") }}
     {%- set primera, ultima = tema.notas[-1].fecha|fecha_corta, tema.notas[0].fecha|fecha_corta %}

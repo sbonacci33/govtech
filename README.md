@@ -206,11 +206,11 @@ url = "https://example.org/nota"
 
 ### Ediciones de Hoy e Informes
 
-Las tareas editoriales de ChatGPT leen los cortes ya verificados, consultan las fuentes originales y agregan
+La tarea del radar de la mañana (10:05) usa los cortes verificados y las fuentes originales. Al finalizar agrega
 solo el texto público a main. Cada alta dispara el flujo habitual de pruebas y publicación. Los horarios son de Córdoba.
 No se guardan en el repositorio las planillas, el acceso a los radares ni las notas internas.
 
-- Al mediodía, el resumen de las últimas 24 horas va en `publicaciones/resumenes/AAAA-MM-DD.toml` con el día del
+- Después del relevamiento de la mañana, el resumen de las últimas 24 horas va en `publicaciones/resumenes/AAAA-MM-DD.toml` con el día del
   cierre de las 10 h. Incluye `fecha` de publicación, `corte` con hora, `titulo`, `bajada`, `texto` (un párrafo por línea)
   y `fuentes` (lista de URL exactas de las notas de esa edición). Solo aparece en el cierre al que pertenece.
   Si falta o alguna fuente no corresponde, se usa la ficha válida o las síntesis temáticas de la nueva ventana.
@@ -236,12 +236,12 @@ de más cobertura. Si hay más de una fila válida para el mismo cierre, vale la
 
 ### Regla de conteo
 
-Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. Cada ventana termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. Una nota sin hora entra en una ventana solo si su día completo cae adentro: suma en los 7 días y en las menciones de 3 o más días, nunca en las 24 horas. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
+Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. Cada ventana termina justo antes del cierre. Una edición queda fija con el corte siguiente: las notas con una hora de `cargada` igual o posterior a ese corte solo entran en las páginas de tema y en las ediciones posteriores que abarquen su fecha. Las notas sin ese dato se cuentan siempre. Una nota sin hora entra en una ventana solo si su día completo cae adentro: suma en las ventanas de 3 o más días, nunca en las 24 horas. El orden es por cantidad de notas, después por cantidad de medios y por último por la nota más reciente.
 
 ### Menciones políticas
 
 La portada muestra cinco dirigentes y los empates de la quinta posición. En
-`/menciones/` se pueden elegir 3, 7 o 15 días hasta el último cierre, con las notas
+`/menciones/` se pueden elegir 24 horas o 3, 7 y 15 días hasta el último cierre, con las notas
 originales enlazadas. Una nota cuenta una vez por dirigente.
 
 El puente entrega la revisión de título y texto que los radares guardan en Drive. Si dos

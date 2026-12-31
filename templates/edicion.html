@@ -46,7 +46,9 @@
       <h2 id="titulo-agenda">{{ "Agenda actual · Últimas 24 horas" if hoy else "Agenda actual" if ultima else "Archivo de la agenda" }}</h2>
       {% if hoy %}
         <a class="enlace" href="{{ url_for('pagina_agenda') }}">Ver la agenda completa</a>
-      {% elif not ultima %}
+      {% elif ultima %}
+        <a class="enlace" href="#asuntos">Ver todos los temas por asunto</a>
+      {% else %}
         <nav class="intervalos" aria-label="Período de agenda">
           <a href="{{ url_for('edicion_dia', dia=edicion.dia_id) }}" {% if periodo == "dia" %}aria-current="page"{% endif %}>24 horas</a>
           <a href="{{ url_for('edicion_semana', dia=edicion.dia_id) }}" {% if periodo == "semana" %}aria-current="page"{% endif %}>7 días</a>
@@ -200,9 +202,9 @@
   </div>
 
   {% if not hoy %}
-  <section class="bloque">
+  <section class="bloque" id="asuntos">
     <h2>¿De qué se habló?</h2>
-    <p class="aclaracion">Todos los temas de {{ lapso }}, agrupados por asunto. Abrí un grupo para ver qué contiene.</p>
+    <p class="aclaracion">Todos los temas de {{ lapso }}, agrupados por asunto. {% if ultima %}Abrí un grupo y elegí un tema para leer las notas de ese período.{% else %}Elegí un tema para ver su historial.{% endif %}</p>
     <div class="asuntos">
       {% for a in asuntos %}
         <details>
@@ -211,9 +213,19 @@
             <span class="riel"><i style="width:{{ (100 * a.cantidad / asuntos[0].cantidad)|round(1) }}%"></i></span>
             <span class="recuento">{{ plural(a.cantidad, "nota") }} · {{ a.porcentaje }} %</span>
           </summary>
-          <ul class="compacta">
-            {% for t in a.temas %}<li><a href="{{ url_for('tema', clave=t.id) }}">{{ t.nombre }} <span>{{ plural(t.notas|length, "nota") }}</span></a></li>{% endfor %}
-          </ul>
+          {% if ultima %}
+            {% for t in a.temas %}
+            <details class="tema-periodo">
+              <summary><span>{{ t.nombre }}</span><span class="recuento">{{ plural(t.notas|length, "nota") }}</span></summary>
+              <ul class="noticias">{% for n in t.notas %}{{ noticia(n) }}{% endfor %}</ul>
+              <p><a class="enlace" href="{{ url_for('tema', clave=t.id) }}">Historial completo del tema</a></p>
+            </details>
+            {% endfor %}
+          {% else %}
+            <ul class="compacta">
+              {% for t in a.temas %}<li><a href="{{ url_for('tema', clave=t.id) }}">{{ t.nombre }} <span>{{ plural(t.notas|length, "nota") }}</span></a></li>{% endfor %}
+            </ul>
+          {% endif %}
         </details>
       {% endfor %}
     </div>

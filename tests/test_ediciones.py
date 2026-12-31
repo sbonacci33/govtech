@@ -69,6 +69,12 @@ class Periodos(TestCase):
         self.assertIn("3 notas de 1 medio", self.cliente.get("/territorio/3/").text)
         self.assertIn("30 días completos", self.cliente.get("/territorio/30/").text)
 
+    def test_cada_asunto_abre_las_fuentes_de_la_ventana_elegida(self):
+        for ruta, cantidad in (("/agenda/", 1), ("/semana/", 4), ("/agenda/mes/", 5)):
+            agrupadas = self.cliente.get(ruta).text.split('id="asuntos">')[1].split("</section>")[0]
+            self.assertEqual(agrupadas.count('href="https://example.org/'), cantidad)
+            self.assertNotIn("https://example.org/fuera", agrupadas)
+
     def test_apertura_con_empate(self):
         actores = menciones.calcular(self.datos, 3, {})
         lectura = menciones.apertura(actores, self.datos["temas"])
