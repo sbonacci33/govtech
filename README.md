@@ -33,13 +33,13 @@ en cada equipo. El código, la recova, las pruebas y la muestra se comparten por
 ### Qué se ve al abrir la web
 
 **Hoy** resume las últimas 24 horas del último cierre. Las noticias, las menciones y el reparto territorial
-usan la misma ventana. Los módulos que se sumen a la portada deben seguir ese criterio. La recova muestra
-los cinco temas de mayor cobertura. La última entrega de **La semana en los medios** se destaca por separado
+usan la misma ventana. Los módulos que se sumen a la portada deben seguir ese criterio. La tapa dibuja
+los cinco temas de mayor cobertura con cinco formas, que se repiten junto a cada tema de la lista. La última entrega de **La semana en los medios** se destaca por separado
 con su fecha y permanece en Informes. Los ejemplos se identifican como tales.
-Debajo de Agenda actual se indica la fecha del relevamiento. El enlace al estado de
+Debajo de la tapa se indica la fecha del relevamiento. El enlace al estado de
 cobertura lleva a la hora exacta de cierre, en el apartado de alcance.
-**Agenda** tiene vistas de día (24 h), semana (7 días) y mes (30 días). **Territorio** compara 3, 7 y 30 días.
-Cada ventana cuenta las notas originales una vez. El archivo de cierres y los gráficos históricos se consultan desde Método.
+**Temas** tiene vistas de 24 horas, 7 días y 30 días. **Territorio** compara 3, 7 y 30 días.
+Cada ventana cuenta las notas originales una vez. El archivo de cierres y los gráficos históricos se consultan desde el pie de la página.
 
 Si la página se ve distinta después de actualizar, detené Flask con Ctrl+C y verificá
 la carpeta con `git rev-parse --show-toplevel` y la versión con `git log -1 --oneline`.
@@ -275,7 +275,8 @@ notas que el puente no traiga. Ejemplo de formato:
 | Para cambiar | Archivo |
 | --- | --- |
 | Tapa de la portada | [templates/_tapa.html](templates/_tapa.html) |
-| Portada y ediciones anteriores | [templates/edicion.html](templates/edicion.html) |
+| Hoy | [templates/hoy.html](templates/hoy.html) |
+| Temas y ediciones anteriores | [templates/edicion.html](templates/edicion.html) |
 | Menú y pie | [templates/base.html](templates/base.html) |
 | Páginas de territorio y evolución | [templates/territorio.html](templates/territorio.html) y [templates/evolucion.html](templates/evolucion.html) |
 | Gráficos y piezas que se repiten | [templates/_piezas.html](templates/_piezas.html) |
@@ -291,9 +292,11 @@ notas que el puente no traiga. Ejemplo de formato:
 
 ## Diseño
 
-La página toma la recova del Cabildo de Córdoba: cada arco es una edición y su altura es la cantidad de notas. El verde viene de las sierras, el rosa del lapacho en flor y el fondo de las paredes blanqueadas. Los colores principales evitan los que suelen asociarse con un partido. Se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
+La página sigue la tradición de la Bauhaus: formas simples, colores primarios, líneas gruesas y letras geométricas. Los gráficos por edición conservan la recova del Cabildo de Córdoba: cada arco es una edición y su altura es la cantidad de notas. El rojo señala la capital y el período que se está mirando; el azul, el interior y los enlaces. El rojo, el azul y el amarillo aparecen siempre juntos para que ninguno se lea como el color de un partido. Se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
 
-Las tipografías son Archivo y Manuale, de la fundidora argentina Omnibus-Type. Se distribuyen con sus licencias en [static/fonts](static/fonts).
+La dirección de `estilos.css` cambia cuando cambia su contenido. Así el navegador siempre usa los estilos de la versión publicada.
+
+Las tipografías son Jost, geométrica, para los títulos, y Archivo, de la fundidora argentina Omnibus-Type, para leer. Se distribuyen con sus licencias en [static/fonts](static/fonts).
 
 ### Informes solo para la computadora
 

@@ -1,36 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420">
-  <title>Conversaciones sobre Córdoba</title>
-  <defs>
-    <pattern id="rayas" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
-      <path d="M0 0V8" stroke="#fff1c8" stroke-width="3"/>
-    </pattern>
-    <pattern id="ventanas" width="20" height="22" patternUnits="userSpaceOnUse">
-      <rect width="10" height="14" fill="#e4a639"/>
-    </pattern>
-    <pattern id="arcos" width="100" height="116" patternUnits="userSpaceOnUse" y="304">
-      <path d="M0 116V0H100V116H86V57a36 36 0 0 0-72 0V116Z" fill="#fff0c7"/>
-    </pattern>
-    <filter id="papel">
-      <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>
-  </defs>
-  <path fill="#f0b340" d="M0 0H600V420H0z"/>
-  <circle cx="451" cy="117" r="94" fill="#ef6029"/>
-  <path fill="#fff0c7" d="M0 219Q120 112 252 182T510 195L600 148V420H0Z"/>
-  <path fill="#cc4523" d="M0 169Q104 144 204 219T486 221L600 166V420H0Z"/>
-  <path fill="#18624e" d="M0 204Q116 293 230 253T466 226L600 275V420H0Z"/>
-  <path fill="#163d38" d="M0 231H68V195H124V289H211V251H284V215H338V291H398V242H468V184H542V140H600V420H0Z"/>
-  <path fill="url(#ventanas)" d="M80 220H119V300H80ZM480 198H532V300H480ZM560 154H594V300H560Z"/>
-  <path fill="#e75b27" d="M144 306V179H196V217H224V306ZM343 304V189H382V304Z"/>
-  <path fill="url(#rayas)" d="M144 306V179H196V217H224V306ZM343 304V189H382V304Z"/>
-  <path fill="#0c3631" d="M0 296H600V420H0Z"/>
-  <path fill="#e55a2a" d="M100 304H200V420H100ZM300 304H400V420H300ZM500 304H600V420H500Z"/>
-  <path fill="url(#arcos)" d="M0 304H600V420H0Z"/>
-  <path fill="#173c37" d="M102 27H253a64 64 0 0 1 0 128H136L74 201l12-48A64 64 0 0 1 102 27Z"/>
-  <path fill="#fff0c7" d="M241 97H372a52 52 0 0 1 7 104l13 42-56-42H241a52 52 0 0 1 0-104Z"/>
-  <path fill="#eb642a" d="M241 97H317a64 64 0 0 1-64 58H189a52 52 0 0 1 52-58Z"/>
-  <g fill="#fff0c7"><circle cx="102" cy="91" r="11"/><circle cx="141" cy="91" r="11"/><circle cx="180" cy="91" r="11"/></g>
-  <path stroke="#163d38" stroke-width="8" d="M268 137H380M268 163H348"/>
-  <path filter="url(#papel)" opacity=".24" d="M0 0H600V420H0Z"/>
+  <title>Dos voces sobre la ciudad</title>
+  <path fill="#f8c300" d="M0 0H600V420H0Z"/>
+  <path fill="#fff" d="M0 320H600V420H0Z"/>
+  <path fill="#174a9c" d="M60 40H220A100 100 0 0 1 220 240H120L60 300Z"/>
+  <circle cx="400" cy="140" r="120" fill="#cc2218"/>
+  <path fill="#161616" d="M280 159.4A120 120 0 0 0 320 229.4V140A100 100 0 0 0 305 90A120 120 0 0 0 280 159.4Z" opacity="0"/>
+  <g fill="#fff"><circle cx="120" cy="140" r="15"/><circle cx="170" cy="140" r="15"/><circle cx="220" cy="140" r="15"/><path d="M340 100H470V116H340ZM340 134H470V150H340ZM340 168H420V184H340Z"/></g>
+  <path fill="#161616" d="M480 320V200H540V320ZM540 320V250H600V320ZM440 320V270H480V320ZM200 320V280H260V320Z"/>
+  <path fill="#161616" d="M0 316H600V324H0Z"/>
+  <path fill="#161616" d="M0 420V370a50 50 0 0 1 100 0V420Z"/><path fill="#cc2218" d="M100 420V370a50 50 0 0 1 100 0V420Z"/><path fill="#161616" d="M200 420V370a50 50 0 0 1 100 0V420Z"/><path fill="#174a9c" d="M300 420V370a50 50 0 0 1 100 0V420Z"/><path fill="#161616" d="M400 420V370a50 50 0 0 1 100 0V420Z"/><path fill="#cc2218" d="M500 420V370a50 50 0 0 1 100 0V420Z"/>
 </svg>

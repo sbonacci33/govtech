@@ -139,7 +139,7 @@
   {% if arcos|length > 1 and periodo != "mes" %}
   <section class="bloque">
     <h2>¿Hubo más o menos noticias?</h2>
-    <p class="aclaracion">Cada arco es una edición. Elegí uno para abrirla. El naranja señala el período que estás viendo{% if arcos|selectattr("reconstruida")|list %} y los contornos, los días reconstruidos después{% endif %}.</p>
+    <p class="aclaracion">Cada arco es una edición. Elegí uno para abrirla. El rojo señala el período que estás viendo{% if arcos|selectattr("reconstruida")|list %} y los contornos, los días reconstruidos después{% endif %}.</p>
     <div class="serie-portada">
       {{ recova(arcos, "Notas por edición", 7 if periodo == "semana" else 1, true) }}
     </div>
