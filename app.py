@@ -6,10 +6,11 @@ import os
 import re
 from collections import Counter
 from datetime import date
+from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 
-from flask import Flask, abort, jsonify, render_template, send_from_directory
+from flask import Flask, abort, jsonify, render_template, send_from_directory, url_for
 
 import ediciones
 import evolucion
@@ -127,6 +128,12 @@ def notas_de(vista):
     return [n for t in vista["temas"] for n in t["notas"]]
 
 
+def estilos():
+    """La dirección cambia con el contenido. Así el navegador no mezcla una página nueva con estilos guardados."""
+    archivo = Path(__file__).resolve().parent / "static" / "estilos.css"
+    return url_for("static", filename=archivo.name, v=sha256(archivo.read_bytes()).hexdigest()[:10])
+
+
 def create_app(datos_fijos=None, *, local=False):
     app = Flask(__name__)
     app.json.ensure_ascii = False
@@ -139,7 +146,7 @@ def create_app(datos_fijos=None, *, local=False):
     app.jinja_env.filters.update(fecha_corta=fecha_corta, fecha_media=fecha_media,
                                  fecha_larga=fecha_larga, hora=hora, turno=turno,
                                  primera_oracion=primera_oracion, sin_cortes=sin_cortes)
-    app.jinja_env.globals.update(plural=plural)
+    app.jinja_env.globals.update(plural=plural, estilos=estilos)
 
     def datos():
         return memoria.leer(app.logger)
@@ -213,10 +220,8 @@ def create_app(datos_fijos=None, *, local=False):
         if hoy or (dia and periodo == "dia"):
             edicion = {**edicion, "informe": ediciones.resumen_diario(todo, edicion)}
         vista = edicion[periodo]
-        dias = {"dia": 1, "semana": 7, "mes": 30}[periodo]
-        actores = radar_actores(todo, dias) if dia is None else None
-        return render_template("edicion.html", edicion=edicion, periodo=periodo, vista=vista,
-                               hoy=hoy, sintesis=ediciones.sinopsis(vista["temas"]) if hoy else [],
+        actores = radar_actores(todo, 1) if hoy else None
+        return render_template("hoy.html" if hoy else "edicion.html", edicion=edicion, periodo=periodo, vista=vista,
                                apertura=menciones.apertura(actores, todo["temas"]) if hoy else "",
                                inicio=todo["ediciones"][-1]["dia"]["desde"],
                                primera=min(n["fecha"] for n in notas_de(vista)),

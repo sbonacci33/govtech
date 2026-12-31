@@ -8,7 +8,7 @@
   <div class="ancho">
     <div class="tapa-texto">
       <p class="firma">
-        <strong>{% if informe %}Resumen del día{% elif hoy %}Las últimas 24 horas{% else %}El tema {{ lapso }}{% endif %}</strong>
+        <strong>{% if informe %}Resumen del día{% elif ultima %}El tema más cubierto{% else %}El tema {{ lapso }}{% endif %}</strong>
         {% if not informe %}<span>Edición de la {{ edicion.corte|turno }}</span>{% endif %}
       </p>
       {% if informe %}
@@ -22,7 +22,7 @@
           {%- if partes.destacados|length > 2 %} También tuvieron mucha cobertura «{{ partes.destacados[1].nombre }}» y «{{ partes.destacados[2].nombre }}».{% endif %}</p>
       {% endif %}
       <div class="acciones">
-        <a class="boton" href="#{{ 'informe' if (informe and informe.parrafos) or sintesis else 'temas' }}">{{ "Leer el resumen" if (informe and informe.parrafos) or sintesis else "Ver los temas" }}</a>
+        <a class="boton" href="#{{ 'informe' if informe and informe.parrafos else 'temas' }}">{{ "Leer el resumen" if informe and informe.parrafos else "Ver los temas" }}</a>
         <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se hace</a>
       </div>
     </div>
@@ -32,12 +32,12 @@
           <li>
             <a href="#tema-{{ loop.index }}" title="{{ tema.nombre }}" aria-label="{{ tema.nombre }}: {{ plural(tema.notas|length, 'nota') }}">
               <span class="hueco" style="height:{{ (100 * tema.notas|length / maximo)|round(1) }}%"><b>{{ tema.notas|length }}</b></span>
-              <span class="zocalo"><b>{{ loop.index }}</b>{{ tema.area or "Tema" }}</span>
+              <span class="zocalo"><span>{{ tema.nombre }}</span></span>
             </a>
           </li>
         {% endfor %}
       </ol>
-      <figcaption>Cada arco es un tema. Cuanto más alto, más notas tuvo.</figcaption>
+      <figcaption>Los cinco temas con más noticias. El número indica cuántas tuvo cada uno.</figcaption>
     </figure>
   </div>
 </article>

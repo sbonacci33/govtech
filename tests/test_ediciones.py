@@ -42,9 +42,9 @@ class Periodos(TestCase):
         self.assertNotIn("Luis Juez", hoy)
         self.assertIn("Luis Juez", self.cliente.get("/menciones/").text)
         self.assertNotIn("Período de agenda", hoy)
-        for ruta, nombre in (("/agenda/", "Día"), ("/semana/", "Semana"), ("/agenda/mes/", "Mes")):
+        for ruta, nombre in (("/agenda/", "24 horas"), ("/semana/", "7 días"), ("/agenda/mes/", "30 días")):
             html = self.cliente.get(ruta).text
-            self.assertIn('aria-current="page">Agenda', html)
+            self.assertIn('aria-current="page">Temas', html)
             self.assertIn(f'aria-current="page">{nombre}', html)
             self.assertNotIn('class="tapa"', html)
 

@@ -38,15 +38,15 @@ class Portada(unittest.TestCase):
         for ruta in ("/", "/semana/"):
             html = self.publico.get(ruta).text
             encabezado, principal = html.split('<main id="contenido">')
-            self.assertIn('class="cabecera-portada"', encabezado)
             self.assertIn('class="pregunta">¿Cuándo se vuelve política una conversación?', encabezado)
-            tapa, radares = principal.split('id="agenda"')
-            self.assertIn("<h1>", tapa)
-            self.assertNotIn("10:00", encabezado + tapa)
-            self.assertNotIn("10:00", radares.split('<div class="dia">')[0])
-            self.assertIn("Relevamiento del 15 de marzo de 2026", radares)
-            self.assertIn("Agenda actual", radares)
-            self.assertIn("Menciones políticas", radares)
+            self.assertEqual(principal.count("<h1>"), 1)
+            self.assertNotIn("10:00", encabezado + principal.split('id="temas"')[0])
+            self.assertIn("a las 10:00 h de Córdoba", principal.split('id="alcance"')[1])
+        hoy = self.publico.get("/").text
+        self.assertIn("Relevamiento del 15 de marzo de 2026, edición de la mañana", hoy)
+        orden = [hoy.index(parte) for parte in ('class="tapa"', 'id="agenda"', 'id="temas"', "¿De quién se habló?",
+                                                "Para leer con más tiempo", 'id="alcance"')]
+        self.assertEqual(orden, sorted(orden))
         archivo = self.publico.get("/archivo/2026-03-15/").text
         self.assertIn("con cierre a las 10:00 h", archivo)
 
@@ -58,7 +58,7 @@ class Portada(unittest.TestCase):
         (carpeta / "obra.webp").write_bytes(b"imagen")
         html = self.local.get("/").text
         self.assertIn("/ilustraciones/obra.webp", html)
-        self.assertLess(html.index("Agenda actual"), html.index("Mi ensayo"))
+        self.assertLess(html.index("Los temas del día"), html.index("Mi ensayo"))
         self.assertNotIn("Mi ensayo", self.publico.get("/").text)
         archivo = self.local.get("/archivo/2026-03-15/").text
         self.assertNotIn("Mi ensayo", archivo)

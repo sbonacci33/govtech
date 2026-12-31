@@ -41,10 +41,5 @@ def resumen_diario(todo, edicion, carpeta=PUBLICACIONES / "resumenes"):
     return None
 
 
-def sinopsis(temas):
-    """Cuando falta edición firmada, conservar el panorama basado en las fichas verificadas."""
-    return [t for t in temas[:5] if t.get("resumen")]
-
-
 def periodo_semanal(corte):
     return (datetime.strptime(corte, FECHA) - timedelta(days=7)).strftime(FECHA)

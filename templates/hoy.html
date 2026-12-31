@@ -1,0 +1,120 @@
+{# Hoy se lee de corrido: qué pasó, el resumen, los temas, quiénes, dónde y las lecturas largas. #}
+{% extends "base.html" %}
+{% from "_piezas.html" import noticia, resumen, reparto, lista_de_zona, tarjeta, alcance, aviso_local, notas_del_tema, cuenta, plegado with context %}
+{% set seccion = "hoy" %}
+{% set informe = edicion.informe %}
+{% set con_informe = informe and informe.parrafos %}
+{% block titulo %}Síntesis · ¿Cuándo se vuelve política una conversación?{% endblock %}
+{% block descripcion %}{% if con_informe %}{{ informe.titulo }}. {{ informe.bajada }}{% else %}{{ super() }}{% endif %}{% endblock %}
+
+{% block contenido %}
+{% include "_tapa.html" %}
+
+<section class="ancho panorama" id="agenda" aria-label="La edición en números">
+  <p class="balance"><b>{{ plural(vista.cantidad, "noticia") }}</b> de <b>{{ plural(vista.medios, "medio") }}</b> en las últimas 24 horas, reunidas en <b>{{ plural(vista.temas|length, "tema") }}</b>.</p>
+  <p class="estado">
+    <span>Relevamiento del {{ edicion.corte|fecha_media }}, edición de la {{ edicion.corte|turno }}</span>
+    <a href="#alcance">{{ edicion.estado }}</a>
+    {% if origen %}<span>{{ origen }}</span>{% endif %}
+  </p>
+  {{ aviso_local() }}
+</section>
+
+<div class="ancho cuerpo portada">
+  {% if con_informe %}
+  <section id="informe" class="informe">
+    <h2>El día, en pocas palabras</h2>
+    <div>
+      <div class="prosa">{% for parrafo in informe.parrafos %}<p>{{ parrafo|sin_cortes }}</p>{% endfor %}</div>
+      <p class="aclaracion">Escrito con inteligencia artificial. Con las notas hasta las {{ informe.hasta|hora }} h del {{ informe.hasta|fecha_media }}, hora de Córdoba.{% if informe.hasta != edicion.corte %} Las cifras de la agenda son de un cierre posterior.{% endif %}</p>
+      {% if informe.originales %}
+      <details class="fuentes"><summary>Fuentes del resumen · {{ plural(informe.fuentes, "nota") }}</summary>
+        <ul class="noticias">{% for n in informe.originales %}{{ noticia(n) }}{% endfor %}</ul>
+      </details>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section id="temas" class="bloque">
+    <h2>Los temas del día</h2>
+    <p class="aclaracion">Ordenados por cantidad de notas. Abrí cada uno para leer las noticias en el medio que las publicó.</p>
+    <ol class="fichas">
+      {% for tema in partes.destacados %}
+        <li id="tema-{{ loop.index }}">
+          <span class="puesto" aria-hidden="true">{{ loop.index }}</span>
+          <div>
+            <h3><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }}</a></h3>
+            {{ cuenta(tema) }}
+            {% if loop.first or not tema.resumen %}
+              {{ resumen(tema.resumen, edicion.corte) }}
+              {{ notas_del_tema(tema, "Leer ") }}
+            {% else %}
+              <p class="resumen">{{ tema.resumen.texto|primera_oracion|sin_cortes }}</p>
+              {% call notas_del_tema(tema, "Resumen completo y ") %}{{ resumen(tema.resumen, edicion.corte) }}{% endcall %}
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+    {% if partes.siguientes %}
+      <h3 class="siguen">También fueron noticia</h3>
+      <div class="dos-listas">{% for tema in partes.siguientes %}{{ plegado(tema, edicion.corte) }}{% endfor %}</div>
+    {% endif %}
+    <p class="acciones"><a class="boton" href="{{ url_for('pagina_agenda') }}">{{ "Ver los " ~ vista.temas|length ~ " temas" if vista.temas|length > 1 else "Ver el tema en detalle" }}</a></p>
+  </section>
+</div>
+
+{# Quiénes y dónde usan el mismo cierre y la misma ventana de 24 horas que las noticias. #}
+<section class="banda" aria-label="Quiénes y dónde">
+  <div class="ancho dos-columnas">
+    <section>
+      <h2>¿De quién se habló?</h2>
+      <p class="lectura-breve">{{ apertura }}</p>
+      <ol class="nombres">
+        {% for fila in actores.filas if fila.notas and fila.notas|length >= actores.filas[4].notas|length %}
+          <li>
+            <span>{{ fila.nombre }}</span> <b>{{ plural(fila.notas|length, "nota") }}</b>
+            <span class="riel"><i style="width:{{ (100 * fila.notas|length / actores.filas[0].notas|length)|round(1) }}%"></i></span>
+          </li>
+        {% endfor %}
+      </ol>
+      <p class="aclaracion">Menciones políticas en 24 horas. Una mención puede ser a favor, en contra o neutra. {% if actores.revisadas %}Texto revisado en {{ actores.revisadas }} de {{ plural(actores.total, "nota") }}.{% else %}Solo títulos registrados.{% endif %}</p>
+      <p><a class="enlace" href="{{ url_for('pagina_menciones', dias=1) }}">Ver qué se dijo de cada dirigente</a></p>
+    </section>
+    {% if zonas %}
+    <section>
+      <h2>¿Dónde pasó?</h2>
+      <p class="lectura-breve">De las noticias con lugar registrado, el {{ zonas.zonas[0].porcentaje }}&nbsp;% ocurrió en la capital y el {{ zonas.zonas[1].porcentaje }}&nbsp;%, en el interior.</p>
+      {{ reparto(zonas) }}
+      <div class="par">
+        {{ lista_de_zona(zonas.zonas[0], 2) }}
+        {{ lista_de_zona(zonas.zonas[1], 2) }}
+      </div>
+      <p><a class="enlace" href="{{ url_for('pagina_territorio') }}">Comparar capital e interior</a></p>
+    </section>
+    {% endif %}
+  </div>
+</section>
+
+<section class="ancho propias" aria-labelledby="titulo-informes">
+  {% set propias = ([semanal] if semanal else []) + (piezas|rejectattr("muestra")|rejectattr("serie", "equalto", "semanal")|list)[:2] %}
+  {% set ilustradas = propias|selectattr("ilustrada")|list %}
+  {% if ilustradas %}<img src="{{ url_for('ilustracion', clave=ilustradas[0].id) }}" alt="" loading="lazy">
+  {% else %}<img src="{{ url_for('static', filename='cordoba.svg') }}" alt="" width="600" height="420" loading="lazy">{% endif %}
+  <div>
+    <h2 id="titulo-informes">Para leer con más tiempo</h2>
+    {% for pieza in propias %}{{ tarjeta(pieza) }}{% endfor %}
+    {% if not semanal %}
+    <article class="tarjeta">
+      <p class="rotulo">Los últimos siete días</p>
+      <h3><a href="{{ url_for('informe_semanal') }}">La semana en los medios de Córdoba</a></h3>
+      <p>Los tres temas con más cobertura hasta el {{ edicion.corte|fecha_media }}.</p>
+    </article>
+    {% endif %}
+    <p><a class="enlace" href="{{ url_for('indice') }}">Todos los informes</a></p>
+  </div>
+</section>
+
+{{ alcance(edicion, vista, periodo) }}
+{% endblock %}

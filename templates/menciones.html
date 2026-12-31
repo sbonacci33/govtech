@@ -25,7 +25,8 @@
   <p class="aclaracion">Abrí cada nombre para ver los medios y leer las notas originales.</p>
   {% for fila in actores.filas if fila.notas %}
     <details class="resto">
-      <summary><span>{{ fila.nombre }}</span> <b>{{ plural(fila.notas|length, "nota") }}</b></summary>
+      <summary><span>{{ fila.nombre }}</span> <b>{{ plural(fila.notas|length, "nota") }}</b>
+        <span class="riel" aria-hidden="true"><i style="width:{{ (100 * fila.notas|length / actores.filas[0].notas|length)|round(1) }}%"></i></span></summary>
       <p class="dato">{{ plural(fila.medios, "medio") }}{% if actores.revisadas %} · En el título de {{ plural(fila.titulares, "nota") }} · Solo en el cuerpo de {{ plural(fila.notas|length - fila.titulares, "nota") }}{% endif %}</p>
       <ul class="noticias">{% for nota in fila.notas %}{{ noticia(nota) }}{% endfor %}</ul>
     </details>

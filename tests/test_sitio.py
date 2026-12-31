@@ -6,6 +6,7 @@ import posixpath
 import re
 import tempfile
 import unittest
+from hashlib import sha256
 from contextlib import redirect_stdout
 from datetime import datetime
 from pathlib import Path
@@ -44,6 +45,14 @@ class Paginas(ConEntorno):
         for esperada in ("/semana/", "/territorio/", "/evolucion/", "/temas/desempleo/", "/informes/trabajo/", "/editoriales/parada/",
                          "/archivo/2026-12-19/", "/metodologia/", "/sobre/", "/publicaciones/"):
             self.assertIn(esperada, vistas)
+
+    def test_los_estilos_cambian_de_direccion_con_su_contenido(self):
+        """Sin esto, el navegador puede mostrar una página nueva con los estilos guardados de la anterior."""
+        cliente = app.create_app().test_client()
+        direccion = re.search(r'href="(/static/estilos\.css\?v=[0-9a-f]{10})"', cliente.get("/").text)[1]
+        with cliente.get(direccion) as respuesta:
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertTrue(direccion.endswith(sha256(respuesta.data).hexdigest()[:10]))
 
     def test_direcciones_inexistentes(self):
         cliente = app.create_app().test_client()
@@ -143,7 +152,7 @@ class Copia(ConEntorno):
                     if enlace.startswith("https://"):
                         continue
                     self.assertFalse(enlace.startswith("/"), enlace)
-                    archivo = Path(posixpath.normpath((pagina.parent / enlace).as_posix()))
+                    archivo = Path(posixpath.normpath((pagina.parent / enlace.split("?")[0]).as_posix()))
                     if sitio and archivo.is_dir():
                         archivo /= "index.html"
                     self.assertTrue(archivo.is_file(), f"{pagina.relative_to(destino)} → {enlace}")
