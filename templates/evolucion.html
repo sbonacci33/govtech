@@ -9,7 +9,7 @@
     <h2>{{ titulo }}</h2>
     <div class="series">
       {% for nombre, columnas in series.items() %}
-        <figure>
+        <figure class="{{ colores[nombre] }}">
           <figcaption>{% if claves[nombre] %}<a href="{{ url_for('tema', clave=claves[nombre]) }}">{{ nombre }}</a>{% else %}{{ nombre }}{% endif %}</figcaption>
           {{ grafico(columnas, nombre ~ ", notas por edición") }}
         </figure>

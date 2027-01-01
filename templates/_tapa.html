@@ -18,7 +18,7 @@
         {% if informe %}
           <p class="bajada">{{ informe.bajada|resaltar }}</p>
         {% else %}
-          <p class="bajada">Reunió <mark>{{ primero.notas|length }} de las {{ plural(vista.cantidad, "nota") }} {{ lapso }}</mark>.
+          <p class="bajada {{ primero.area|color }}">Reunió <mark>{{ primero.notas|length }} de las {{ plural(vista.cantidad, "nota") }} {{ lapso }}</mark>.
             {%- if partes.destacados|length > 2 %} También tuvieron mucha cobertura «{{ partes.destacados[1].nombre }}» y «{{ partes.destacados[2].nombre }}».{% endif %}</p>
         {% endif %}
         <p class="numeros">{{ plural(vista.cantidad, "nota") }}, {{ plural(vista.temas|length, "tema") }}, {{ plural(vista.medios, "medio") }}</p>
@@ -27,7 +27,7 @@
         <h2 id="titulo-cinco" class="chico">Los temas con más notas</h2>
         <ol class="cifras">
           {% for tema in partes.destacados %}
-            <li><a href="{{ temas_en }}#tema-{{ loop.index }}"><b>{{ tema.notas|length }}<span class="oculto"> notas: </span></b> <span>{{ tema.nombre }}</span></a></li>
+            <li class="{{ tema.area|color }}"><a href="{{ temas_en }}#tema-{{ loop.index }}"><b>{{ tema.notas|length }}<span class="oculto"> notas: </span></b> <span>{{ tema.nombre }}</span></a></li>
           {% endfor %}
         </ol>
       </section>

@@ -18,7 +18,7 @@ import evolucion
 import menciones
 import redes
 import territorio
-from agenda import por_asunto, preparar, repartir, trayectorias
+from agenda import asunto_de, color, color_de_texto, por_asunto, preparar, repartir, trayectorias
 from hoja import descargar, leer_google
 from lecturas import publicaciones
 
@@ -140,6 +140,14 @@ def resaltar(valor):
                            for i, p in enumerate(partes))
 
 
+def colores_de_parrafos(informe, notas, temas):
+    """Cada párrafo toma el color del asunto de su frase resaltada o, si no alcanza, del párrafo entero."""
+    citadas = informe.get("originales") or notas
+    frases = [" ".join(re.findall(r"<mark>(.*?)</mark>", str(resaltar(p)))) for p in informe["parrafos"]]
+    return [color_de_texto(f, citadas, temas) or color_de_texto(sin_marcas(p), citadas, temas)
+            for f, p in zip(frases, informe["parrafos"])]
+
+
 def turno(valor):
     return "mañana" if int(valor[11:13]) < 14 else "noche"
 
@@ -170,7 +178,7 @@ def create_app(datos_fijos=None, *, local=False):
     app.jinja_env.filters.update(fecha_corta=fecha_corta, fecha_media=fecha_media,
                                  fecha_larga=fecha_larga, hora=hora, turno=turno,
                                  primera_oracion=primera_oracion, sin_cortes=sin_cortes,
-                                 sin_marcas=sin_marcas, resaltar=resaltar)
+                                 sin_marcas=sin_marcas, resaltar=resaltar, color=color, asunto=asunto_de)
     app.jinja_env.globals.update(plural=plural, estilos=estilos)
 
     def datos():
@@ -251,6 +259,9 @@ def create_app(datos_fijos=None, *, local=False):
             abort(404)
         if hoy or (dia and periodo == "dia"):
             edicion = {**edicion, "informe": ediciones.resumen_diario(todo, edicion)}
+            if edicion["informe"]:
+                edicion["informe"] = {**edicion["informe"], "colores": colores_de_parrafos(
+                    edicion["informe"], notas_de(edicion["dia"]), todo["temas"])}
         vista = edicion[periodo]
         actores = radar_actores(todo, 1) if hoy else None
         return render_template("hoy.html" if hoy else "edicion.html", edicion=edicion, periodo=periodo, vista=vista,
@@ -336,6 +347,7 @@ def create_app(datos_fijos=None, *, local=False):
         return render_template(
             "evolucion.html", edicion=edicion, anterior=edicion["corte"] < evolucion.CAMBIO_DE_MUESTRA <= ultima["corte"], total=evolucion.notas_por_edicion(tramo),
             claves={t["nombre"]: t["id"] for t in temas},
+            colores={**{a: color(a) for a in areas}, **{t["nombre"]: color(t["area"]) for t in temas}},
             temas=evolucion.comparables(tramo, {t["nombre"]: evolucion.notas_del_tema(t["id"]) for t in temas}),
             areas=evolucion.comparables(tramo, {a: evolucion.notas_del_area(a) for a, _ in areas.most_common(8) if a}))
 

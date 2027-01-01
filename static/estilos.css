@@ -1,5 +1,6 @@
 /* Síntesis. Letra enorme, negro sobre blanco roto y un único punto rojo: la frase que no necesita otra después.
    El resaltador marca lo esencial de los resúmenes y mide las cantidades. No se usa en los títulos.
+   Su color dice el asunto de la noticia, y el nombre del asunto va siempre escrito.
    Ningún color identifica a un partido ni a un dirigente. */
 
 @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -9,11 +10,20 @@
   --papel: #f4f4f2;
   --tinta: #0c0c0c;
   --rojo: #e4002b;           /* solo el punto final */
-  --resaltador: #ffe433;
+  --resaltador: #ffe433;     /* amarillo: lo general y los informes */
   --gris: #5a5a57;
   --linea: #c9c9c4;
   --margen: clamp(1.15rem, 5vw, 4rem);
 }
+
+/* Un resaltador por asunto. agenda.py asigna la clase según el área de cada tema. */
+.c-politica { --resaltador: #ffa6ce; }    /* también Dirigentes */
+.c-seguridad { --resaltador: #ffb266; }
+.c-economia { --resaltador: #b9ee6c; }
+.c-servicios { --resaltador: #cfbcff; }
+.c-comunidad { --resaltador: #93d9ff; }   /* también OPD y las redes */
+.c-ambiente { --resaltador: #7ce8cb; }
+.c-otros { --resaltador: #d7d7d0; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -36,6 +46,13 @@ button, summary { cursor: pointer; }
 .punto { display: inline-block; width: .2em; height: .2em; margin-left: .05em; border-radius: 50%; background: var(--rojo); }
 .ultima { white-space: nowrap; }
 mark { color: inherit; background: linear-gradient(var(--resaltador), var(--resaltador)) 0 60% / 100% 88% no-repeat; padding: 0 .14em; margin: 0 -.14em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pinta, .cifras b, .claves .cifra, .pedidos .cifra, .con-color > a > span, .con-color > summary > .recuento { color: var(--tinta); background: linear-gradient(var(--resaltador), var(--resaltador)) 0 60% / 100% 84% no-repeat; padding: 0 .3em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pinta { font-weight: 600; }
+.cifras b, .claves .cifra, .pedidos .cifra { justify-self: start; background-size: 100% 100%; padding: .06em .16em .06em .1em; }
+.claves .cifra, .pedidos .cifra { align-self: start; }
+.cifras b, .con-color > a > span { align-self: center; }
+.leyenda { display: flex; flex-wrap: wrap; gap: .5rem .7rem; margin-top: 1rem; }
+.leyenda a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .tira { display: block; background: linear-gradient(var(--resaltador), var(--resaltador)) 0 0 / var(--p) 100% no-repeat; padding: .3rem .35rem; font-weight: 600; line-height: 1.25; }
 
 /* Textos y enlaces */
@@ -83,7 +100,7 @@ footer nav { display: grid; gap: .5rem; align-content: start; }
 .tapa h1 a:hover { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: .1em; }
 .tapa-pie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.8rem clamp(2rem, 5vw, 4.5rem); border-top: 4px solid var(--tinta); margin-top: clamp(1.5rem, 3.5vw, 2.6rem); padding-top: 1.1rem; }
 .cifras { margin-top: .4rem; }
-.cifras a { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: baseline; padding-block: .5rem; border-top: 1px solid var(--tinta); font-weight: 600; line-height: 1.2; }
+.cifras a { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: center; padding-block: .5rem; border-top: 1px solid var(--tinta); font-weight: 600; line-height: 1.2; }
 .cifras b { font-weight: 800; font-size: 2.5rem; line-height: 1; letter-spacing: -.055em; }
 .cifras a:hover > span { text-decoration: underline; text-underline-offset: .2em; }
 .aviso-archivo { padding-block: .9rem 0; }
@@ -259,7 +276,7 @@ tbody th { font-weight: 500; }
 /* Páginas de lectura */
 .lectura { max-width: 48rem; min-height: 60vh; padding-top: clamp(1.3rem, 3vw, 2.2rem); }
 .lectura h1 { margin-block: .5rem 1rem; font-size: clamp(2.5rem, 6.4vw, 4.4rem); }
-.lectura > h2 { margin-block: 2.8rem .8rem; scroll-margin-top: 1rem; border-top: 4px solid var(--tinta); padding-top: .9rem; }
+.lectura > h2, .lectura > section > h2 { margin-block: 2.8rem .8rem; scroll-margin-top: 1rem; border-top: 4px solid var(--tinta); padding-top: .9rem; }
 .lectura > h3 { margin-top: 1.6rem; }
 .lectura > .bajada + .dato { margin-top: 1rem; }
 .lectura > .dato + .bajada { margin-top: 1.1rem; }
@@ -311,15 +328,15 @@ tbody th { font-weight: 500; }
   .ventanas a { flex: 1; text-align: center; padding-inline: .3rem; white-space: nowrap; }
   .asuntos .compacta { columns: 1; }
   .ediciones a { grid-template-columns: minmax(0, 1fr); }
-  .cifras a { grid-template-columns: 3.7rem minmax(0, 1fr); }
+  .cifras a { grid-template-columns: 4.1rem minmax(0, 1fr); }
   .tiras b { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-@media (forced-colors: active) { .columna, .reparto span, .siete i, .punto, .tira, mark { forced-color-adjust: none; } .tira, mark { color: #000; } }
+@media (forced-colors: active) { .columna, .reparto span, .siete i, .punto, .tira, .pinta, mark { forced-color-adjust: none; } .tira, .pinta, mark { color: #000; } }
 @media print {
   :root { --papel: #fff; }
   .navegacion nav, footer, .volver, .acciones, .ventanas, .ayuda, .partes { display: none; }
-  mark, .tira, .columna, .reparto span, .siete i, .punto { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  mark, .tira, .pinta, .cifra, .cifras b, .columna, .reparto span, .siete i, .punto { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .noticias a::after { display: block; content: attr(href); font-size: 9pt; overflow-wrap: anywhere; }
   h1, h2, h3 { break-after: avoid; }
   li, figure { break-inside: avoid; }

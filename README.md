@@ -309,7 +309,24 @@ Hoy muestra los pedidos principales mientras la edición tenga menos de ocho dí
 
 La web dice algo y lo cierra: letra enorme, negro sobre blanco roto y un único punto rojo. El rojo se usa solo para ese punto.
 
-El resaltador amarillo marca lo esencial de los resúmenes y mide las cantidades en los listados. No va en los títulos. Ningún color identifica a un partido ni a un dirigente. Los colores se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
+El resaltador marca lo esencial de los resúmenes y mide las cantidades en los listados. No va en los títulos.
+
+Su color dice de qué se trata:
+
+| Color | Dónde se usa |
+| --- | --- |
+| Amarillo | Lo general, el menú, Informes |
+| Rosa | Política y gobierno, Dirigentes |
+| Naranja | Seguridad, justicia y derechos |
+| Verde | Economía, trabajo y producción |
+| Lila | Servicios, obras y transporte |
+| Celeste | Salud, educación y comunidad; OPD y lo que se dice en redes |
+| Turquesa | Ambiente y clima |
+| Gris | Otros temas |
+
+El asunto sale del área del tema en la planilla (`ASUNTOS` y `COLORES` en [agenda.py](agenda.py)). En el resumen del día, cada párrafo toma el color de la noticia citada con la que comparte más palabras; si ninguna se parece, queda amarillo. El nombre del asunto va siempre escrito, porque el color solo no alcanza.
+
+ Ningún color identifica a un partido ni a un dirigente. Los colores se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
 
 Para elegir qué se resalta, encerrá la frase entre dos signos igual: `==así==`. Sirve en el resumen del día, las fichas de temas, las lecturas de redes, los informes y las editoriales. Si un resumen no tiene marcas, la web resalta su comienzo. En el cuerpo de un informe o una editorial solo se resalta lo marcado.
 

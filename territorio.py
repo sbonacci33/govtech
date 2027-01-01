@@ -47,7 +47,7 @@ def ubicar(lugar):
 
 def comparar(notas, temas):
     """Reparte las notas por zona y ordena los temas de cada una."""
-    nombres = {t["id"]: t["nombre"] for t in temas}
+    datos = {t["id"]: t for t in temas}
     grupos = defaultdict(Counter)
     for nota in notas:
         if nota["zona"]:
@@ -58,7 +58,7 @@ def comparar(notas, temas):
     return {"total": total, "sin_dato": len(notas) - total, "zonas": [{
         "id": zona, "nombre": nombre, "cantidad": sum(grupos[zona].values()),
         "porcentaje": round(100 * sum(grupos[zona].values()) / total),
-        "temas": [{"id": tema, "nombre": nombres[tema], "cantidad": cantidad}
+        "temas": [{"id": tema, "nombre": datos[tema]["nombre"], "area": datos[tema]["area"], "cantidad": cantidad}
                   for tema, cantidad in grupos[zona].most_common()],
     } for zona, nombre in ZONAS.items()]}
 

@@ -5,6 +5,7 @@
 {% block titulo %}OPD, opinión pública digital · Síntesis{% endblock %}
 {% block descripcion %}{% if charla %}{{ charla.sintesis.titulo }}. {% endif %}Qué piden los comentarios públicos en las redes de Córdoba.{% endblock %}
 
+{% block color %}c-comunidad{% endblock %}
 {% block contenido %}
 <div class="ancho cuerpo">
   <h1 class="nombre-de-seccion">{{ punto("OPD") }}</h1>
@@ -40,7 +41,7 @@
   {% endif %}
 
   {% if charla.cruces %}
-  <section class="bloque" id="cruces">
+  <section class="bloque c-politica" id="cruces">
     <h2>¿Los dirigentes hablaron de eso?</h2>
     <p class="aclaracion">Comparamos los pedidos con lo que publicaron los diez dirigentes en los mismos días. <a class="enlace" href="{{ url_for('pagina_dirigentes') }}">Ver a cada uno</a></p>
     <ul class="cruces">
@@ -52,7 +53,7 @@
   {% endif %}
 
   {% if not ultima and charla.dirigentes %}
-  <section class="bloque" id="dirigentes">
+  <section class="bloque c-politica" id="dirigentes">
     <h2>De qué hablaban los dirigentes</h2>
     <ul class="cruces">
       {% for d in charla.dirigentes %}<li><h3>{{ d.dirigente }}</h3><p>{{ "Sin publicaciones propias en esos días." if d.publicaciones == 0 else d.texto|resaltar }}</p>{{ originales(d, "Ver las publicaciones") }}</li>{% endfor %}
