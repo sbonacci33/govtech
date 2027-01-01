@@ -23,6 +23,20 @@ class Portada(unittest.TestCase):
         self.local = app.create_app(self.datos, local=True).test_client()
         self.publico = app.create_app(self.datos).test_client()
 
+    def test_tres_en_hoy_y_diez_en_agenda(self):
+        datos = tablas()
+        for i in range(10):
+            clave = f"otro{i}"
+            datos["Temas"].append([clave, f"Asunto {i}", "Gestión pública"])
+            datos["Notas"].append(nota(clave, "2026-03-15 09:00", clave))
+        cliente = app.create_app(preparar(datos)).test_client()
+        html = cliente.get("/").text
+        self.assertEqual(html.count('href="/agenda/#tema-'), 3)
+        self.assertIn('href="/agenda/#temas">Ver los 10 temas con más notas', html)
+        self.assertNotIn("dibujos/politica.png", html)
+        ranking = cliente.get("/agenda/").text.split('id="temas">')[1].split("</section>")[0]
+        self.assertEqual(ranking.count('<li id="tema-') + ranking.count('<details class="resto">'), 10)
+
     def test_informe_semanal_sin_carpeta_privada(self):
         html = self.publico.get("/").text
         self.assertLess(html.index("¿Cuándo se vuelve política"), html.index('<article class="tapa">'))

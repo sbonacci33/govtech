@@ -15,6 +15,11 @@ class Dibujos(unittest.TestCase):
         for nombre in nombres | {"agenda", "dirigentes", "opd", "informes"}:
             self.assertTrue((RAIZ / "static" / "dibujos" / f"{nombre}.png").is_file(), nombre)
 
+    def test_urna_solo_para_elecciones(self):
+        self.assertEqual(dibujo("Elecciones"), "politica")
+        for area in ("Gestión pública", "Instituciones", "Participación ciudadana"):
+            self.assertEqual(dibujo(area), "agenda")
+
     def test_la_tapa_ilustra_el_tema_del_titulo(self):
         temas = [{"nombre": "Pronóstico del viernes"}, {"nombre": "Crimen del abogado"}]
         self.assertEqual(tema_de_tapa("El crimen que conmovió a la ciudad", temas), temas[1])

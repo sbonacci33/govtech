@@ -13,7 +13,7 @@
     <h2>{{ charla.sintesis.titulo }}</h2>
     <div>
       <p>{{ charla.sintesis.texto|resaltar }}</p>
-      <p class="numeros">{{ plural(charla.sintesis.comentarios or 0, "comentario") }} en {{ charla.sintesis.publicaciones }} publicaciones{% if charla.sintesis.cuentas %} de {{ charla.sintesis.cuentas }}{% endif %}</p>
+      <p class="numeros">{{ respaldo(charla.sintesis) }}{% if charla.sintesis.cuentas %} de {{ charla.sintesis.cuentas }}{% endif %}</p>
       <p class="dato">Del {{ charla.desde|fecha_corta }} al {{ charla.hasta|fecha_media }}.{% if charla.parcial %} <a class="enlace" href="#leer">Lectura parcial</a>{% endif %}</p>
     </div>
   </section>
@@ -25,7 +25,7 @@
     <ol class="pedidos">
       {% for d in charla.demandas %}
         <li>
-          <b class="cifra" aria-hidden="true">{{ d.comentarios or 0 }}</b>
+          <b class="cifra" aria-hidden="true">{{ d.comentarios }}</b>
           <div>
             <h3>{{ d.titulo }}</h3>
             <p class="dato">{{ respaldo(d) }}</p>
@@ -41,7 +41,7 @@
   {% if charla.cruces %}
   <section class="bloque" id="cruces">
     <h2>¿Los dirigentes hablaron de eso?</h2>
-    <p class="aclaracion">Comparamos los pedidos con lo que publicaron los diez dirigentes en los mismos días. <a class="enlace" href="{{ url_for('pagina_dirigentes') }}">Ver a cada uno</a></p>
+    <p class="aclaracion">Comparamos los pedidos con lo que publicaron los diez dirigentes en los mismos días. {% if ultima %}<a class="enlace" href="{{ url_for('pagina_dirigentes') }}">Ver a cada uno</a>{% elif charla.dirigentes %}<a class="enlace" href="#dirigentes">Ver a cada uno</a>{% endif %}</p>
     <ul class="cruces">
       {% for c in charla.cruces %}
         <li><h3>{{ c.titulo }}</h3><p>{{ c.texto|resaltar }}</p>{{ originales(c, "Ver las publicaciones comparadas") }}</li>

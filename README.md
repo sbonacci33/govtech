@@ -34,7 +34,7 @@ en cada equipo. El código, las pruebas y la muestra se comparten por GitHub.
 
 El menú tiene cinco secciones: Hoy, Agenda, Dirigentes, OPD e Informes.
 
-**Hoy** muestra lo principal del último cierre: el resumen, los cinco temas con más notas y una entrada
+**Hoy** muestra lo principal del último cierre: el resumen, los tres temas con más notas y acceso a los diez primeros y una entrada
 a cada sección. Las noticias y las menciones usan la misma ventana de 24 horas. OPD indica sus propias fechas.
 Al pie figuran la hora de cierre y los medios revisados. Los ejemplos se identifican como tales.
 
@@ -276,7 +276,7 @@ Hay dos caminos, y si una edición está en los dos vale la del puente:
 - **Por el puente.** Agregá la propiedad `PLANILLA_REDES` en Apps Script, con el identificador de la planilla del radar digital, y publicá una versión nueva de [planilla/puente.gs](planilla/puente.gs). Si esa lectura falla, la agenda se publica igual.
 - **Por archivo.** Una copia por edición en `publicaciones/redes/AAAA-MM-DD.json`: una lista de filas, con los encabezados de LECTURAS en la primera y una columna más, `cobertura`, con el estado de la hoja CONTROL.
 
-Hoy muestra los pedidos principales mientras la edición tenga menos de ocho días. Con la agenda de muestra no aparece ninguna lectura real.
+Hoy y Dirigentes toman la última lectura cerrada hasta el corte de Agenda, con un máximo de ocho días de antigüedad. OPD conserva el archivo. Cada pedido requiere tres comentarios como mínimo y al menos dos publicaciones distintas con enlaces identificables. Las cantidades faltantes se distinguen del cero. Con la agenda de muestra no aparece ninguna lectura real.
 
 ### Territorio y evolución
 
@@ -311,7 +311,7 @@ La web dice algo y lo cierra: letra enorme, negro sobre blanco roto y un único 
 
 Cada sección tiene un solo color, que aparece en su entrada, su imagen, su resaltador y el menú: Agenda, amarillo; Dirigentes, rosa; OPD, celeste; Informes, verde. En Hoy, cada bloque lleva el color de la sección a la que conduce. No se usan colores por asunto ni por párrafo.
 
-Las imágenes están en [static/dibujos](static/dibujos). Son ilustraciones propias: modelos en 3D pasados por una trama de puntos, en blanco y negro y con fondo transparente. El color lo pone la sección. La tapa, el primer tema de Agenda y la página de cada tema eligen la suya según el asunto (`DIBUJOS` en [agenda.py](agenda.py)). No se copian fotos de los medios, porque tienen derechos. Para cambiar una o sumar otra, ver [ilustraciones/hacer.py](ilustraciones/hacer.py).
+Las imágenes están en [static/dibujos](static/dibujos). Son ilustraciones propias: modelos en 3D pasados por una trama de puntos, en blanco y negro y con fondo transparente. El color lo pone la sección. La tapa, el primer tema de Agenda y la página de cada tema eligen la suya según el asunto (`DIBUJOS` en [agenda.py](agenda.py)). La urna se reserva para Elecciones. No se copian fotos de los medios, porque tienen derechos. Para cambiar una o sumar otra, ver [ilustraciones/hacer.py](ilustraciones/hacer.py).
 
 El resaltador marca lo esencial de los resúmenes y mide las cantidades en los listados. No va en los títulos. Ningún color identifica a un partido ni a un dirigente. Los colores se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
 

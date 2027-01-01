@@ -30,7 +30,9 @@ def asunto_de(area):
 
 
 def dibujo(area):
-    return DIBUJOS.get(asunto_de(area), "agenda")
+    nombre = DIBUJOS.get(asunto_de(area), "agenda")
+    # La urna lleva la palabra VOTO. Evitar sugerir elecciones en otros asuntos de gobierno.
+    return "agenda" if nombre == "politica" and area != "Elecciones" else nombre
 
 
 def tema_de_tapa(titulo, temas):

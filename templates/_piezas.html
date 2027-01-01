@@ -169,4 +169,4 @@
   </details>
 {% endmacro %}
 
-{% macro respaldo(entrada) %}{{ plural(entrada.comentarios or 0, "comentario") }} en {{ entrada.publicaciones }} {{ "publicación" if entrada.publicaciones == 1 else "publicaciones" }}{% endmacro %}
+{% macro respaldo(entrada) %}{{ plural(entrada.comentarios, "comentario") if entrada.comentarios is not none else "Comentarios sin medir" }}{% if entrada.publicaciones is none %} · Publicaciones sin medir{% else %} en {{ entrada.publicaciones }} {{ "publicación" if entrada.publicaciones == 1 else "publicaciones" }}{% endif %}{% endmacro %}

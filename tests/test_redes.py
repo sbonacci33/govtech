@@ -40,6 +40,48 @@ class Redes(TestCase):
         self.datos = preparar({**tablas(), "Redes": tabla})
         return app.create_app(self.datos).test_client()
 
+    def test_pedidos_con_respaldo_insuficiente(self):
+        repetido = "https://www.instagram.com/p/ABC/ | https://instagram.com/municipio/p/ABC/?utm_source=x"
+        for cambios in ({"comentarios": 2}, {"comentarios": ""}, {"publicaciones": 1},
+                        {"publicaciones": ""}, {"enlaces": repetido}, {"enlaces": ""}):
+            with self.subTest(cambios=cambios):
+                lista, avisos = redes.ediciones(self.tabla + [fila("demanda", "Descartado", **cambios)], None)
+                self.assertEqual([d["titulo"] for d in lista[0]["demandas"]], ["Cortes de agua"])
+                self.assertEqual(len(avisos), 1)
+
+    def test_sin_medicion_y_cero_son_distintos(self):
+        for cantidad, esperado in (("", "Comentarios sin medir · Publicaciones sin medir"),
+                                   (0, "0 comentarios en 0 publicaciones")):
+            tabla = [TITULOS, fila("sintesis", "Lectura", comentarios=cantidad, publicaciones=cantidad)]
+            html = self.cliente(tabla).get("/opd/").text
+            self.assertIn(esperado, html)
+
+    def test_la_escala_usa_el_maximo_aunque_no_sea_el_primero(self):
+        html = self.cliente(self.tabla + [fila("demanda", "Transporte", comentarios=12, orden=2)]).get("/").text
+        self.assertIn('--p:25.0%"><span>Cortes de agua', html)
+        self.assertIn('--p:100.0%"><span>Transporte', html)
+
+    def test_una_edicion_futura_no_oculta_la_vigente(self):
+        tabla = self.tabla + [fila("sintesis", "Futura", "2026-03-16"),
+                              fila("demanda", "Pedido futuro", "2026-03-16")]
+        cliente = self.cliente(tabla)
+        self.assertIn("Cortes de agua", cliente.get("/").text)
+        self.assertNotIn("Pedido futuro", cliente.get("/").text)
+        self.assertIn("Cortes de agua", cliente.get("/opd/").text)
+        self.assertIn("Recorridas", cliente.get("/dirigentes/").text)
+
+    def test_limites_de_vigencia_y_archivo(self):
+        lista, _ = redes.ediciones(self.tabla, None)
+        self.assertIsNone(redes.vigente(lista, "2026-03-14 01:59"))
+        self.assertIs(redes.vigente(lista, "2026-03-14 02:00"), lista[0])
+        self.assertIs(redes.vigente(lista, "2026-03-22 02:00"), lista[0])
+        self.assertIsNone(redes.vigente(lista, "2026-03-22 02:01"))
+        vieja = [TITULOS, fila("sintesis", "Anterior", "2026-03-05", desde="2026-03-01 02:00"),
+                 fila("dirigente", "Actividad vieja", "2026-03-05", desde="2026-03-01 02:00", dirigente="Luis Juez", lectura="Actividad vieja")]
+        cliente = self.cliente(vieja)
+        self.assertNotIn("Actividad vieja", cliente.get("/dirigentes/").text)
+        self.assertIn("Actividad vieja", cliente.get("/opd/2026-03-05/").text)
+
     def test_pagina_y_portada(self):
         cliente = self.cliente(self.tabla)
         html = cliente.get("/opd/").text
@@ -92,7 +134,7 @@ class Redes(TestCase):
             self.assertNotIn("Ver cada pedido", cliente.get("/").text)
 
     def test_una_edicion_vieja_no_queda_en_la_portada(self):
-        cliente = self.cliente([TITULOS, fila("sintesis", "Semana vieja", "2026-03-01")])
+        cliente = self.cliente([TITULOS, fila("sintesis", "Semana vieja", "2026-03-01", desde="2026-02-26 02:00")])
         self.assertNotIn("Semana vieja", cliente.get("/").text)
         self.assertIn("Semana vieja", cliente.get("/opd/").text)
 

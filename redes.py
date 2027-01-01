@@ -7,7 +7,7 @@ una copia por edición en publicaciones/redes. Solo se muestra lo que el radar m
 import json
 import re
 from datetime import date, datetime, timedelta
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from hoja import FECHA, exigir, palabra, texto
 from lecturas import PUBLICACIONES, enlace_valido
@@ -36,6 +36,30 @@ def numero(valor):
     return int(limpio) if limpio else None
 
 
+def identificador(fuente):
+    """Ignora parámetros de seguimiento y distintas rutas a una misma publicación."""
+    url = urlsplit(fuente["url"])
+    red = fuente["red"]
+    ruta = url.path.strip("/").split("/")
+    parametros = parse_qs(url.query)
+    if red == "Instagram" and len(ruta) >= 2 and ruta[-2] in ("p", "reel", "tv"):
+        return red, ruta[-1]
+    if red == "X" and "status" in ruta[:-1]:
+        return red, ruta[ruta.index("status") + 1]
+    if red == "YouTube":
+        if "v" in parametros:
+            return red, parametros["v"][0]
+        if ruta[0] in ("shorts", "live") and len(ruta) > 1:
+            return red, ruta[1]
+    if red == "Facebook":
+        for clave in ("story_fbid", "fbid", "v"):
+            if clave in parametros:
+                return red, parametros[clave][0]
+        if len(ruta) >= 2 and ruta[-2] in ("posts", "videos", "reel"):
+            return red, ruta[-1]
+    return None
+
+
 def limpiar(tabla):
     """Agrupa las filas por edición. Una fila con un error queda afuera y deja un aviso."""
     salida, avisos = {}, []
@@ -49,6 +73,7 @@ def limpiar(tabla):
             # La planilla puede entregar la fecha de la edición con la hora en cero.
             clave = date.fromisoformat(texto(f["edicion"])[:10]).isoformat()
             desde, hasta = (datetime.strptime(texto(f[c])[:16], FECHA).strftime(FECHA) for c in ("desde", "hasta"))
+            exigir(desde <= hasta, "período invertido")
             tipo = palabra(f["tipo"])
             exigir(tipo in TIPOS or tipo == "sintesis", "tipo de lectura desconocido")
             exigir(texto(f["titulo"]) and texto(f["lectura"]), "falta el título o la lectura")
@@ -58,6 +83,14 @@ def limpiar(tabla):
                        "publicaciones": numero(f["publicaciones"]), "comentarios": numero(f["comentarios"]),
                        "cuentas": texto(f["medios_o_cuentas"]),
                        "enlaces": [enlace(u.strip()) for u in texto(f["enlaces"]).split("|") if u.strip()]}
+            if tipo == "demanda":
+                exigir((entrada["comentarios"] or 0) >= 3, "pedido sin tres comentarios medidos")
+                exigir((entrada["publicaciones"] or 0) >= 2, "pedido sin dos publicaciones")
+                fuentes = {identificador(e) for e in entrada["enlaces"]}
+                exigir(len(fuentes - {None}) >= 2, "faltan dos publicaciones distintas verificables")
+            if clave in salida:
+                existente = salida[clave]
+                exigir((desde, hasta) == (existente["desde"], existente["hasta"]), "períodos distintos en la edición")
         except (ValueError, KeyError) as error:
             avisos.append(f"Redes, fila {orden}: {error}.")
             continue
@@ -94,7 +127,8 @@ def ediciones(tabla, carpeta=CARPETA):
 
 
 def vigente(lista, corte):
-    """La edición para la portada, si todavía es reciente respecto del cierre de la agenda."""
-    if lista and datetime.strptime(corte, FECHA) - datetime.strptime(lista[0]["hasta"], FECHA) <= VIGENCIA:
-        return lista[0]
-    return None
+    """Última lectura cerrada en los ocho días previos al corte, inclusive."""
+    cierre = datetime.strptime(corte, FECHA)
+    desde = (cierre - VIGENCIA).strftime(FECHA)
+    return max((e for e in lista if desde <= e["hasta"] <= corte and e["id"] <= corte[:10]),
+               key=lambda e: (e["hasta"], e["id"]), default=None)
