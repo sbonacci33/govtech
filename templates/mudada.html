@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}{{ nombre }} · Síntesis{% endblock %}
+{% block contenido %}
+<div class="ancho lectura">
+  <h1>Esta página ahora se llama {{ nombre }}</h1>
+  <p class="acciones"><a class="boton" id="destino" href="{{ destino }}">Ir a {{ nombre }}</a></p>
+</div>
+<script>location.replace(document.getElementById("destino").href)</script>
+{% endblock %}

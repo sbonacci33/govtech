@@ -25,15 +25,19 @@ DEMORA_MAXIMA = timedelta(hours=14)  # Hay un cierre cada 12 horas.
 
 def rutas(datos, piezas):
     yield from ("/", "/semana/", "/territorio/", "/evolucion/", "/archivo/", "/metodologia/", "/sobre/", "/datos.json")
-    yield from ("/publicaciones/", "/redes/", "/informe-semanal/", "/menciones/", "/menciones/7/", "/menciones/15/")
-    yield from ("/agenda/", "/agenda/mes/", "/territorio/3/", "/territorio/30/", "/menciones/1/")
+    yield from ("/publicaciones/", "/opd/", "/informe-semanal/", "/dirigentes/", "/dirigentes/7/", "/dirigentes/15/")
+    yield from ("/agenda/", "/agenda/mes/", "/territorio/3/", "/territorio/30/", "/dirigentes/1/")
+    # Direcciones anteriores, que llevan a las nuevas.
+    yield from ("/redes/", "/menciones/", "/menciones/1/", "/menciones/7/", "/menciones/15/")
     for edicion in datos["ediciones"]:
         yield f"/archivo/{edicion['dia_id']}/"
         yield f"/archivo/{edicion['dia_id']}/semana/"
     for clave in datos["temas"]:
         yield f"/temas/{clave}/"
     for charla in redes.ediciones(datos.get("redes"), None if sitio.con_muestra() else redes.CARPETA)[0]:
-        yield f"/redes/{charla['id']}/"
+        yield f"/opd/{charla['id']}/"
+        if charla["id"] == "2026-12-31":  # La única que se publicó con la dirección anterior.
+            yield "/redes/2026-12-31/"
     for pieza in piezas:
         yield f"/{pieza['seccion']}/{pieza['id']}/"
 

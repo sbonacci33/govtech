@@ -42,29 +42,59 @@ class Redes(TestCase):
 
     def test_pagina_y_portada(self):
         cliente = self.cliente(self.tabla)
-        html = cliente.get("/redes/").text
+        html = cliente.get("/opd/").text
         for esperado in ("Semana de reclamos", "Cortes de agua", "3 comentarios en 2 publicaciones", "Lectura parcial",
-                         "https://x.com/municipio/status/1", "Sin publicaciones propias en estos días:</b> Manuel Calvo"):
+                         "https://x.com/municipio/status/1", "no una encuesta"):
             self.assertIn(esperado, html)
         self.assertNotIn("Todavía sin respaldo", html)
         self.assertNotIn("Respaldo:", html)
-        self.assertEqual(html.count("<h1>"), 1)
+        self.assertEqual(html.count("<h1"), 1)
         self.assertIn("Cortes de agua", cliente.get("/").text)
         self.assertNotIn("Cortes de agua", cliente.get("/archivo/2026-03-15/").text)
-        self.assertEqual(cliente.get("/redes/2026-03-14/").status_code, 200)
+        self.assertEqual(cliente.get("/opd/2026-03-14/").status_code, 200)
+        self.assertEqual(cliente.get("/opd/2020-01-01/").status_code, 404)
+        self.assertIn("/opd/2026-03-14/", set(exportar.rutas(self.datos, [])))
+
+    def test_los_diez_dirigentes_con_medios_y_redes(self):
+        html = self.cliente(self.tabla).get("/dirigentes/").text
+        fichas = dict(zip(menciones.DIRIGENTES, [""] * 10))
+        for bloque in html.split('<article class="dirigente"')[1:]:
+            fichas[bloque.split("<h3>")[1].split("</h3>")[0]] = bloque
+        self.assertEqual(set(fichas), set(menciones.DIRIGENTES))
+        self.assertIn("Recorridas", fichas["Luis Juez"])
+        self.assertIn("Sin publicaciones propias", fichas["Manuel Calvo"])
+        # Que falte la lectura no es lo mismo que no haber publicado.
+        self.assertIn("Sin lectura disponible", fichas["Martín Llaryora"])
+        self.assertIn("Sin lectura disponible", self.cliente(None).get("/dirigentes/").text)
+
+    def test_direcciones_anteriores(self):
+        cliente = self.cliente(self.tabla)
+        for antes, ahora in (("/redes/", "/opd/"), ("/redes/2026-03-14/", "/opd/2026-03-14/"),
+                             ("/menciones/", "/dirigentes/"), ("/menciones/7/", "/dirigentes/7/")):
+            self.assertIn(f'id="destino" href="{ahora}"', cliente.get(antes).text)
         self.assertEqual(cliente.get("/redes/2020-01-01/").status_code, 404)
-        self.assertIn("/redes/2026-03-14/", set(exportar.rutas(self.datos, [])))
+
+    def test_resaltador(self):
+        for texto, esperado in (
+            ("Uno. Dos.", "<mark>Uno.</mark> Dos."), ("Solo uno", "<mark>Solo uno</mark>"),
+            ("Uno. ==Dos== y ==tres==.", "Uno. <mark>Dos</mark> y <mark>tres</mark>."),
+            ("El Dr. Paz habló. Fin", "<mark>El Dr. Paz habló.</mark> Fin"),
+            ("<b>A</b>. ==<i>==", "&lt;b&gt;A&lt;/b&gt;. <mark>&lt;i&gt;</mark>"), ("2 == 2", "<mark>2 == 2</mark>")):
+            self.assertEqual(str(app.resaltar(texto)), esperado)
+        largo = "a" * 100 + ", " + "b" * 100 + ". Fin."
+        self.assertEqual(str(app.resaltar(largo)), f"<mark>{'a' * 100}</mark>, {'b' * 100}. Fin.")
+        self.assertEqual(app.sin_marcas("==Uno== y dos"), "Uno y dos")
 
     def test_sin_lecturas_la_web_sigue_en_pie(self):
         for tabla in (None, [], [TITULOS]):
             cliente = self.cliente(tabla)
-            self.assertIn("van a aparecer acá", cliente.get("/redes/").text)
-            self.assertNotIn("¿Qué se pide en las redes?", cliente.get("/").text)
+            self.assertIn("van a aparecer acá", cliente.get("/opd/").text)
+            self.assertNotIn("Ver cada pedido", cliente.get("/").text)
 
     def test_una_edicion_vieja_no_queda_en_la_portada(self):
         cliente = self.cliente([TITULOS, fila("sintesis", "Semana vieja", "2026-03-01")])
         self.assertNotIn("Semana vieja", cliente.get("/").text)
-        self.assertIn("Semana vieja", cliente.get("/redes/").text)
+        self.assertIn("Semana vieja", cliente.get("/opd/").text)
 
     def test_filas_con_errores(self):
         malas = [fila("demanda", "Enlace raro", enlaces="javascript:alert(1)"),

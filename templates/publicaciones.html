@@ -1,21 +1,39 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import tarjeta with context %}
+{% from "_piezas.html" import tarjeta, punto with context %}
 {% set seccion = "publicaciones" %}
 {% block titulo %}Informes · Síntesis{% endblock %}
-{% block descripcion %}La semana en los medios y otros análisis de la conversación pública en Córdoba.{% endblock %}
+{% block descripcion %}El resumen de cada día, la semana en los medios y los análisis de Santiago Bonacci sobre la conversación pública en Córdoba.{% endblock %}
 {% block contenido %}
-<div class="ancho lectura informes">
-  <h1>Informes</h1>
-  <p class="bajada">¿Qué queda de una noticia cuando deja de ser tapa? Cada domingo, Síntesis vuelve sobre los temas que marcaron la semana, las voces que se hicieron escuchar y las diferencias entre la capital y el interior.</p>
-  <div class="lista">
-    {% for pieza in piezas %}{{ tarjeta(pieza) }}{% endfor %}
+{% set semanales = piezas|selectattr("serie", "defined")|selectattr("serie", "equalto", "semanal")|list %}
+{% set propias = piezas|reject("in", semanales)|list %}
+<div class="ancho cuerpo">
+  <h1 class="nombre-de-seccion">{{ punto("Informes") }}</h1>
+  <p class="bajada">Los que Síntesis arma con cada relevamiento y los que escribe Santiago Bonacci.</p>
+  <div class="informes">
+    <section>
+      <h2>De Síntesis</h2>
+      <p class="aclaracion">Se hacen con asistencia de inteligencia artificial.</p>
+      {% for pieza in semanales %}{{ tarjeta(pieza) }}{% endfor %}
+      {% if ediciones %}
+      <article class="tarjeta">
+        <p class="rotulo">Los últimos siete días</p>
+        <h3><a href="{{ url_for('informe_semanal') }}">Los tres temas con más cobertura</a></h3>
+        <p>Se actualiza con cada cierre. El último es del {{ ediciones[0].corte|fecha_media }}.</p>
+      </article>
+      {% endif %}
+      {% if diarios %}
+      <h3 class="siguen">El resumen de cada día</h3>
+      <ul class="compacta">
+        {% for d in diarios %}<li><a href="{{ url_for('edicion_dia', dia=d.dia_id) }}">{{ d.titulo }} <span>{{ d.hasta|fecha_corta }}</span></a></li>{% endfor %}
+      </ul>
+      <p><a class="enlace" href="{{ url_for('archivo') }}">Todas las ediciones</a></p>
+      {% endif %}
+    </section>
+    <section>
+      <h2>De Santiago Bonacci</h2>
+      <p class="aclaracion">Análisis y editoriales con firma.</p>
+      {% for pieza in propias %}{{ tarjeta(pieza) }}{% else %}<p class="tarjeta">El primero va a aparecer acá.</p>{% endfor %}
+    </section>
   </div>
-  {% if ediciones %}
-  <aside class="marco">
-    <h2>La agenda hasta el {{ ediciones[0].corte|fecha_media }}</h2>
-    <p>El recuento de los últimos siete días cambia con cada cierre.</p>
-    <p><a class="enlace" href="{{ url_for('informe_semanal') }}">Ver los tres temas con más cobertura</a></p>
-  </aside>
-  {% endif %}
 </div>
 {% endblock %}

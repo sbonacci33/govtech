@@ -48,6 +48,10 @@ class ConPlanilla(unittest.TestCase):
         return self.todo["ediciones"][0]
 
 
+# El título cierra con el punto rojo.
+TITULO = '<h1 class=""><span class="ultima">Título<i class="punto"></i></span></h1>'
+
+
 class Conteo(ConPlanilla):
     def test_muestra(self):
         todo = preparar(json.loads((app.BASE / "datos/ejemplo.json").read_text(encoding="utf-8")))
@@ -119,9 +123,9 @@ class Conteo(ConPlanilla):
         self.assertEqual(self.todo["avisos"], [])
         cliente = app.create_app(self.todo).test_client()
         html = cliente.get("/").text
-        self.assertIn("<h1>Título</h1>", html)
+        self.assertIn(TITULO, html)
         self.assertIn("Escrito con inteligencia artificial", html)
-        self.assertNotIn("<h1>Título</h1>", cliente.get("/semana/").text)
+        self.assertNotIn(TITULO, cliente.get("/semana/").text)
         # Una fuente de otra ventana o un texto sin bajada dejan un aviso y no se publican.
         for informe in (con("Título\nBajada", "a|v"), con("Solo título")):
             self.assertIsNone(informe)
@@ -137,7 +141,7 @@ class Conteo(ConPlanilla):
         self.edicion()
         self.assertEqual([e["informe"]["hasta"] for e in self.todo["ediciones"][:2]], [CORTE, CORTE])
         html = app.create_app(self.todo).test_client().get("/").text
-        self.assertIn("<h1>Título</h1>", html)
+        self.assertIn(TITULO, html)
         self.assertIn("Con las notas hasta las 10:00 h", html)
         self.assertIn("son de un cierre posterior", html)
 

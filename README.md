@@ -32,14 +32,17 @@ en cada equipo. El código, las pruebas y la muestra se comparten por GitHub.
 
 ### Qué se ve al abrir la web
 
-**Hoy** resume las últimas 24 horas del último cierre. Las noticias, las menciones y el reparto territorial
-usan la misma ventana. Los módulos que se sumen a la portada deben seguir ese criterio. La tapa dibuja
-los cinco temas de mayor cobertura con cinco formas, que se repiten junto a cada tema de la lista. La última entrega de **La semana en los medios** se destaca por separado
-con su fecha y permanece en Informes. Los ejemplos se identifican como tales.
-Debajo de la tapa se indica la fecha del relevamiento. El enlace al estado de
-cobertura lleva a la hora exacta de cierre, en el apartado de alcance.
-**Temas** tiene vistas de 24 horas, 7 días y 30 días. **Territorio** compara 3, 7 y 30 días.
-Cada ventana cuenta las notas originales una vez. El archivo de cierres y los gráficos históricos se consultan desde el pie de la página.
+El menú tiene cinco secciones: Hoy, Agenda, Dirigentes, OPD e Informes.
+
+**Hoy** muestra lo principal del último cierre: el resumen, los cinco temas con más notas y una entrada
+a cada sección. Las noticias y las menciones usan la misma ventana de 24 horas. OPD indica sus propias fechas.
+Al pie figuran la hora de cierre y los medios revisados. Los ejemplos se identifican como tales.
+
+**Informes** separa los que arma Síntesis (la semana, los últimos siete días y el resumen de cada día)
+de los que firma Santiago. Estos van en `publicaciones/informes` o `publicaciones/editoriales`.
+
+**Agenda** tiene vistas de 24 horas, 7 días y 30 días. Dentro de Agenda, **Capital e interior** compara 3, 7 y 30 días.
+Cada ventana cuenta las notas originales una vez. El archivo de cierres y los gráficos históricos también están ahí.
 
 Si la página se ve distinta después de actualizar, detené Flask con Ctrl+C y verificá
 la carpeta con `git rev-parse --show-toplevel` y la versión con `git log -1 --oneline`.
@@ -241,7 +244,7 @@ Cada nota completa, verificada e incluida cuenta una vez, en un solo tema. Cada 
 ### Menciones políticas
 
 La portada muestra cinco dirigentes y los empates de la quinta posición. En
-`/menciones/` se pueden elegir 24 horas o 3, 7 y 15 días hasta el último cierre, con las notas
+`/dirigentes/` se pueden elegir 24 horas o 3, 7 y 15 días hasta el último cierre, con las notas
 originales enlazadas. Una nota cuenta una vez por dirigente.
 
 El puente entrega la revisión de título y texto que los radares guardan en Drive. Si dos
@@ -264,16 +267,16 @@ notas que el puente no traiga. Ejemplo de formato:
 {"ejemplo": {"url": "https://example.org/nota", "titular": [], "texto": ["Luis Juez"]}}
 ```
 
-### Redes
+### Redes: OPD y Dirigentes
 
-La página `/redes/` muestra las filas `publicable` de la hoja LECTURAS del radar de conversación digital: la síntesis, los pedidos, los cruces y lo que publicó cada dirigente. Las filas `en_seguimiento` no se publican. Nunca llegan nombres, usuarios ni textos literales de quienes comentan.
+`/opd/` (opinión pública digital) y `/dirigentes/` muestran las filas `publicable` de la hoja LECTURAS del radar de conversación digital: la síntesis, los pedidos y los cruces van en OPD; lo que publicó cada dirigente, en Dirigentes, junto a sus menciones en los medios. Las filas `en_seguimiento` no se publican. Nunca llegan nombres, usuarios ni textos literales de quienes comentan.
 
 Hay dos caminos, y si una edición está en los dos vale la del puente:
 
 - **Por el puente.** Agregá la propiedad `PLANILLA_REDES` en Apps Script, con el identificador de la planilla del radar digital, y publicá una versión nueva de [planilla/puente.gs](planilla/puente.gs). Si esa lectura falla, la agenda se publica igual.
 - **Por archivo.** Una copia por edición en `publicaciones/redes/AAAA-MM-DD.json`: una lista de filas, con los encabezados de LECTURAS en la primera y una columna más, `cobertura`, con el estado de la hoja CONTROL.
 
-Hoy muestra los tres pedidos principales mientras la edición tenga menos de ocho días. Con la agenda de muestra no aparece ninguna lectura real.
+Hoy muestra los pedidos principales mientras la edición tenga menos de ocho días. Con la agenda de muestra no aparece ninguna lectura real.
 
 ### Territorio y evolución
 
@@ -298,19 +301,23 @@ Hoy muestra los tres pedidos principales mientras la edición tenga menos de och
 | Reglas de territorio y de evolución | [territorio.py](territorio.py) y [evolucion.py](evolucion.py) |
 | Lectura y limpieza de la planilla | [hoja.py](hoja.py) |
 | Menciones de dirigentes | [menciones.py](menciones.py) |
-| Redes | [redes.py](redes.py) y [templates/redes.html](templates/redes.html) |
+| OPD y dirigentes en redes | [redes.py](redes.py), [templates/opd.html](templates/opd.html) y [templates/dirigentes.html](templates/dirigentes.html) |
 | Enlace con Google y aviso de cierre | [planilla/puente.gs](planilla/puente.gs) y [planilla/aviso.gs](planilla/aviso.gs) |
 | Horarios de actualización | [.github/workflows/publicar.yml](.github/workflows/publicar.yml) |
 
 ## Diseño
 
-La página se lee como una conversación. Cada tema y cada pedido es un globo, y cada punto adentro es una nota o un comentario, para que la cantidad se pueda contar con la vista. El número va siempre escrito al lado.
+La web dice algo y lo cierra: letra enorme, negro sobre blanco roto y un único punto rojo. El rojo se usa solo para ese punto.
 
-El azul noche señala la capital y lo que se puede tocar. El verde sierra, el interior. El rosa lapacho, lo que se está mirando. Ningún color identifica a un partido ni a un dirigente. Se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
+El resaltador amarillo marca lo esencial de los resúmenes y mide las cantidades en los listados. No va en los títulos. Ningún color identifica a un partido ni a un dirigente. Los colores se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
+
+Para elegir qué se resalta, encerrá la frase entre dos signos igual: `==así==`. Sirve en el resumen del día, las fichas de temas, las lecturas de redes, los informes y las editoriales. Si un resumen no tiene marcas, la web resalta su comienzo. En el cuerpo de un informe o una editorial solo se resalta lo marcado.
+
+Los títulos del resumen del día lucen mejor con menos de 42 caracteres: en ese caso la portada usa la letra más grande.
 
 La dirección de `estilos.css` cambia cuando cambia su contenido. Así el navegador siempre usa los estilos de la versión publicada.
 
-Las tipografías son Bricolage Grotesque, para títulos y datos, y Andada Pro, de la fundidora argentina Huerta Tipográfica, para leer. Se distribuyen con sus licencias en [static/fonts](static/fonts).
+La tipografía es Inter Tight. Se distribuye con su licencia en [static/fonts](static/fonts).
 
 ### Informes solo para la computadora
 

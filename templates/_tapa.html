@@ -1,47 +1,36 @@
-{# La tapa: el informe del día y los temas con más notas como los mensajes de una charla.
-   Sin informe escrito, abre con el tema de más cobertura. #}
-{% from "_piezas.html" import puntos with context %}
+{# La tapa: una frase enorme que cierra con el punto rojo, lo esencial y los cinco temas con más notas.
+   Sin informe escrito, abre con el tema de más cobertura. «temas_en» es la página que los desarrolla. #}
+{% from "_piezas.html" import punto with context %}
 {% set informe = edicion.informe if periodo == "dia" else none %}
 {% set lapso = "del día" if periodo == "dia" else "de la semana" %}
 {% set primero = partes.destacados[0] %}
-{% set maximo = partes.destacados|map(attribute="notas")|map("length")|max %}
+{% set frase = informe.titulo if informe else primero.nombre %}
 <article class="tapa">
   <div class="ancho">
-    <div class="tapa-texto">
-      <p class="firma">
-        <strong>{% if informe %}Resumen del día{% elif ultima %}El tema más cubierto{% else %}El tema {{ lapso }}{% endif %}</strong>
-        {% if not informe %}<span>Edición de la {{ edicion.corte|turno }}</span>{% endif %}
-      </p>
-      {% if informe %}
-        <h1>{{ informe.titulo }}</h1>
-        <p class="fecha-tapa">{% if informe.fecha %}Publicado el <time datetime="{{ informe.fecha }}">{{ informe.fecha|fecha_media }}</time>{% else %}Edición del {{ informe.hasta|fecha_media }}{% endif %}</p>
-        <p class="bajada">{{ informe.bajada|sin_cortes }}</p>
-      {% else %}
-        <h1><a href="{{ url_for('tema', clave=primero.id) }}">{{ primero.nombre }}</a></h1>
-        <p class="fecha-tapa">{{ "Semana al" if periodo == "semana" else "Edición del" }} {{ edicion.corte|fecha_media }}</p>
-        <p class="bajada">Reunió {{ primero.notas|length }} de las {{ plural(vista.cantidad, "nota") }} {{ lapso }}.
-          {%- if partes.destacados|length > 2 %} También tuvieron mucha cobertura «{{ partes.destacados[1].nombre }}» y «{{ partes.destacados[2].nombre }}».{% endif %}</p>
-      {% endif %}
-      <div class="acciones">
-        <a class="boton" href="#{{ 'informe' if informe and informe.parrafos else 'temas' }}">{{ "Leer el resumen" if informe and informe.parrafos else "Ver los temas" }}</a>
-        <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se hace</a>
+    <p class="firma">
+      <strong>{% if informe %}Resumen del día{% elif ultima %}El tema más cubierto{% else %}El tema {{ lapso }}{% endif %}</strong>
+      {% if informe and informe.fecha %}<span>Publicado el <time datetime="{{ informe.fecha }}">{{ informe.fecha|fecha_media }}</time></span>
+      {% else %}<span>{{ "Semana al" if periodo == "semana" else "Edición del" }} {{ (informe.hasta if informe else edicion.corte)|fecha_media }}</span>{% endif %}
+    </p>
+    <h1 class="{{ 'larga' if frase|length > 42 }}">{% if informe %}{{ punto(frase) }}{% else %}<a href="{{ url_for('tema', clave=primero.id) }}">{{ punto(frase) }}</a>{% endif %}</h1>
+    <div class="tapa-pie">
+      <div>
+        {% if informe %}
+          <p class="bajada">{{ informe.bajada|resaltar }}</p>
+        {% else %}
+          <p class="bajada">Reunió <mark>{{ primero.notas|length }} de las {{ plural(vista.cantidad, "nota") }} {{ lapso }}</mark>.
+            {%- if partes.destacados|length > 2 %} También tuvieron mucha cobertura «{{ partes.destacados[1].nombre }}» y «{{ partes.destacados[2].nombre }}».{% endif %}</p>
+        {% endif %}
+        <p class="numeros">{{ plural(vista.cantidad, "nota") }}, {{ plural(vista.temas|length, "tema") }}, {{ plural(vista.medios, "medio") }}</p>
       </div>
+      <section aria-labelledby="titulo-cinco">
+        <h2 id="titulo-cinco" class="chico">Los temas con más notas</h2>
+        <ol class="cifras">
+          {% for tema in partes.destacados %}
+            <li><a href="{{ temas_en }}#tema-{{ loop.index }}"><b>{{ tema.notas|length }}<span class="oculto"> notas: </span></b> <span>{{ tema.nombre }}</span></a></li>
+          {% endfor %}
+        </ol>
+      </section>
     </div>
-    <figure class="charla">
-      {# Con muchas notas, cada punto pasa a valer varias. #}
-      {% set valor = (maximo / 40)|round(0, "ceil")|int %}
-      <ol>
-        {% for tema in partes.destacados %}
-          <li>
-            <a class="globo" href="#tema-{{ loop.index }}">
-              <span class="asunto-globo">{{ tema.nombre }}</span>
-              {{ puntos(tema.notas|length, valor) }}
-              <b>{{ plural(tema.notas|length, "nota") }}</b>
-            </a>
-          </li>
-        {% endfor %}
-      </ol>
-      <figcaption>Los cinco temas con más noticias. Cada punto {{ "es una nota" if valor == 1 else "equivale a " ~ valor ~ " notas" }}.</figcaption>
-    </figure>
   </div>
 </article>

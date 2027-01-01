@@ -26,8 +26,7 @@ class Portada(unittest.TestCase):
     def test_informe_semanal_sin_carpeta_privada(self):
         html = self.publico.get("/").text
         self.assertLess(html.index("¿Cuándo se vuelve política"), html.index('<article class="tapa">'))
-        self.assertLess(html.index('id="agenda"'), html.index("La semana en los medios"))
-        self.assertIn("El relevamiento cerró el 15 de marzo de 2026 a las 10:00 h", html)
+        self.assertIn("Relevamiento del 15 de marzo de 2026 a las 10:00 h", html)
         self.assertNotIn("Domingo 15 de marzo de 2026 · 10:00 h", html)
         self.assertIn("/informe-semanal/", self.publico.get("/publicaciones/").text)
         informe = self.publico.get("/informe-semanal/").text
@@ -39,13 +38,12 @@ class Portada(unittest.TestCase):
             html = self.publico.get(ruta).text
             encabezado, principal = html.split('<main id="contenido">')
             self.assertIn('class="pregunta">¿Cuándo se vuelve política una conversación?', encabezado)
-            self.assertEqual(principal.count("<h1>"), 1)
-            self.assertNotIn("10:00", encabezado + principal.split('id="temas"')[0])
-            self.assertIn("a las 10:00 h de Córdoba", principal.split('id="alcance"')[1])
+            self.assertEqual(principal.count("<h1"), 1)
+            self.assertNotIn("10:00", encabezado + principal.split('id="alcance"' if ruta == "/" else 'id="temas"')[0])
+            self.assertIn("a las 10:00 h", principal.split('id="alcance"')[1])
         hoy = self.publico.get("/").text
-        self.assertIn("Relevamiento del 15 de marzo de 2026, edición de la mañana", hoy)
-        orden = [hoy.index(parte) for parte in ('class="tapa"', 'id="agenda"', 'id="temas"', "¿De quién se habló?",
-                                                "Para leer con más tiempo", 'id="alcance"')]
+        orden = [hoy.index(parte) for parte in ('class="tapa"', 'id="informe"', '<h2><a href="/dirigentes/1/">',
+                                                '<h2><a href="/publicaciones/">', 'id="alcance"')]
         self.assertEqual(orden, sorted(orden))
         archivo = self.publico.get("/archivo/2026-03-15/").text
         self.assertIn("con cierre a las 10:00 h", archivo)
@@ -58,12 +56,12 @@ class Portada(unittest.TestCase):
         (carpeta / "obra.webp").write_bytes(b"imagen")
         html = self.local.get("/").text
         self.assertIn("/ilustraciones/obra.webp", html)
-        self.assertLess(html.index("Los temas del día"), html.index("Mi ensayo"))
+        self.assertLess(html.index("Los temas con más notas"), html.index("Mi ensayo"))
         self.assertNotIn("Mi ensayo", self.publico.get("/").text)
         archivo = self.local.get("/archivo/2026-03-15/").text
         self.assertNotIn("Mi ensayo", archivo)
         self.assertIn("Archivo de la agenda", archivo)
-        self.assertNotIn("Menciones políticas", archivo)
+        self.assertNotIn("Los más nombrados", archivo)
 
     def test_revision_privada_exige_id_y_url(self):
         carpeta = self.raiz / "instance"
@@ -77,13 +75,13 @@ class Portada(unittest.TestCase):
         (self.raiz / "datos").mkdir()
         (self.raiz / "datos" / "agenda.json").write_text(json.dumps(tablas()))
         cliente = app.create_app(local=True).test_client()
-        html = cliente.get("/menciones/").text
+        html = cliente.get("/dirigentes/").text
         self.assertIn("1 de las 2 notas", html)
         self.assertIn("solo se buscaron nombres en el título", html)
         self.assertIn("Título original", html)
         self.assertIn("https://example.org/a", html)
         self.assertNotIn("https://example.org/v", html)
-        self.assertIn("Coincidencias en", self.publico.get("/menciones/").text)
+        self.assertIn("solo se revisaron los títulos", self.publico.get("/dirigentes/").text)
         archivo.write_text("roto")
         with self.assertLogs("app"):
             self.assertIn("Solo títulos registrados", cliente.get("/").text)
@@ -105,7 +103,7 @@ class Portada(unittest.TestCase):
             filas = menciones.calcular(datos, dias, {})["filas"]
             self.assertEqual(filas[0]["nombre"], "Luis Juez")
             self.assertEqual(sum(len(f["notas"]) for f in filas), cantidad)
-        self.assertEqual(self.publico.get("/menciones/30/").status_code, 404)
+        self.assertEqual(self.publico.get("/dirigentes/30/").status_code, 404)
 
     def test_revision_de_los_radares(self):
         hoja = tablas()
@@ -121,7 +119,7 @@ class Portada(unittest.TestCase):
         # «v» no fue revisada y suma por su título. «b» fue revisada sin menciones y no suma.
         self.assertEqual({f["nombre"]: (len(f["notas"]), f["titulares"]) for f in actores["filas"] if f["notas"]},
                          {"Martín Llaryora": (2, 1), "Luis Juez": (1, 1)})
-        html = app.create_app(datos).test_client().get("/menciones/").text
+        html = app.create_app(datos).test_client().get("/dirigentes/").text
         self.assertIn("2 de las 3 notas", html)
         self.assertIn("Original", html)
 
