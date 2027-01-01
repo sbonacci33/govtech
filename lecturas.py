@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from markdown import markdown
 
 PUBLICACIONES = Path(__file__).resolve().parent / "publicaciones"
+RESALTADO = re.compile(r"==(?=\S)([^=\n]+?)(?<=\S)==")  # ==texto== pasa el resaltador.
 TIPOS = {"informes": "Informe", "editoriales": "Editorial"}
 
 
@@ -54,7 +55,7 @@ def leer(ruta):
     return {**entrada, "fecha": dia.isoformat(), "seccion": ruta.parent.name,
             "tipo": "La semana en los medios" if semanal else TIPOS[ruta.parent.name],
             "id": re.sub(r"[^a-z0-9]+", "-", nombre).strip("-") or "sin-nombre",
-            "html": markdown(entrada["texto"].strip(), extensions=["tables"])}
+            "html": RESALTADO.sub(r"<mark>\1</mark>", markdown(entrada["texto"].strip(), extensions=["tables"]))}
 
 
 def publicaciones(muestras, raiz=PUBLICACIONES):

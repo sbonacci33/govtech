@@ -11,6 +11,7 @@ from pathlib import Path
 from time import monotonic
 
 from flask import Flask, abort, jsonify, render_template, send_from_directory, url_for
+from markupsafe import Markup, escape
 
 import ediciones
 import evolucion
@@ -29,6 +30,8 @@ RENOVAR, REINTENTAR = 300, 60  # segundos
 # Un punto seguido de mayúscula cierra la oración, salvo después de una abreviatura o una inicial.
 FIN_DE_ORACION = re.compile(r"(?<!\bDr)(?<!\bSr)(?<!\bAv)(?<!\bDra)(?<!\bSra)(?<!\bIng)(?<!\bLic)(?<!\bGral)"
                             r"(?<!\s[A-Z])\.\s+(?=[^a-záéíóúñ])")
+MARCA = re.compile(r"==(?=\S)(.+?)(?<=\S)==")
+RESALTADO_MAXIMO = 170  # Más largo que esto, ya no es una síntesis.
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 
@@ -114,7 +117,27 @@ def primera_oracion(valor):
 
 def sin_cortes(valor):
     """Un espacio fijo evita que «32 °C» o «10 %» queden partidos entre dos renglones."""
-    return re.sub(r"(?<=\d) (?=[°%])", "\u00a0", valor)
+    return re.sub(r"(?<=\d) (?=[°%])", "\u00a0", sin_marcas(valor))
+
+
+def sin_marcas(valor):
+    return MARCA.sub(r"\1", valor)
+
+
+def resaltar(valor):
+    """Pasa el resaltador. Quien escribe elige con ==dos signos igual==; si no eligió, se marca el comienzo."""
+    if MARCA.search(valor):
+        # split deja afuera de las marcas las posiciones pares y adentro, las impares.
+        partes = MARCA.split(valor)
+    else:
+        primera = FIN_DE_ORACION.split(valor, maxsplit=1)[0]
+        corte = len(primera) + (valor[len(primera):len(primera) + 1] == ".")
+        if corte > RESALTADO_MAXIMO:  # De una oración larga queda la primera idea, hasta una coma.
+            coma = valor.find(", ", RESALTADO_MAXIMO // 2, corte)
+            corte = coma if coma > 0 else corte
+        partes = ["", valor[:corte], valor[corte:]]
+    return Markup("").join(Markup("<mark>{}</mark>").format(sin_cortes(p)) if i % 2 else escape(sin_cortes(p))
+                           for i, p in enumerate(partes))
 
 
 def turno(valor):
@@ -146,7 +169,8 @@ def create_app(datos_fijos=None, *, local=False):
     memoria = Memoria(datos_fijos, lector)
     app.jinja_env.filters.update(fecha_corta=fecha_corta, fecha_media=fecha_media,
                                  fecha_larga=fecha_larga, hora=hora, turno=turno,
-                                 primera_oracion=primera_oracion, sin_cortes=sin_cortes)
+                                 primera_oracion=primera_oracion, sin_cortes=sin_cortes,
+                                 sin_marcas=sin_marcas, resaltar=resaltar)
     app.jinja_env.globals.update(plural=plural, estilos=estilos)
 
     def datos():
@@ -315,26 +339,43 @@ def create_app(datos_fijos=None, *, local=False):
             temas=evolucion.comparables(tramo, {t["nombre"]: evolucion.notas_del_tema(t["id"]) for t in temas}),
             areas=evolucion.comparables(tramo, {a: evolucion.notas_del_area(a) for a, _ in areas.most_common(8) if a}))
 
-    @app.get("/menciones/", defaults={"dias": 3})
-    @app.get("/menciones/<int:dias>/")
-    def pagina_menciones(dias):
+    @app.get("/dirigentes/", defaults={"dias": 3})
+    @app.get("/dirigentes/<int:dias>/")
+    def pagina_dirigentes(dias):
         if dias not in menciones.VENTANAS:
             abort(404)
         todo = datos()
         if not todo:
             return en_espera()
         actores = radar_actores(todo, dias)
-        return render_template("menciones.html", actores=actores, apertura=menciones.apertura(actores, todo["temas"]),
+        charla = next(iter(conversacion(todo)), None)
+        return render_template("dirigentes.html", actores=actores, apertura=menciones.apertura(actores, todo["temas"]),
+                               charla=charla, voces={d["dirigente"]: d for d in charla["dirigentes"]} if charla else {},
                                ventanas=menciones.VENTANAS, edicion=todo["ediciones"][0])
 
-    @app.get("/redes/", defaults={"clave": None})
-    @app.get("/redes/<clave>/")
-    def pagina_redes(clave):
+    @app.get("/opd/", defaults={"clave": None})
+    @app.get("/opd/<clave>/")
+    def pagina_opd(clave):
         lista = conversacion(datos())
         charla = next((e for e in lista if clave in (None, e["id"])), None)
         if clave and not charla:
             abort(404)
-        return render_template("redes.html", charla=charla, ediciones=lista)
+        return render_template("opd.html", charla=charla, ediciones=lista, ultima=charla is lista[0] if lista else True)
+
+    # Direcciones de antes del 1 de enero de 2027. Siguen abiertas para no romper enlaces compartidos.
+    @app.get("/menciones/", defaults={"dias": 3})
+    @app.get("/menciones/<int:dias>/")
+    def antes_menciones(dias):
+        if dias not in menciones.VENTANAS:
+            abort(404)
+        return render_template("mudada.html", destino=url_for("pagina_dirigentes", dias=dias), nombre="Dirigentes")
+
+    @app.get("/redes/", defaults={"clave": None})
+    @app.get("/redes/<clave>/")
+    def antes_redes(clave):
+        if clave and clave not in {e["id"] for e in conversacion(datos())}:
+            abort(404)
+        return render_template("mudada.html", destino=url_for("pagina_opd", clave=clave), nombre="OPD")
 
     @app.get("/informe-semanal/")
     def informe_semanal():
@@ -346,7 +387,13 @@ def create_app(datos_fijos=None, *, local=False):
 
     @app.get("/publicaciones/")
     def indice():
-        return render_template("publicaciones.html", ediciones=(datos() or {}).get("ediciones", []))
+        todo = datos() or {"ediciones": []}
+        diarios = {}
+        for edicion in todo["ediciones"]:
+            informe = ediciones.resumen_diario(todo, edicion)
+            if informe and len(diarios) < 7:
+                diarios.setdefault(informe["hasta"], {**informe, "dia_id": edicion["dia_id"]})
+        return render_template("publicaciones.html", ediciones=todo["ediciones"], diarios=list(diarios.values()))
 
     @app.get("/<any(informes, editoriales):seccion>/<clave>/")
     def pieza(seccion, clave):

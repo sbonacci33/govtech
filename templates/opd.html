@@ -1,0 +1,82 @@
+{# Opinión pública digital: qué piden los comentarios y si los dirigentes hablaron de eso. #}
+{% extends "base.html" %}
+{% from "_piezas.html" import originales, respaldo, barra, punto with context %}
+{% set seccion = "opd" %}
+{% block titulo %}OPD, opinión pública digital · Síntesis{% endblock %}
+{% block descripcion %}{% if charla %}{{ charla.sintesis.titulo }}. {% endif %}Qué piden los comentarios públicos en las redes de Córdoba.{% endblock %}
+
+{% block contenido %}
+<div class="ancho cuerpo">
+  <h1 class="nombre-de-seccion">{{ punto("OPD") }}</h1>
+  <p class="bajada">Opinión pública digital: qué pide la gente que comenta en redes. Es una lectura de comentarios públicos, no una encuesta.</p>
+  {% if charla %}
+  <section class="bloque sintesis">
+    <h2>{{ charla.sintesis.titulo }}</h2>
+    <div>
+      <p>{{ charla.sintesis.texto|resaltar }}</p>
+      <p class="numeros">{{ plural(charla.sintesis.comentarios or 0, "comentario") }} en {{ charla.sintesis.publicaciones }} publicaciones{% if charla.sintesis.cuentas %} de {{ charla.sintesis.cuentas }}{% endif %}</p>
+      <p class="dato">Del {{ charla.desde|fecha_corta }} al {{ charla.hasta|fecha_media }}.{% if charla.parcial %} <a class="enlace" href="#leer">Lectura parcial</a>{% endif %}</p>
+    </div>
+  </section>
+
+  {% if charla.demandas %}
+  <section class="bloque" id="pedidos">
+    <h2>Lo que piden los comentarios</h2>
+    <p class="aclaracion">Entran los pedidos con al menos tres comentarios en dos publicaciones distintas.</p>
+    <ol class="pedidos">
+      {% for d in charla.demandas %}
+        <li>
+          <b class="cifra" aria-hidden="true">{{ d.comentarios or 0 }}</b>
+          <div>
+            <h3>{{ d.titulo }}</h3>
+            <p class="dato">{{ respaldo(d) }}</p>
+            <p>{{ d.texto|resaltar }}</p>
+            {{ originales(d) }}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if charla.cruces %}
+  <section class="bloque" id="cruces">
+    <h2>¿Los dirigentes hablaron de eso?</h2>
+    <p class="aclaracion">Comparamos los pedidos con lo que publicaron los diez dirigentes en los mismos días. <a class="enlace" href="{{ url_for('pagina_dirigentes') }}">Ver a cada uno</a></p>
+    <ul class="cruces">
+      {% for c in charla.cruces %}
+        <li><h3>{{ c.titulo }}</h3><p>{{ c.texto|resaltar }}</p>{{ originales(c, "Ver las publicaciones comparadas") }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if not ultima and charla.dirigentes %}
+  <section class="bloque" id="dirigentes">
+    <h2>De qué hablaban los dirigentes</h2>
+    <ul class="cruces">
+      {% for d in charla.dirigentes %}<li><h3>{{ d.dirigente }}</h3><p>{{ "Sin publicaciones propias en esos días." if d.publicaciones == 0 else d.texto|resaltar }}</p>{{ originales(d, "Ver las publicaciones") }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="bloque aclaracion" id="leer">
+    <h2>Cómo leerlo</h2>
+    <p>Son comentarios públicos de las cuentas que pudimos leer. No representan a toda la población, no miden intención de voto y no sirven para comparar el apoyo entre dirigentes.</p>
+    {% if charla.parcial %}<p>La lectura es parcial. Cada red muestra solo una parte de los comentarios, y algunas cuentas o textos no se pudieron abrir completos.</p>{% endif %}
+    <p>En esta página no medimos si los comentarios son a favor o en contra. <a class="enlace" href="{{ url_for('metodologia') }}#redes">Cómo se hace</a></p>
+  </section>
+
+  {% if ediciones|length > 1 %}
+  <section class="bloque">
+    <h2>Otras lecturas</h2>
+    <ul class="compacta">
+      {% for e in ediciones if e.id != charla.id %}<li><a href="{{ url_for('pagina_opd', clave=e.id) }}">{{ e.sintesis.titulo }} <span>{{ e.hasta|fecha_media }}</span></a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% else %}
+  <p class="bloque">Las lecturas de redes van a aparecer acá.</p>
+  {% endif %}
+</div>
+{% endblock %}

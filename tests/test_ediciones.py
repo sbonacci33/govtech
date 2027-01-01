@@ -1,6 +1,7 @@
 """Controles para la portada, los períodos públicos y los textos editoriales."""
 
 import os
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -37,13 +38,15 @@ class Periodos(TestCase):
         self.assertIn('href="/agenda/"', nav)
         for nombre in ("Evolución", "Archivo"):
             self.assertNotIn(nombre, nav)
-        self.assertIn("Menciones políticas en 24 horas", hoy)
+        self.assertIn("Los más nombrados en los medios en 24 horas", hoy)
         self.assertIn("Daniel Passerini", hoy)
         self.assertNotIn("Luis Juez", hoy)
-        self.assertIn("Luis Juez", self.cliente.get("/menciones/").text)
+        self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["Hoy", "Agenda", "Dirigentes", "OPD", "Informes"])
+        self.assertIn("Luis Juez", self.cliente.get("/dirigentes/").text)
         self.assertNotIn("Período de agenda", hoy)
         for ruta, nombre in (("/agenda/", "24 horas"), ("/semana/", "7 días"), ("/agenda/mes/", "30 días")):
             html = self.cliente.get(ruta).text
+            self.assertIn('aria-current="page">Agenda', html)
             self.assertIn('aria-current="page">Temas', html)
             self.assertIn(f'aria-current="page">{nombre}', html)
             self.assertNotIn('class="tapa"', html)
@@ -61,7 +64,7 @@ class Periodos(TestCase):
 
     def test_rutas_estaticas_y_territorio(self):
         rutas = set(exportar.rutas(self.datos, []))
-        for ruta in ("/agenda/", "/semana/", "/agenda/mes/", "/menciones/1/",
+        for ruta in ("/agenda/", "/semana/", "/agenda/mes/", "/dirigentes/1/", "/menciones/1/",
                      "/territorio/3/", "/territorio/", "/territorio/30/"):
             self.assertIn(ruta, rutas)
             self.assertEqual(self.cliente.get(ruta).status_code, 200)

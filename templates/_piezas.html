@@ -3,7 +3,7 @@
 {# En una edición, la fecha del resumen se aclara solo si es de un cierre anterior. #}
 {% macro resumen(ficha, corte="") %}
   {% if ficha %}
-    <p class="resumen">{{ ficha.texto|sin_cortes }}</p>
+    <p class="resumen">{{ ficha.texto|resaltar }}</p>
     {% if ficha.hasta != corte or ficha.una_fuente %}<p class="aclaracion">{% if ficha.hasta != corte %}Resumen del {{ ficha.hasta|fecha_corta }}.{% endif %}{% if ficha.una_fuente %} Se basa en un solo medio.{% endif %}</p>{% endif %}
   {% endif %}
 {% endmacro %}
@@ -22,7 +22,7 @@
     <p class="rotulo">{{ pieza.tipo }}{% if pieza.muestra %} (muestra){% endif %}</p>
     <h3><a href="{{ url_for('pieza', seccion=pieza.seccion, clave=pieza.id) }}">{{ pieza.titulo }}</a></h3>
     <p class="dato">Publicado el <time datetime="{{ pieza.fecha }}">{{ pieza.fecha|fecha_media }}</time>{% if pieza.autor %} · {{ pieza.autor }}{% endif %}</p>
-    <p>{{ pieza.bajada }}</p>
+    <p>{{ pieza.bajada|resaltar }}</p>
   </article>
 {% endmacro %}
 
@@ -119,7 +119,7 @@
 {% endmacro %}
 
 {% macro cuenta(tema) %}
-  <p class="dato">{% if tema.area %}{{ tema.area }} · {% endif %}{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}</p>
+  <p class="dato">{% if tema.area %}{{ tema.area }}. {% endif %}{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}</p>
 {% endmacro %}
 
 {% macro plegado(tema, corte) %}
@@ -131,8 +131,20 @@
   </details>
 {% endmacro %}
 
-{# Una cantidad chica, para contar con la vista. El número en palabras va siempre al lado. #}
-{% macro puntos(cantidad, valor=1) %}<span class="puntos" aria-hidden="true">{% for _ in range((cantidad / valor)|round(0, "ceil")|int) %}<i></i>{% endfor %}</span>{% endmacro %}
+{# Un título que cierra con el punto rojo. El punto va pegado a la última palabra. #}
+{% macro punto(frase) %}{% set palabras = frase.rstrip(".").split(" ") %}{% if palabras|length > 1 %}{{ palabras[:-1]|join(" ") }} {% endif %}<span class="ultima">{{ palabras[-1] }}{% if palabras[-1][-1:] not in "?!" %}<i class="punto"></i>{% endif %}</span>{% endmacro %}
+
+{# El resaltador como medida: el trazo llega hasta la proporción y la cantidad va siempre escrita. #}
+{% macro barra(nombre, cantidad, maximo, rotulo) %}<span class="tira" style="--p:{{ (100 * cantidad / maximo)|round(1) }}%"><span>{{ nombre }}</span></span> <b>{{ rotulo }}</b>{% endmacro %}
+
+{# Las páginas que forman la Agenda. #}
+{% macro partes_de_agenda(actual) %}
+  <nav class="partes" aria-label="Partes de la agenda">
+    {% for clave, ruta, nombre in [("temas", "pagina_agenda", "Temas"), ("territorio", "pagina_territorio", "Capital e interior"), ("evolucion", "pagina_evolucion", "Cómo cambia"), ("archivo", "archivo", "Ediciones anteriores")] %}
+      <a href="{{ url_for(ruta) }}" {% if clave == actual %}aria-current="page"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+  </nav>
+{% endmacro %}
 
 {# Las publicaciones originales de una lectura de redes. #}
 {% macro originales(entrada, rotulo="Ver en qué publicaciones") %}

@@ -1,0 +1,63 @@
+{# Cada dirigente en dos miradas: qué dicen los medios y qué publica en sus redes. Los diez, con el mismo criterio. #}
+{% extends "base.html" %}
+{% from "_piezas.html" import noticia, originales, barra, punto with context %}
+{% set seccion = "dirigentes" %}
+{% block titulo %}Dirigentes en los medios y en sus redes · Síntesis{% endblock %}
+{% block descripcion %}En qué noticias aparecen diez dirigentes de Córdoba y qué publican en sus redes.{% endblock %}
+{% block contenido %}
+<div class="ancho cuerpo">
+  <h1 class="nombre-de-seccion">{{ punto("Dirigentes") }}</h1>
+  <p class="bajada">{{ apertura|resaltar }}</p>
+  <nav class="ventanas" aria-label="Período de menciones">
+    {% for dias in ventanas %}<a href="{{ url_for('pagina_dirigentes', dias=dias) }}" {% if dias == actores.dias %}aria-current="page"{% endif %}>{{ "24 horas" if dias == 1 else dias|string + " días" }}</a>{% endfor %}
+  </nav>
+  <p class="dato">Medios: del {{ actores.desde|fecha_corta }} al {{ actores.hasta|fecha_media }}, cierre de las {{ actores.hasta|hora }} h. {{ edicion.estado }}.{% if charla %}<br>Redes: del {{ charla.desde|fecha_corta }} al {{ charla.hasta|fecha_media }}.{% if charla.parcial %} Lectura parcial.{% endif %}{% endif %}</p>
+
+  <section class="bloque">
+    <h2>Quién aparece más en los medios</h2>
+    <ol class="tiras anchas">
+      {% for fila in actores.filas %}
+        <li><a href="#{{ fila.nombre|lower|replace(' ', '-') }}">{{ barra(fila.nombre, fila.notas|length, [actores.filas[0].notas|length, 1]|max, plural(fila.notas|length, "nota")) }}</a></li>
+      {% endfor %}
+    </ol>
+    <p class="aclaracion">Cada nota cuenta una vez por dirigente. Una crítica y un elogio suman lo mismo: las cifras muestran visibilidad, no apoyo.</p>
+  </section>
+
+  <section class="bloque">
+    <h2>Uno por uno</h2>
+    {% for fila in actores.filas %}
+    {% set voz = voces.get(fila.nombre) %}
+    <article class="dirigente" id="{{ fila.nombre|lower|replace(' ', '-') }}">
+      <h3>{{ fila.nombre }}</h3>
+      <div>
+        <h4>En los medios</h4>
+        {% if fila.notas %}
+          <p><b>{{ plural(fila.notas|length, "nota") }}</b> en {{ plural(fila.medios, "medio") }}.{% if actores.revisadas %} {% if fila.titulares %}En {{ plural(fila.titulares, "nota") }} llegó al título.{% else %}En ninguna llegó al título.{% endif %}{% endif %}</p>
+          <details class="fuentes"><summary>{{ "Leer la nota" if fila.notas|length == 1 else "Leer las " ~ fila.notas|length ~ " notas" }}</summary>
+            <ul class="noticias">{% for nota in fila.notas %}{{ noticia(nota) }}{% endfor %}</ul></details>
+        {% else %}<p>Sin menciones en este período.</p>{% endif %}
+      </div>
+      <div>
+        <h4>En sus redes</h4>
+        {% if not voz %}<p>Sin lectura disponible.</p>
+        {% elif voz.publicaciones == 0 %}<p>Sin publicaciones propias en estos días.</p>
+        {% else %}
+          <p class="tema-propio">{{ voz.titulo }}</p>
+          <p>{{ voz.texto|resaltar }}</p>
+          <p class="dato">{% if voz.publicaciones is none %}Cantidad sin dato{% else %}{{ voz.publicaciones }} {{ "publicación" if voz.publicaciones == 1 else "publicaciones" }}{% endif %}{% if voz.cuentas %}: {{ voz.cuentas }}{% endif %}</p>
+          {{ originales(voz, "Ver algunas publicaciones" if (voz.publicaciones or 0) > voz.enlaces|length else "Ver las publicaciones") }}
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="bloque aclaracion" id="leer">
+    <h2>Cómo leerlo</h2>
+    <p>Síntesis sigue a los mismos <a class="enlace" href="{{ url_for('metodologia') }}#menciones">diez dirigentes</a> con un solo criterio.
+    {% if actores.revisadas %}En {{ plural(actores.medios, "medio") }} se revisaron el título y el texto de {{ actores.revisadas }} de las {{ plural(actores.total, "nota") }} del período.{% if actores.revisadas < actores.total %} En las demás solo se buscaron nombres en el título registrado, y algunas menciones pueden quedar afuera.{% endif %}
+    {% else %}En este período solo se revisaron los títulos registrados de {{ plural(actores.total, "nota") }}, que pueden estar resumidos.{% endif %}</p>
+    <p>Lo que figura en redes son afirmaciones de cada dirigente, no hechos comprobados por Síntesis. Los dos períodos pueden no coincidir.</p>
+  </section>
+</div>
+{% endblock %}

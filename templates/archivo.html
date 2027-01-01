@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% from "_piezas.html" import punto, partes_de_agenda with context %}
 {% set seccion = "archivo" %}
 {% block titulo %}Archivo · Síntesis{% endblock %}
 {% block descripcion %}Las ediciones diarias de la agenda de los medios de Córdoba.{% endblock %}
 {% block contenido %}
-<div class="ancho lectura">
-  <h1>Archivo</h1>
+<div class="ancho cuerpo">
+  <h1 class="nombre-de-seccion">{{ punto("Ediciones anteriores") }}</h1>
+  {{ partes_de_agenda("archivo") }}
   <p class="bajada">Todas las ediciones, con el tema que más cobertura tuvo en cada cierre.</p>
   <ul class="ediciones">
     {% for e in ediciones %}

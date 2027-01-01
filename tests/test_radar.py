@@ -99,11 +99,13 @@ class RadarLocal(unittest.TestCase):
         self.guardar(datos)
         cliente = app.create_app(local=True).test_client()
         dia = cliente.get("/").text
-        self.assertEqual((dia.count('class="puesto"'), dia.count('<details class="resto">')), (5, 5))
-        self.assertLess(dia.index("Tema 00"), dia.index("Tema 01"))
-        self.assertIn("Tema 11", cliente.get("/agenda/").text)
-        self.assertIn("https://example.org/tema-00", dia)
-        self.assertNotIn("https://example.org/v", dia)
+        self.assertEqual(dia.count('href="/agenda/#tema-'), 5)
+        self.assertLess(dia.index("<span>Tema 00"), dia.index("<span>Tema 01"))
+        agenda = cliente.get("/agenda/").text
+        self.assertEqual(agenda.count('<li id="tema-'), 5)
+        self.assertIn("Tema 11", agenda)
+        self.assertIn("https://example.org/tema-00", agenda)
+        self.assertNotIn("https://example.org/v", agenda)
         self.assertIn("https://example.org/v", cliente.get("/semana/").text)
 
 

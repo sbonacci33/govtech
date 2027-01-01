@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ titulo }}</title>
   <meta name="description" content="{{ descripcion }}">
-  <meta name="theme-color" content="#1c1b3a">
+  <meta name="theme-color" content="#0c0c0c">
   <meta property="og:site_name" content="Síntesis">
   <meta property="og:locale" content="es_AR">
   <meta property="og:type" content="{% block tipo_og %}website{% endblock %}">
@@ -27,13 +27,7 @@
 <body>
   {% set seccion = seccion|default("") %}
   {% macro marca() %}
-    <span class="marca">
-      <svg aria-hidden="true" viewBox="0 0 44 44" width="44" height="44">
-        <path class="uno" d="M14 4h17a9 9 0 0 1 0 18H5v-9a9 9 0 0 1 9-9Z"/>
-        <path class="dos" d="M13 22h26v9a9 9 0 0 1-9 9H13a9 9 0 0 1 0-18Z"/>
-      </svg>
-      Síntesis
-    </span>
+    <span class="marca">Síntesis<i class="punto"></i></span>
   {% endmacro %}
 
   <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -44,9 +38,9 @@
         <span class="pregunta">¿Cuándo se vuelve política una conversación?</span>
       </a>
       <nav aria-label="Secciones">
-        {% for clave, ruta, nombre in [("hoy", "inicio", "Hoy"), ("agenda", "pagina_agenda", "Temas"), ("menciones", "pagina_menciones", "Menciones"),
-                                       ("territorio", "pagina_territorio", "Territorio"), ("redes", "pagina_redes", "Redes"), ("publicaciones", "indice", "Informes"), ("metodologia", "metodologia", "Cómo se hace")] %}
-          <a href="{{ url_for(ruta) }}" {% if seccion == clave %}aria-current="page"{% endif %}>{{ nombre }}</a>
+        {% for clave, ruta, nombre in [("hoy", "inicio", "Hoy"), ("agenda", "pagina_agenda", "Agenda"), ("dirigentes", "pagina_dirigentes", "Dirigentes"),
+                                       ("opd", "pagina_opd", "OPD"), ("publicaciones", "indice", "Informes")] %}
+          <a href="{{ url_for(ruta) }}" {% if seccion == clave or (clave == "agenda" and seccion in ("territorio", "evolucion", "archivo")) %}aria-current="page"{% endif %}>{{ nombre }}</a>
         {% endfor %}
       </nav>
     </div>
