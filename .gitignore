@@ -12,6 +12,8 @@ __pycache__/
 .env*
 *.json
 !datos/ejemplo.json
+# Lecturas de redes ya publicables: solo cuentas públicas, sin datos de particulares
+!publicaciones/redes/*.json
 *.xlsx
 *.csv
 *.pem

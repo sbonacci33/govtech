@@ -14,6 +14,7 @@ from pathlib import Path
 
 import app as sitio
 import menciones
+import redes
 from hoja import FECHA
 from lecturas import publicaciones
 
@@ -24,13 +25,15 @@ DEMORA_MAXIMA = timedelta(hours=14)  # Hay un cierre cada 12 horas.
 
 def rutas(datos, piezas):
     yield from ("/", "/semana/", "/territorio/", "/evolucion/", "/archivo/", "/metodologia/", "/sobre/", "/datos.json")
-    yield from ("/publicaciones/", "/informe-semanal/", "/menciones/", "/menciones/7/", "/menciones/15/")
+    yield from ("/publicaciones/", "/redes/", "/informe-semanal/", "/menciones/", "/menciones/7/", "/menciones/15/")
     yield from ("/agenda/", "/agenda/mes/", "/territorio/3/", "/territorio/30/", "/menciones/1/")
     for edicion in datos["ediciones"]:
         yield f"/archivo/{edicion['dia_id']}/"
         yield f"/archivo/{edicion['dia_id']}/semana/"
     for clave in datos["temas"]:
         yield f"/temas/{clave}/"
+    for charla in redes.ediciones(datos.get("redes"), None if sitio.con_muestra() else redes.CARPETA)[0]:
+        yield f"/redes/{charla['id']}/"
     for pieza in piezas:
         yield f"/{pieza['seccion']}/{pieza['id']}/"
 

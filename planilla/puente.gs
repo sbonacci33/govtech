@@ -2,12 +2,15 @@
  * Puente de solo lectura entre la planilla y la web.
  * Va en un proyecto propio de script.google.com, así la planilla queda intacta.
  * Entrega las cinco pestañas que usa la agenda, únicamente estas columnas,
- * y la revisión de menciones que los radares guardan en Drive.
+ * la revisión de menciones que los radares guardan en Drive y, si está configurado,
+ * las lecturas publicables del radar de redes.
  */
-// Estas tres propiedades se configuran solo en el proyecto privado de Apps Script.
+// Estas propiedades se configuran solo en el proyecto privado de Apps Script.
 const PROPIEDADES = PropertiesService.getScriptProperties();
 const PLANILLA = PROPIEDADES.getProperty("PLANILLA");
 const CARPETA_MENCIONES = PROPIEDADES.getProperty("CARPETA_MENCIONES");
+// Opcional. Sin este dato, la web usa las copias de publicaciones/redes.
+const PLANILLA_REDES = PROPIEDADES.getProperty("PLANILLA_REDES");
 const DIAS_DE_MENCIONES = 20; // La web muestra hasta 15.
 
 const COLUMNAS = {
@@ -18,6 +21,8 @@ const COLUMNAS = {
   Fichas: ["hasta", "horas", "tema_id", "resumen", "fuentes", "estado"],
   Cortes: ["hasta", "previstos", "revisados", "estado", "observacion"],
 };
+const LECTURAS = ["edicion", "desde", "hasta", "tipo", "orden", "titulo", "dirigente", "lectura", "publicaciones",
+  "comentarios", "medios_o_cuentas", "enlaces", "estado"];
 
 function respuesta_(objeto) {
   return ContentService.createTextOutput(JSON.stringify(objeto))
@@ -77,7 +82,31 @@ function leerPlanilla() {
   }
   salida.Menciones = leerMenciones();
   if (salida.Menciones.length <= 1) throw new Error("Faltan las revisiones de menciones.");
+  const redes = leerRedes();
+  if (redes) salida.Redes = redes;
   return salida;
+}
+
+/** Solo lo publicable y la cobertura de cada edición. Si falla, la agenda se publica igual. */
+function leerRedes() {
+  if (!PLANILLA_REDES) return null;
+  try {
+    const libro = SpreadsheetApp.openById(PLANILLA_REDES);
+    const zona = libro.getSpreadsheetTimeZone();
+    const leer = (nombre) => {
+      const [titulos, ...filas] = libro.getSheetByName(nombre).getDataRange().getValues();
+      const claves = titulos.map((t) => String(t).trim().toLowerCase());
+      return filas.map((fila) => Object.fromEntries(claves.map((c, i) => [c, celdaComoTexto(fila[i], zona)])));
+    };
+    const dia = (valor) => String(valor).slice(0, 10);
+    const cobertura = new Map(leer("CONTROL").map((f) => [dia(f.fecha), String(f.estado).trim().toLowerCase()]));
+    return [LECTURAS.concat("cobertura")].concat(
+      leer("LECTURAS").filter((f) => String(f.estado).trim().toLowerCase() === "publicable")
+        .map((f) => LECTURAS.map((c) => f[c]).concat(cobertura.get(dia(f.edicion)) || "")));
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
 }
 
 /** Una fila por nota revisada, aunque no nombre a nadie. Una lectura vacía impide renovar el sitio. */

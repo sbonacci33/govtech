@@ -1,6 +1,6 @@
 {# Temas (24 horas, 7 días y 30 días) y las ediciones del archivo. #}
 {% extends "base.html" %}
-{% from "_piezas.html" import noticia, resumen, recova, reparto, lista_de_zona, camino, alcance, aviso_local, notas_del_tema, cuenta, plegado with context %}
+{% from "_piezas.html" import noticia, resumen, grafico, reparto, lista_de_zona, camino, alcance, aviso_local, notas_del_tema, cuenta, plegado with context %}
 {% set seccion = "agenda" if ultima else "archivo" %}
 {% set lapso = {"dia": "las últimas 24 horas", "semana": "los últimos 7 días", "mes": "los últimos 30 días"}[periodo] %}
 {% set con_informe = not ultima and periodo == "dia" and edicion.informe and edicion.informe.parrafos %}
@@ -136,12 +136,12 @@
     </div>
   </section>
 
-  {% if arcos|length > 1 and periodo != "mes" %}
+  {% if columnas|length > 1 and periodo != "mes" %}
   <section class="bloque">
     <h2>¿Hubo más o menos noticias?</h2>
-    <p class="aclaracion">Cada arco es una edición. Elegí uno para abrirla. El rojo señala el período que estás viendo{% if arcos|selectattr("reconstruida")|list %} y los contornos, los días reconstruidos después{% endif %}.</p>
+    <p class="aclaracion">Cada columna es una edición. Elegí una para abrirla. El rosa señala el período que estás viendo{% if columnas|selectattr("reconstruida")|list %} y las de contorno, los días reconstruidos después{% endif %}.</p>
     <div class="serie-portada">
-      {{ recova(arcos, "Notas por edición", 7 if periodo == "semana" else 1, true) }}
+      {{ grafico(columnas, "Notas por edición", 7 if periodo == "semana" else 1, true) }}
     </div>
   </section>
   {% endif %}

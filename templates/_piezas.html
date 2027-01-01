@@ -26,26 +26,26 @@
   </article>
 {% endmacro %}
 
-{# La recova: un arco por edición. La altura es la cantidad de notas.
-   «resaltados» cuenta cuántos arcos, desde el último, pertenecen a lo que se está mirando. #}
-{% macro recova(arcos, titulo, resaltados=1, enlaces=false) %}
-  {% set maximo = arcos|map(attribute="cantidad")|max %}
-  <ol class="recova" aria-label="{{ titulo }}">
-    {% for a in arcos %}
+{# Una columna por edición. La altura es la cantidad de notas.
+   «resaltados» cuenta cuántas, desde la última, pertenecen a lo que se está mirando. #}
+{% macro grafico(columnas, titulo, resaltados=1, enlaces=false) %}
+  {% set maximo = columnas|map(attribute="cantidad")|max %}
+  <ol class="columnas" aria-label="{{ titulo }}">
+    {% for a in columnas %}
       {% set etiqueta %}{{ a.corte|fecha_corta }}: {{ plural(a.cantidad, "nota") }}{% endset %}
       <li class="{% if loop.revindex <= resaltados %}resaltado{% endif %}{% if a.reconstruida %} reconstruido{% endif %}{% if not a.cantidad %} vacio{% endif %}" title="{{ etiqueta }}">
         {% if enlaces %}<a href="{{ url_for('edicion_dia', dia=a.dia_id) }}" aria-label="Edición del {{ etiqueta }}">{% else %}<span class="oculto">{{ etiqueta }}</span>{% endif %}
-          <span class="arco{% if a.cantidad == maximo and a.cantidad or loop.last %} con-valor{% endif %}" style="height:{{ a.alto }}%" aria-hidden="true"><i>{{ a.cantidad }}</i></span>
-          <span class="pie-de-arco" aria-hidden="true">{{ a.corte[8:10]|int }}</span>
+          <span class="columna{% if a.cantidad == maximo and a.cantidad or loop.last %} con-valor{% endif %}" style="height:{{ a.alto }}%" aria-hidden="true"><i>{{ a.cantidad }}</i></span>
+          <span class="pie-de-columna" aria-hidden="true">{{ a.corte[8:10]|int }}</span>
         {% if enlaces %}</a>{% endif %}
       </li>
     {% endfor %}
   </ol>
 {% endmacro %}
 
-{% macro nota_de_arcos(arcos) %}
-  Cada arco cuenta las notas de las 24 horas previas a las {{ arcos[-1].corte|hora }}, del {{ arcos[0].corte|fecha_corta }} al {{ arcos[-1].corte|fecha_corta }}.
-  {%- if arcos|selectattr("reconstruida")|list %} Los de contorno se armaron después, con los archivos de los medios, y tienen menos notas.{% endif %}
+{% macro nota_de_columnas(columnas) %}
+  Cada columna cuenta las notas de las 24 horas previas a las {{ columnas[-1].corte|hora }}, del {{ columnas[0].corte|fecha_corta }} al {{ columnas[-1].corte|fecha_corta }}.
+  {%- if columnas|selectattr("reconstruida")|list %} Las de contorno se armaron después, con los archivos de los medios, y tienen menos notas.{% endif %}
 {% endmacro %}
 
 {% macro reparto(zonas) %}
@@ -68,10 +68,10 @@
   </section>
 {% endmacro %}
 
-{# La semana de un tema en siete arcos chicos. El último es el período de 24 horas más reciente. #}
+{# La semana de un tema en siete columnas chicos. El último es el período de 24 horas más reciente. #}
 {% macro camino(tramo, nombre) %}
   <p class="camino">
-    <span class="arquitos" role="img" aria-label="Notas por día sobre {{ nombre }}, de la más vieja a la más nueva: {{ tramo.tramos|map(attribute='cantidad')|join(', ') }}">
+    <span class="siete" role="img" aria-label="Notas por día sobre {{ nombre }}, de la más vieja a la más nueva: {{ tramo.tramos|map(attribute='cantidad')|join(', ') }}">
       {% for t in tramo.tramos %}<i{% if not t.cantidad %} class="cero"{% elif loop.last %} class="hoy"{% endif %} style="height:{{ t.alto if t.cantidad else 6 }}%"></i>{% endfor %}
     </span>
     <span class="dato">{% if tramo.nuevo %}<b>Tema nuevo:</b> sin notas en los seis días anteriores{% else %}Tuvo notas en {{ tramo.dias }} de los últimos 7 días{% endif %}</span>
@@ -130,3 +130,18 @@
     <p><a class="enlace" href="{{ url_for('tema', clave=tema.id) }}">Historial del tema</a></p>
   </details>
 {% endmacro %}
+
+{# Una cantidad chica, para contar con la vista. El número en palabras va siempre al lado. #}
+{% macro puntos(cantidad, valor=1) %}<span class="puntos" aria-hidden="true">{% for _ in range((cantidad / valor)|round(0, "ceil")|int) %}<i></i>{% endfor %}</span>{% endmacro %}
+
+{# Las publicaciones originales de una lectura de redes. #}
+{% macro originales(entrada, rotulo="Ver en qué publicaciones") %}
+  <details class="fuentes">
+    <summary>{{ rotulo }}</summary>
+    <ul class="noticias">
+      {% for e in entrada.enlaces %}<li><a href="{{ e.url }}" target="_blank" rel="noopener"><span class="titular">{{ e.cuenta }}</span> <span class="dato">{{ e.red }}</span></a></li>{% endfor %}
+    </ul>
+  </details>
+{% endmacro %}
+
+{% macro respaldo(entrada) %}{{ plural(entrada.comentarios or 0, "comentario") }} en {{ entrada.publicaciones }} {{ "publicación" if entrada.publicaciones == 1 else "publicaciones" }}{% endmacro %}

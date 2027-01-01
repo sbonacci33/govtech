@@ -28,7 +28,7 @@ py -m venv .venv
 
 Abrí <http://127.0.0.1:5000/>. Para actualizar el código desde otra computadora o asistente,
 usá `git pull --ff-only origin main` y reiniciá Flask. Los archivos privados se configuran
-en cada equipo. El código, la recova, las pruebas y la muestra se comparten por GitHub.
+en cada equipo. El código, las pruebas y la muestra se comparten por GitHub.
 
 ### Qué se ve al abrir la web
 
@@ -202,7 +202,7 @@ url = "https://example.org/nota"
 - **Puede haber más de un corte por día.** El de las 10 h usa la fecha como dirección, `/archivo/2026-12-23/`. Los demás suman la hora: `/archivo/2026-12-23-2200/`.
 
 - **Una nota sin hora se declara.** Si el medio informa el día pero no la hora, `verificada` lleva `no` y `publicada`, solo la fecha. Si lleva `no` y una hora, la nota queda afuera con un aviso.
-- **Una reconstrucción se marca en la observación del corte.** Si empieza con «Reconstrucción», los gráficos la muestran con un arco de contorno.
+- **Una reconstrucción se marca en la observación del corte.** Si empieza con «Reconstrucción», los gráficos la muestran con una columna de contorno.
 
 ### Ediciones de Hoy e Informes
 
@@ -264,6 +264,17 @@ notas que el puente no traiga. Ejemplo de formato:
 {"ejemplo": {"url": "https://example.org/nota", "titular": [], "texto": ["Luis Juez"]}}
 ```
 
+### Redes
+
+La página `/redes/` muestra las filas `publicable` de la hoja LECTURAS del radar de conversación digital: la síntesis, los pedidos, los cruces y lo que publicó cada dirigente. Las filas `en_seguimiento` no se publican. Nunca llegan nombres, usuarios ni textos literales de quienes comentan.
+
+Hay dos caminos, y si una edición está en los dos vale la del puente:
+
+- **Por el puente.** Agregá la propiedad `PLANILLA_REDES` en Apps Script, con el identificador de la planilla del radar digital, y publicá una versión nueva de [planilla/puente.gs](planilla/puente.gs). Si esa lectura falla, la agenda se publica igual.
+- **Por archivo.** Una copia por edición en `publicaciones/redes/AAAA-MM-DD.json`: una lista de filas, con los encabezados de LECTURAS en la primera y una columna más, `cobertura`, con el estado de la hoja CONTROL.
+
+Hoy muestra los tres pedidos principales mientras la edición tenga menos de ocho días. Con la agenda de muestra no aparece ninguna lectura real.
+
 ### Territorio y evolución
 
 `territorio.py` lee la columna `ubicacion` y asigna cada nota a la capital, al interior, o a toda la provincia y varias zonas. «Córdoba» sola va a este último grupo, porque puede ser la ciudad o la provincia. Los lugares de fuera de Córdoba no suman al interior.
@@ -287,16 +298,19 @@ notas que el puente no traiga. Ejemplo de formato:
 | Reglas de territorio y de evolución | [territorio.py](territorio.py) y [evolucion.py](evolucion.py) |
 | Lectura y limpieza de la planilla | [hoja.py](hoja.py) |
 | Menciones de dirigentes | [menciones.py](menciones.py) |
+| Redes | [redes.py](redes.py) y [templates/redes.html](templates/redes.html) |
 | Enlace con Google y aviso de cierre | [planilla/puente.gs](planilla/puente.gs) y [planilla/aviso.gs](planilla/aviso.gs) |
 | Horarios de actualización | [.github/workflows/publicar.yml](.github/workflows/publicar.yml) |
 
 ## Diseño
 
-La página sigue la tradición de la Bauhaus: formas simples, colores primarios, líneas gruesas y letras geométricas. Los gráficos por edición conservan la recova del Cabildo de Córdoba: cada arco es una edición y su altura es la cantidad de notas. El rojo señala la capital y el período que se está mirando; el azul, el interior y los enlaces. El rojo, el azul y el amarillo aparecen siempre juntos para que ninguno se lea como el color de un partido. Se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
+La página se lee como una conversación. Cada tema y cada pedido es un globo, y cada punto adentro es una nota o un comentario, para que la cantidad se pueda contar con la vista. El número va siempre escrito al lado.
+
+El azul noche señala la capital y lo que se puede tocar. El verde sierra, el interior. El rosa lapacho, lo que se está mirando. Ningún color identifica a un partido ni a un dirigente. Se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
 
 La dirección de `estilos.css` cambia cuando cambia su contenido. Así el navegador siempre usa los estilos de la versión publicada.
 
-Las tipografías son Jost, geométrica, para los títulos, y Archivo, de la fundidora argentina Omnibus-Type, para leer. Se distribuyen con sus licencias en [static/fonts](static/fonts).
+Las tipografías son Bricolage Grotesque, para títulos y datos, y Andada Pro, de la fundidora argentina Huerta Tipográfica, para leer. Se distribuyen con sus licencias en [static/fonts](static/fonts).
 
 ### Informes solo para la computadora
 

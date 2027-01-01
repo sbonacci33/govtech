@@ -147,7 +147,7 @@ def preparar(tablas):
     avisos.extend(faltante)
     return {"ediciones": ediciones, "temas": historia(base, ultima),
             "medios": [m for m in base["medios"].values() if m["activo"]],
-            "revision": revision, "avisos": avisos}
+            "revision": revision, "redes": tablas.get("Redes"), "avisos": avisos}
 
 
 def historia(base, ultima):
