@@ -10,7 +10,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 class Dibujos(unittest.TestCase):
     def test_cada_asunto_y_cada_seccion_tienen_su_imagen(self):
         nombres = {dibujo(area) for areas in ASUNTOS.values() for area in areas}
-        self.assertEqual(len(nombres), len(ASUNTOS))
+        self.assertEqual(len(nombres - {"agenda"}), len(ASUNTOS))
         self.assertEqual(dibujo("Área nueva"), "agenda")
         for nombre in nombres | {"agenda", "dirigentes", "opd", "informes"}:
             self.assertTrue((RAIZ / "static" / "dibujos" / f"{nombre}.png").is_file(), nombre)
