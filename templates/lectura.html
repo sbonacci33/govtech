@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import punto with context %}
+{% from "_piezas.html" import punto, lamina with context %}
 {% set seccion = "publicaciones" %}
 {% block titulo %}{{ pieza.titulo }} · Síntesis{% endblock %}
 {% block descripcion %}{{ pieza.bajada|sin_marcas }}{% endblock %}
@@ -12,6 +12,7 @@
   <p class="dato">Publicado el <time datetime="{{ pieza.fecha }}">{{ pieza.fecha|fecha_media }}</time></p>
   {% if desde %}<p class="dato">Del {{ desde|fecha_media }} a las {{ desde|hora }} h al {{ pieza.corte|fecha_media }} a las {{ pieza.corte|hora }} h de Córdoba.</p>{% endif %}
   <p class="bajada">{{ pieza.bajada|resaltar }}</p>
+  {% if not pieza.ilustrada %}{{ lamina("informes", "apaisada", true) }}{% endif %}
   {% if pieza.autor %}<p class="dato">Por {{ pieza.autor }}</p>{% endif %}
   <div class="prosa">{{ pieza.html|safe }}</div>
   {% if pieza.fuentes %}

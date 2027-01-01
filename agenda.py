@@ -1,9 +1,8 @@
 """Reglas de conteo. Todas las horas son locales de Córdoba."""
 
 import re
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timedelta
-from unicodedata import normalize
 
 from hoja import FECHA, en_ventana, exigir, limpiar
 from menciones import desde_tabla
@@ -13,11 +12,6 @@ DESTACADOS, LISTADOS = 5, 5
 # El informe del día es una fila más de Fichas: la primera línea es el título, la segunda la bajada
 # y las demás, los párrafos. Se escribe a las 12 con las notas del cierre de las 10.
 INFORME = "informe_diario"
-# Palabras que están en cualquier noticia y no dicen de qué trata.
-VACIAS = set("cordob rio cuarto villa maria provin ciudad capita interi sobre para desde hasta entre como este esta "
-             "estos estas pero porque cuando donde tras ante contra tambie segun nota notas medio medios tema temas "
-             "anos diciem enero jueves vierne martes lunes sabado doming mierco cada otra otro mismo cinco cuatro "
-             "fueron tiene sera seran hubo todo todos mas".split())
 # Las áreas de la planilla, agrupadas para leer de un vistazo de qué se habló.
 ASUNTOS = {
     "Política y gobierno": {"Elecciones", "Instituciones", "Gestión pública", "Participación ciudadana"},
@@ -27,37 +21,23 @@ ASUNTOS = {
     "Salud, educación y comunidad": {"Salud", "Educación", "Cultura", "Comunidad"},
     "Ambiente y clima": {"Ambiente"},
 }
-# El color de resaltador de cada asunto. El tono se define en static/estilos.css, en la clase con ese nombre.
-COLORES = dict(zip(ASUNTOS, ("c-politica", "c-seguridad", "c-economia", "c-servicios", "c-comunidad", "c-ambiente")))
+# La ilustración de cada asunto, en static/dibujos. Son objetos genéricos: no representan el hecho de la noticia.
+DIBUJOS = dict(zip(ASUNTOS, ("politica", "seguridad", "economia", "servicios", "comunidad", "clima")))
 
 
 def asunto_de(area):
     return next((a for a, areas in ASUNTOS.items() if area in areas), "Otros temas")
 
 
-def color(area):
-    return COLORES.get(asunto_de(area), "c-otros")
+def dibujo(area):
+    return DIBUJOS.get(asunto_de(area), "agenda")
 
 
-def palabras(texto):
-    """Las palabras que distinguen a un texto, sin tildes y cortadas para que «sueldo» encuentre a «sueldos»."""
-    plano = normalize("NFD", texto.casefold()).encode("ascii", "ignore").decode()
-    return {p[:6] for p in re.findall(r"[a-z]{4,}", plano)} - VACIAS
-
-
-def color_de_texto(texto, notas, temas):
-    """El color del asunto de un párrafo: el de la noticia citada con la que comparte más palabras.
-
-    Pesan más las palabras que están en pocas noticias. Si ninguna se parece lo suficiente, queda el amarillo general.
-    """
-    bolsas = [(palabras(f"{n['titulo']} {temas[n['tema']]['nombre']}"), n) for n in notas]
-    veces = Counter(p for bolsa, _ in bolsas for p in bolsa)
-    buscadas, mejor = palabras(texto), (0, "")
-    for bolsa, nota in bolsas:
-        comunes = bolsa & buscadas
-        if len(comunes) > 2:
-            mejor = max(mejor, (sum(1 / veces[p] for p in comunes), nota["tema"]))
-    return color(temas[mejor[1]]["area"]) if mejor[1] else ""
+def tema_de_tapa(titulo, temas):
+    """El tema que ilustra la tapa: el que más palabras comparte con el título o, si ninguno, el de más notas."""
+    def palabras(texto):
+        return set(re.findall(r"\w{4,}", texto.casefold()))
+    return max(temas, key=lambda t: len(palabras(titulo) & palabras(t["nombre"])))
 
 
 def elegir_resumen(fichas, tema, periodo, corte, notas):

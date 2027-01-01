@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import grafico, nota_de_columnas, punto, partes_de_agenda with context %}
+{% from "_piezas.html" import grafico, nota_de_columnas, cabezal, partes_de_agenda with context %}
 {% set seccion = "evolucion" %}
 {% block titulo %}Evolución de la agenda · Síntesis{% endblock %}
 {% block descripcion %}Cómo cambia, edición a edición, la cobertura de los temas en los medios de Córdoba.{% endblock %}
@@ -9,7 +9,7 @@
     <h2>{{ titulo }}</h2>
     <div class="series">
       {% for nombre, columnas in series.items() %}
-        <figure class="{{ colores[nombre] }}">
+        <figure>
           <figcaption>{% if claves[nombre] %}<a href="{{ url_for('tema', clave=claves[nombre]) }}">{{ nombre }}</a>{% else %}{{ nombre }}{% endif %}</figcaption>
           {{ grafico(columnas, nombre ~ ", notas por edición") }}
         </figure>
@@ -26,8 +26,8 @@
 {% endmacro %}
 
 {% block contenido %}
+{{ cabezal("Cómo cambia la agenda", "agenda", "larga") }}
 <div class="ancho cuerpo">
-  <h1 class="nombre-de-seccion">{{ punto("Cómo cambia la agenda") }}</h1>
   {{ partes_de_agenda("evolucion") }}
   {% if total|length > 1 %}
     <p class="bajada">Qué temas y qué áreas ganan o pierden lugar en los medios de Córdoba de una edición a la siguiente.</p>

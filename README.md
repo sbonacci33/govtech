@@ -309,24 +309,11 @@ Hoy muestra los pedidos principales mientras la edición tenga menos de ocho dí
 
 La web dice algo y lo cierra: letra enorme, negro sobre blanco roto y un único punto rojo. El rojo se usa solo para ese punto.
 
-El resaltador marca lo esencial de los resúmenes y mide las cantidades en los listados. No va en los títulos.
+Cada sección tiene un solo color, que aparece en su entrada, su imagen, su resaltador y el menú: Agenda, amarillo; Dirigentes, rosa; OPD, celeste; Informes, verde. En Hoy, cada bloque lleva el color de la sección a la que conduce. No se usan colores por asunto ni por párrafo.
 
-Su color dice de qué se trata:
+Las imágenes están en [static/dibujos](static/dibujos). Son ilustraciones propias: modelos en 3D pasados por una trama de puntos, en blanco y negro y con fondo transparente. El color lo pone la sección. La tapa, el primer tema de Agenda y la página de cada tema eligen la suya según el asunto (`DIBUJOS` en [agenda.py](agenda.py)). No se copian fotos de los medios, porque tienen derechos. Para cambiar una o sumar otra, ver [ilustraciones/hacer.py](ilustraciones/hacer.py).
 
-| Color | Dónde se usa |
-| --- | --- |
-| Amarillo | Lo general, el menú, Informes |
-| Rosa | Política y gobierno, Dirigentes |
-| Naranja | Seguridad, justicia y derechos |
-| Verde | Economía, trabajo y producción |
-| Lila | Servicios, obras y transporte |
-| Celeste | Salud, educación y comunidad; OPD y lo que se dice en redes |
-| Turquesa | Ambiente y clima |
-| Gris | Otros temas |
-
-El asunto sale del área del tema en la planilla (`ASUNTOS` y `COLORES` en [agenda.py](agenda.py)). En el resumen del día, cada párrafo toma el color de la noticia citada con la que comparte más palabras; si ninguna se parece, queda amarillo. El nombre del asunto va siempre escrito, porque el color solo no alcanza.
-
- Ningún color identifica a un partido ni a un dirigente. Los colores se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
+El resaltador marca lo esencial de los resúmenes y mide las cantidades en los listados. No va en los títulos. Ningún color identifica a un partido ni a un dirigente. Los colores se definen en las primeras líneas de [static/estilos.css](static/estilos.css).
 
 Para elegir qué se resalta, encerrá la frase entre dos signos igual: `==así==`. Sirve en el resumen del día, las fichas de temas, las lecturas de redes, los informes y las editoriales. Si un resumen no tiene marcas, la web resalta su comienzo. En el cuerpo de un informe o una editorial solo se resalta lo marcado.
 

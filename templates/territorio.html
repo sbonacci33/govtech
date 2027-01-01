@@ -1,12 +1,11 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import reparto, lista_de_zona, punto, barra, partes_de_agenda with context %}
+{% from "_piezas.html" import reparto, lista_de_zona, cabezal, barra, partes_de_agenda with context %}
 {% set seccion = "territorio" %}
 {% block titulo %}Capital e interior · Síntesis{% endblock %}
 {% block descripcion %}Qué temas de la capital y del interior de Córdoba aparecen en los medios.{% endblock %}
 {% block contenido %}
+{% call cabezal("Capital e interior", "agenda", "larga") %}<p class="bajada">¿Qué historias llegan a los medios desde la capital y cuáles desde el interior de Córdoba?</p>{% endcall %}
 <div class="ancho cuerpo">
-  <h1 class="nombre-de-seccion">{{ punto("Capital e interior") }}</h1>
-  <p class="bajada">¿Qué historias llegan a los medios desde la capital y cuáles desde el interior de Córdoba?</p>
   {{ partes_de_agenda("territorio") }}
   <nav class="ventanas" aria-label="Período de territorio">
     {% for dias in ventanas %}<a href="{{ url_for('pagina_territorio', dias=dias) }}" {% if dias == periodo.dias %}aria-current="page"{% endif %}>{{ dias }} días</a>{% endfor %}
