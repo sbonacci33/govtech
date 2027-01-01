@@ -17,11 +17,11 @@ class Colores(unittest.TestCase):
     def test_el_parrafo_toma_el_color_de_la_noticia_que_mas_se_parece(self):
         temas = {"a": {"nombre": "Tormenta con granizo", "area": "Ambiente"},
                  "b": {"nombre": "Paritaria docente", "area": "Educación"}}
-        notas = [{"titulo": "Granizo en la capital por una tormenta", "tema": "a"},
+        notas = [{"titulo": "Una tormenta fuerte dejó granizo", "tema": "a"},
                  {"titulo": "Los docentes aceptaron la paritaria", "tema": "b"}]
         self.assertEqual(color_de_texto("La tormenta dejó granizo.", notas, temas), "c-ambiente")
-        self.assertEqual(color_de_texto("El gremio docente cerró la paritaria.", notas, temas), "c-comunidad")
-        # Una sola palabra en común no alcanza: queda el amarillo general.
+        self.assertEqual(color_de_texto("Los docentes aceptaron la paritaria.", notas, temas), "c-comunidad")
+        # Una o dos palabras en común no alcanzan: queda el amarillo general.
         self.assertEqual(color_de_texto("Hubo una tormenta política.", notas, temas), "")
         self.assertEqual(color_de_texto("Sin relación.", [], temas), "")
 

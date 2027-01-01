@@ -55,7 +55,7 @@ def color_de_texto(texto, notas, temas):
     buscadas, mejor = palabras(texto), (0, "")
     for bolsa, nota in bolsas:
         comunes = bolsa & buscadas
-        if len(comunes) > 1:
+        if len(comunes) > 2:
             mejor = max(mejor, (sum(1 / veces[p] for p in comunes), nota["tema"]))
     return color(temas[mejor[1]]["area"]) if mejor[1] else ""
 
