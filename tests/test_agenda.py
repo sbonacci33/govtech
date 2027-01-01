@@ -262,11 +262,11 @@ class Territorio(unittest.TestCase):
     def test_comparar(self):
         notas = [{"tema": t, "lugar": lugar, "zona": ubicar(lugar)} for t, lugar in (
             ("agua", "Capital"), ("luz", "Río Cuarto"), ("luz", "Río Cuarto y Morteros"), ("agua", ""))]
-        temas = [{"id": "agua", "nombre": "Agua", "area": "Ambiente"}, {"id": "luz", "nombre": "Luz", "area": "Servicios públicos"}]
+        temas = [{"id": "agua", "nombre": "Agua"}, {"id": "luz", "nombre": "Luz"}]
         zonas = comparar(notas, temas)
         self.assertEqual((zonas["total"], zonas["sin_dato"]), (3, 1))
         self.assertEqual([z["cantidad"] for z in zonas["zonas"]], [1, 2, 0])
-        self.assertEqual(zonas["zonas"][1]["temas"], [{"id": "luz", "nombre": "Luz", "area": "Servicios públicos", "cantidad": 2}])
+        self.assertEqual(zonas["zonas"][1]["temas"], [{"id": "luz", "nombre": "Luz", "cantidad": 2}])
         self.assertEqual(lugares_del_interior(notas), [("Río Cuarto", 2), ("Morteros", 1)])
         self.assertIsNone(comparar(notas[-1:], temas))
         self.assertEqual(ubicar("Ruta nacional 19"), "interior")

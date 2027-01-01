@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="es-AR">
 <head>
-  {% set titulo %}{% block titulo %}Síntesis · La agenda de los medios de Córdoba{% endblock %}{% endset %}
+  {% set seccion = seccion|default("") %}
+  {% set titulo_pagina %}{% block titulo %}Síntesis · La agenda de los medios de Córdoba{% endblock %}{% endset %}
   {% set descripcion %}{% block descripcion %}Qué temas reciben más cobertura en los medios de Córdoba, con un resumen de cada uno y enlaces a las noticias originales.{% endblock %}{% endset %}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ titulo }}</title>
+  <title>{{ titulo_pagina }}</title>
   <meta name="description" content="{{ descripcion }}">
   <meta name="theme-color" content="#0c0c0c">
   <meta property="og:site_name" content="Síntesis">
   <meta property="og:locale" content="es_AR">
   <meta property="og:type" content="{% block tipo_og %}website{% endblock %}">
-  <meta property="og:title" content="{{ titulo }}">
+  <meta property="og:title" content="{{ titulo_pagina }}">
   <meta property="og:description" content="{{ descripcion }}">
   {% if sitio %}
     <link rel="canonical" href="{{ sitio }}{{ request.path }}">
@@ -24,8 +25,7 @@
   <link rel="manifest" href="{{ url_for('static', filename='app.webmanifest') }}">
   <link rel="stylesheet" href="{{ estilos() }}">
 </head>
-<body class="{% block color %}{% endblock %}">
-  {% set seccion = seccion|default("") %}
+<body class="s-{% block color %}{{ {"territorio": "agenda", "evolucion": "agenda", "archivo": "agenda"}.get(seccion, seccion) or "hoy" }}{% endblock %}">
   {% macro marca() %}
     <span class="marca">Síntesis<i class="punto"></i></span>
   {% endmacro %}
@@ -40,7 +40,7 @@
       <nav aria-label="Secciones">
         {% for clave, ruta, nombre in [("hoy", "inicio", "Hoy"), ("agenda", "pagina_agenda", "Agenda"), ("dirigentes", "pagina_dirigentes", "Dirigentes"),
                                        ("opd", "pagina_opd", "OPD"), ("publicaciones", "indice", "Informes")] %}
-          <a href="{{ url_for(ruta) }}" {% if seccion == clave or (clave == "agenda" and seccion in ("territorio", "evolucion", "archivo")) %}aria-current="page"{% endif %}>{{ nombre }}</a>
+          <a class="s-{{ clave }}" href="{{ url_for(ruta) }}" {% if seccion == clave or (clave == "agenda" and seccion in ("territorio", "evolucion", "archivo")) %}aria-current="page"{% endif %}>{{ nombre }}</a>
         {% endfor %}
       </nav>
     </div>

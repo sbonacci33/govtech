@@ -1,14 +1,13 @@
 {% extends "base.html" %}
-{% from "_piezas.html" import tarjeta, punto with context %}
+{% from "_piezas.html" import tarjeta, cabezal with context %}
 {% set seccion = "publicaciones" %}
 {% block titulo %}Informes · Síntesis{% endblock %}
 {% block descripcion %}El resumen de cada día, la semana en los medios y los análisis de Santiago Bonacci sobre la conversación pública en Córdoba.{% endblock %}
 {% block contenido %}
 {% set semanales = piezas|selectattr("serie", "defined")|selectattr("serie", "equalto", "semanal")|list %}
 {% set propias = piezas|reject("in", semanales)|list %}
+{% call cabezal("Informes", "informes") %}<p class="bajada">Los que Síntesis arma con cada relevamiento y los que escribe Santiago Bonacci.</p>{% endcall %}
 <div class="ancho cuerpo">
-  <h1 class="nombre-de-seccion">{{ punto("Informes") }}</h1>
-  <p class="bajada">Los que Síntesis arma con cada relevamiento y los que escribe Santiago Bonacci.</p>
   <div class="informes">
     <section>
       <h2>De Síntesis</h2>

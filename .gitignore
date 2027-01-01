@@ -24,3 +24,6 @@ dist/
 # Vista previa local
 .openai/
 
+
+# Dependencias para rehacer las ilustraciones
+node_modules/

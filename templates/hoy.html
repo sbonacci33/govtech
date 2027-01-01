@@ -1,6 +1,6 @@
 {# Hoy muestra lo principal: qué pasó, el resumen y una entrada a cada sección. #}
 {% extends "base.html" %}
-{% from "_piezas.html" import noticia, tarjeta, aviso_local, barra, leyenda with context %}
+{% from "_piezas.html" import lamina, noticia, tarjeta, aviso_local, barra with context %}
 {% set seccion = "hoy" %}
 {% set informe = edicion.informe %}
 {% set con_informe = informe and informe.parrafos %}
@@ -15,12 +15,11 @@
   <section id="informe" class="informe">
     <div>
       <h2>{{ "El día, en pocas palabras" if con_informe else "Lo esencial de cada tema" }}</h2>
-      <p class="aclaracion">Si tenés un minuto, leé lo resaltado. Cada color es un asunto.</p>
-      {{ leyenda(asuntos) }}
+      <p class="aclaracion">Si tenés un minuto, leé lo resaltado.</p>
     </div>
     <div>
     {% if con_informe %}
-      <div class="prosa">{% for parrafo in informe.parrafos %}<p class="{{ informe.colores[loop.index0] }}">{{ parrafo|resaltar }}</p>{% endfor %}</div>
+      <div class="prosa">{% for parrafo in informe.parrafos %}<p>{{ parrafo|resaltar }}</p>{% endfor %}</div>
       <p class="aclaracion">Escrito con inteligencia artificial. Con las notas hasta las {{ informe.hasta|hora }} h del {{ informe.hasta|fecha_media }}, hora de Córdoba.{% if informe.hasta != edicion.corte %} Las cifras de la agenda son de un cierre posterior.{% endif %}</p>
       {% if informe.originales %}
       <details class="fuentes"><summary>Fuentes del resumen, {{ plural(informe.fuentes, "nota") }}</summary>
@@ -28,14 +27,15 @@
       </details>
       {% endif %}
     {% else %}
-      <div class="prosa">{% for tema in partes.destacados[:3] if tema.resumen %}<p class="{{ tema.area|color }}">{{ tema.resumen.texto|resaltar }}</p>{% endfor %}</div>
+      <div class="prosa">{% for tema in partes.destacados[:3] if tema.resumen %}<p>{{ tema.resumen.texto|resaltar }}</p>{% endfor %}</div>
     {% endif %}
       <p class="acciones"><a class="boton" href="{{ url_for('pagina_agenda') }}">{{ "Ver los " ~ vista.temas|length ~ " temas" if vista.temas|length > 1 else "Ver el tema en detalle" }}</a></p>
     </div>
   </section>
 
   <div class="entradas">
-    <section class="c-politica">
+    <section class="s-dirigentes">
+      <a href="{{ url_for('pagina_dirigentes', dias=1) }}" tabindex="-1" aria-hidden="true">{{ lamina('dirigentes') }}</a>
       <h2><a href="{{ url_for('pagina_dirigentes', dias=1) }}">Dirigentes</a></h2>
       <p class="aclaracion">Los más nombrados en los medios en 24 horas. No indica apoyo.{% if not actores.revisadas %} Solo títulos registrados.{% endif %}</p>
       <ol class="tiras">
@@ -47,7 +47,8 @@
     </section>
 
     {% if charla %}
-    <section class="c-comunidad">
+    <section class="s-opd">
+      <a href="{{ url_for('pagina_opd') }}" tabindex="-1" aria-hidden="true">{{ lamina('opd') }}</a>
       <h2><a href="{{ url_for('pagina_opd') }}">OPD</a></h2>
       <p class="aclaracion">Opinión pública digital: qué piden los comentarios en redes, del {{ charla.desde|fecha_corta }} al {{ charla.hasta|fecha_corta }}.{% if charla.parcial %} Lectura parcial.{% endif %}</p>
       <ol class="tiras">
@@ -59,7 +60,8 @@
     </section>
     {% endif %}
 
-    <section>
+    <section class="s-publicaciones">
+      <a href="{{ url_for('indice') }}" tabindex="-1" aria-hidden="true">{{ lamina('informes') }}</a>
       <h2><a href="{{ url_for('indice') }}">Informes</a></h2>
       {% set propias = ([semanal] if semanal else []) + (piezas|rejectattr("muestra")|rejectattr("serie", "equalto", "semanal")|list)[:1] %}
       {% for pieza in propias %}{% if pieza.ilustrada %}<img src="{{ url_for('ilustracion', clave=pieza.id) }}" alt="" loading="lazy">{% endif %}{{ tarjeta(pieza) }}{% else %}

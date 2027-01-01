@@ -1,5 +1,18 @@
 {# Partes que se repiten en varias páginas. #}
 
+{# Una ilustración propia sobre el color de la sección. Acompaña: no agrega información, por eso no lleva texto alternativo. #}
+{% macro lamina(nombre, clase="", pronto=false) %}<div class="lamina {{ clase }}"><img src="{{ url_for('static', filename='dibujos/' ~ nombre ~ '.png') }}" alt="" width="1200" height="900"{% if not pronto %} loading="lazy"{% endif %}></div>{% endmacro %}
+
+{# La entrada a una sección: su color, su nombre y su imagen. #}
+{% macro cabezal(titulo, imagen, clase="") %}
+  <div class="cabezal">
+    <div class="ancho">
+      <div class="cabezal-texto"><h1 class="nombre-de-seccion {{ clase }}">{{ punto(titulo) }}</h1>{{ caller() if caller }}</div>
+      {{ lamina(imagen, pronto=true) }}
+    </div>
+  </div>
+{% endmacro %}
+
 {# En una edición, la fecha del resumen se aclara solo si es de un cierre anterior. #}
 {% macro resumen(ficha, corte="") %}
   {% if ficha %}
@@ -62,7 +75,7 @@
     <h3>{{ zona.nombre }}</h3>
     <ol class="compacta">
       {% for tema in zona.temas[:cuantos] %}
-        <li class="{{ tema.area|color }} con-color"><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }} <span>{{ plural(tema.cantidad, "nota") }}</span></a></li>
+        <li><a href="{{ url_for('tema', clave=tema.id) }}">{{ tema.nombre }} <span>{{ plural(tema.cantidad, "nota") }}</span></a></li>
       {% else %}<li>Sin notas en este período.</li>{% endfor %}
     </ol>
   </section>
@@ -119,11 +132,11 @@
 {% endmacro %}
 
 {% macro cuenta(tema) %}
-  <p class="dato">{% if tema.area %}<b class="pinta">{{ tema.area }}</b> {% endif %}{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}</p>
+  <p class="dato">{% if tema.area %}{{ tema.area }}. {% endif %}{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}</p>
 {% endmacro %}
 
 {% macro plegado(tema, corte) %}
-  <details class="resto con-color {{ tema.area|color }}">
+  <details class="resto">
     <summary><span>{{ tema.nombre }}</span> <span class="recuento">{{ plural(tema.notas|length, "nota") }}</span></summary>
     {{ resumen(tema.resumen, corte) }}
     <ul class="noticias">{% for n in tema.notas %}{{ noticia(n) }}{% endfor %}</ul>
@@ -136,13 +149,6 @@
 
 {# El resaltador como medida: el trazo llega hasta la proporción y la cantidad va siempre escrita. #}
 {% macro barra(nombre, cantidad, maximo, rotulo) %}<span class="tira" style="--p:{{ (100 * cantidad / maximo)|round(1) }}%"><span>{{ nombre }}</span></span> <b>{{ rotulo }}</b>{% endmacro %}
-
-{# Qué asunto es cada color. El nombre va siempre escrito: el color solo no alcanza. #}
-{% macro leyenda(asuntos) %}
-  <ul class="leyenda" aria-label="Asuntos del día">
-    {% for a in asuntos %}<li class="{{ a.temas[0].area|color }}"><a class="pinta" href="{{ url_for('pagina_agenda') }}#asunto-{{ loop.index }}">{{ a.nombre }}</a></li>{% endfor %}
-  </ul>
-{% endmacro %}
 
 {# Las páginas que forman la Agenda. #}
 {% macro partes_de_agenda(actual) %}

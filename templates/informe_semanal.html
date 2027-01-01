@@ -15,9 +15,8 @@
     {% endif %}
   </p>
   {% for tema in principales %}
-    <section class="{{ tema.area|color }}">
     <h2>{{ tema.nombre }}</h2>
-    <p class="dato">{% if tema.area %}<b class="pinta">{{ tema.area }}</b> {% endif %}{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}</p>
+    <p class="dato">{{ plural(tema.notas|length, "nota") }} en {{ plural(tema.medios, "medio") }}</p>
     {{ resumen(tema.resumen) }}
     {% set recientes = tema.notas|selectattr("fecha", "ge", edicion.dia.desde)|list|length %}
     <p class="resumen">En las últimas 24 horas del período
@@ -29,7 +28,6 @@
       <summary>Leer las notas originales</summary>
       <ul class="noticias">{% for n in tema.notas %}{{ noticia(n) }}{% endfor %}</ul>
     </details>
-    </section>
   {% endfor %}
   <p class="acciones"><a class="boton" href="{{ url_for('semana') }}#agenda">Toda la agenda semanal</a></p>
   <p class="aclaracion">Este recuento se actualiza con cada cierre de la agenda. <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se cuentan las notas</a></p>
