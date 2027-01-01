@@ -4,6 +4,7 @@
 {% set seccion = "dirigentes" %}
 {% block titulo %}Dirigentes en los medios y en sus redes · Síntesis{% endblock %}
 {% block descripcion %}En qué noticias aparecen diez dirigentes de Córdoba y qué publican en sus redes.{% endblock %}
+{% block color %}c-politica{% endblock %}
 {% block contenido %}
 <div class="ancho cuerpo">
   <h1 class="nombre-de-seccion">{{ punto("Dirigentes") }}</h1>
@@ -30,15 +31,15 @@
     <article class="dirigente" id="{{ fila.nombre|lower|replace(' ', '-') }}">
       <h3>{{ fila.nombre }}</h3>
       <div>
-        <h4>En los medios</h4>
+        <h4><span class="pinta">En los medios</span></h4>
         {% if fila.notas %}
           <p><b>{{ plural(fila.notas|length, "nota") }}</b> en {{ plural(fila.medios, "medio") }}.{% if actores.revisadas %} {% if fila.titulares %}En {{ plural(fila.titulares, "nota") }} llegó al título.{% else %}En ninguna llegó al título.{% endif %}{% endif %}</p>
           <details class="fuentes"><summary>{{ "Leer la nota" if fila.notas|length == 1 else "Leer las " ~ fila.notas|length ~ " notas" }}</summary>
             <ul class="noticias">{% for nota in fila.notas %}{{ noticia(nota) }}{% endfor %}</ul></details>
         {% else %}<p>Sin menciones en este período.</p>{% endif %}
       </div>
-      <div>
-        <h4>En sus redes</h4>
+      <div class="c-comunidad">
+        <h4><span class="pinta">En sus redes</span></h4>
         {% if not voz %}<p>Sin lectura disponible.</p>
         {% elif voz.publicaciones == 0 %}<p>Sin publicaciones propias en estos días.</p>
         {% else %}

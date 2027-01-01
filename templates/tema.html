@@ -4,10 +4,10 @@
 {% block titulo %}{{ tema.nombre }} · Síntesis{% endblock %}
 {% block descripcion %}{% if tema.resumen %}{{ tema.resumen.texto|sin_marcas }}{% else %}Las notas de los medios de Córdoba sobre {{ tema.nombre }}.{% endif %}{% endblock %}
 {% block contenido %}
-<article class="ancho lectura">
+<article class="ancho lectura {{ tema.area|color }}">
   <p><a class="volver" href="{{ url_for('pagina_agenda') }}">Volver a la agenda</a></p>
   <h1>{{ punto(tema.nombre) }}</h1>
-  <p class="dato">{% if tema.area %}{{ tema.area }}. {% endif %}{{ plural(tema.notas|length, "nota") }} de {{ plural(tema.medios, "medio") }}
+  <p class="dato">{% if tema.area %}<b class="pinta">{{ tema.area }}</b> {% endif %}{{ plural(tema.notas|length, "nota") }} de {{ plural(tema.medios, "medio") }}
     {%- set primera, ultima = tema.notas[-1].fecha|fecha_corta, tema.notas[0].fecha|fecha_corta %}
     {%- if primera == ultima %}, {{ ultima }}{% else %}, del {{ primera }} al {{ ultima }}{% endif %}</p>
   {{ resumen(tema.resumen) }}

@@ -24,7 +24,7 @@
   <link rel="manifest" href="{{ url_for('static', filename='app.webmanifest') }}">
   <link rel="stylesheet" href="{{ estilos() }}">
 </head>
-<body>
+<body class="{% block color %}{% endblock %}">
   {% set seccion = seccion|default("") %}
   {% macro marca() %}
     <span class="marca">Síntesis<i class="punto"></i></span>
