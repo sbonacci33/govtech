@@ -51,6 +51,20 @@ assert.equal(tablas.Cortes[1][1],false);
 assert.equal(tablas.Cortes[2][1],true);
 assert.ok(!JSON.stringify(tablas).includes("intern"));
 assert.ok(!JSON.stringify(tablas).includes(secreto));
+// El radar de redes es opcional: entrega solo lo publicable y su falla no frena la agenda.
+assert.ok(!tablas.Redes);
+props.PLANILLA_REDES = "redes";
+const otro = vm.createContext({...ctx});
+vm.runInContext(fs.readFileSync("planilla/puente.gs", "utf8"), otro);
+datos.LECTURAS = [["edicion","titulo","estado","interno"], ["2026-12-31","Sale","publicable","privado"],
+  ["2026-12-31","Queda","en_seguimiento","privado"]];
+datos.CONTROL = [["fecha","estado","limitaciones"], ["2026-12-31","Parcial","privado"]];
+const redes = otro.leerRedes();
+assert.equal(redes.length,2);
+assert.equal(redes[1][redes[0].indexOf("titulo")],"Sale");
+assert.equal(redes[1][redes[0].indexOf("cobertura")],"parcial");
+assert.ok(!JSON.stringify(redes).includes("privado"));
+delete datos.CONTROL; datos.LECTURAS = null;
 ctx.leerMenciones=()=> [["nota_id","titulo","titular","texto"]];
 assert.ok(envio(secreto).error);
 console.log("Puente verificado con datos simulados.");

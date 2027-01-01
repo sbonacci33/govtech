@@ -15,6 +15,7 @@ from flask import Flask, abort, jsonify, render_template, send_from_directory, u
 import ediciones
 import evolucion
 import menciones
+import redes
 import territorio
 from agenda import por_asunto, preparar, repartir, trayectorias
 from hoja import descargar, leer_google
@@ -200,6 +201,13 @@ def create_app(datos_fijos=None, *, local=False):
         return render_template("error.html", titulo="Estamos actualizando la agenda",
                                mensaje="Volvé a entrar en unos minutos."), 503
 
+    def conversacion(todo):
+        """Las lecturas reales no se mezclan con la agenda de muestra."""
+        lista, avisos = redes.ediciones((todo or {}).get("redes"), None if muestras else redes.CARPETA)
+        for aviso in avisos:
+            app.logger.warning("%s", aviso)
+        return lista
+
     def radar_actores(todo, dias=3):
         revision = {}
         if local and not muestras:
@@ -229,7 +237,8 @@ def create_app(datos_fijos=None, *, local=False):
                                partes=repartir(vista["temas"]), asuntos=por_asunto(vista["temas"]),
                                caminos=trayectorias(edicion),
                                zonas=territorio.comparar(notas_de(vista), vista["temas"]),
-                               arcos=evolucion.notas_por_edicion(evolucion.recorrido(todo["ediciones"], edicion)),
+                               columnas=evolucion.notas_por_edicion(evolucion.recorrido(todo["ediciones"], edicion)),
+                               charla=redes.vigente(conversacion(todo), edicion["corte"]) if hoy else None,
                                actores=actores, ultima=dia is None)
 
     @app.get("/")
@@ -266,8 +275,8 @@ def create_app(datos_fijos=None, *, local=False):
         if not encontrado:
             abort(404)
         ediciones = datos()["ediciones"]
-        arcos = evolucion.serie(evolucion.recorrido(ediciones, ediciones[0]), evolucion.notas_del_tema(clave))
-        return render_template("tema.html", tema=encontrado, arcos=arcos)
+        columnas = evolucion.serie(evolucion.recorrido(ediciones, ediciones[0]), evolucion.notas_del_tema(clave))
+        return render_template("tema.html", tema=encontrado, columnas=columnas)
 
     @app.get("/territorio/", defaults={"dias": 7})
     @app.get("/territorio/<int:dias>/")
@@ -317,6 +326,15 @@ def create_app(datos_fijos=None, *, local=False):
         actores = radar_actores(todo, dias)
         return render_template("menciones.html", actores=actores, apertura=menciones.apertura(actores, todo["temas"]),
                                ventanas=menciones.VENTANAS, edicion=todo["ediciones"][0])
+
+    @app.get("/redes/", defaults={"clave": None})
+    @app.get("/redes/<clave>/")
+    def pagina_redes(clave):
+        lista = conversacion(datos())
+        charla = next((e for e in lista if clave in (None, e["id"])), None)
+        if clave and not charla:
+            abort(404)
+        return render_template("redes.html", charla=charla, ediciones=lista)
 
     @app.get("/informe-semanal/")
     def informe_semanal():

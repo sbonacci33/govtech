@@ -1,6 +1,6 @@
 {# Hoy se lee de corrido: qué pasó, el resumen, los temas, quiénes, dónde y las lecturas largas. #}
 {% extends "base.html" %}
-{% from "_piezas.html" import noticia, resumen, reparto, lista_de_zona, tarjeta, alcance, aviso_local, notas_del_tema, cuenta, plegado with context %}
+{% from "_piezas.html" import noticia, resumen, reparto, lista_de_zona, tarjeta, alcance, aviso_local, notas_del_tema, cuenta, plegado, puntos, respaldo with context %}
 {% set seccion = "hoy" %}
 {% set informe = edicion.informe %}
 {% set con_informe = informe and informe.parrafos %}
@@ -97,11 +97,27 @@
   </div>
 </section>
 
-<section class="ancho propias" aria-labelledby="titulo-informes">
+{% if charla %}
+<section class="ancho redes-portada" aria-labelledby="titulo-redes">
+  <div>
+    <h2 id="titulo-redes">¿Qué se pide en las redes?</h2>
+    <p class="lectura-breve">{{ charla.sintesis.titulo }}.</p>
+    <p class="dato">Comentarios públicos del {{ charla.desde|fecha_corta }} al {{ charla.hasta|fecha_media }}.{% if charla.parcial %} Lectura parcial.{% endif %} No representan a la opinión pública.</p>
+    <p class="acciones"><a class="boton" href="{{ url_for('pagina_redes') }}">Ver qué dicen las redes</a></p>
+  </div>
+  <ol class="pedidos">
+    {% for d in charla.demandas[:3] %}
+      <li class="globo"><span class="asunto-globo">{{ d.titulo }}</span>{{ puntos(d.comentarios or 0) }}<b>{{ respaldo(d) }}</b></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<section class="ancho propias{% if not (piezas|selectattr("ilustrada")|list) %} sin-imagen{% endif %}" aria-labelledby="titulo-informes">
   {% set propias = ([semanal] if semanal else []) + (piezas|rejectattr("muestra")|rejectattr("serie", "equalto", "semanal")|list)[:2] %}
   {% set ilustradas = propias|selectattr("ilustrada")|list %}
   {% if ilustradas %}<img src="{{ url_for('ilustracion', clave=ilustradas[0].id) }}" alt="" loading="lazy">
-  {% else %}<img src="{{ url_for('static', filename='cordoba.svg') }}" alt="" width="600" height="420" loading="lazy">{% endif %}
+  {% endif %}
   <div>
     <h2 id="titulo-informes">Para leer con más tiempo</h2>
     {% for pieza in propias %}{{ tarjeta(pieza) }}{% endfor %}

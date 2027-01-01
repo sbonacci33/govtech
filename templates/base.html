@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ titulo }}</title>
   <meta name="description" content="{{ descripcion }}">
-  <meta name="theme-color" content="#161616">
+  <meta name="theme-color" content="#1c1b3a">
   <meta property="og:site_name" content="Síntesis">
   <meta property="og:locale" content="es_AR">
   <meta property="og:type" content="{% block tipo_og %}website{% endblock %}">
@@ -29,9 +29,8 @@
   {% macro marca() %}
     <span class="marca">
       <svg aria-hidden="true" viewBox="0 0 44 44" width="44" height="44">
-        <path class="uno" d="M5 21A16 16 0 0 1 21 5h17L22 21Z"/>
-        <path class="dos" d="M39 23A16 16 0 0 1 23 39H6l16-16Z"/>
-        <circle class="tres" cx="34.5" cy="16" r="4"/>
+        <path class="uno" d="M14 4h17a9 9 0 0 1 0 18H5v-9a9 9 0 0 1 9-9Z"/>
+        <path class="dos" d="M13 22h26v9a9 9 0 0 1-9 9H13a9 9 0 0 1 0-18Z"/>
       </svg>
       Síntesis
     </span>
@@ -46,7 +45,7 @@
       </a>
       <nav aria-label="Secciones">
         {% for clave, ruta, nombre in [("hoy", "inicio", "Hoy"), ("agenda", "pagina_agenda", "Temas"), ("menciones", "pagina_menciones", "Menciones"),
-                                       ("territorio", "pagina_territorio", "Territorio"), ("publicaciones", "indice", "Informes"), ("metodologia", "metodologia", "Cómo se hace")] %}
+                                       ("territorio", "pagina_territorio", "Territorio"), ("redes", "pagina_redes", "Redes"), ("publicaciones", "indice", "Informes"), ("metodologia", "metodologia", "Cómo se hace")] %}
           <a href="{{ url_for(ruta) }}" {% if seccion == clave %}aria-current="page"{% endif %}>{{ nombre }}</a>
         {% endfor %}
       </nav>

@@ -1,0 +1,95 @@
+{# Qué piden los comentarios, qué publican los dirigentes y dónde se cruzan. #}
+{% extends "base.html" %}
+{% from "_piezas.html" import puntos, originales, respaldo with context %}
+{% set seccion = "redes" %}
+{% block titulo %}Redes: qué se pide y qué publican los dirigentes · Síntesis{% endblock %}
+{% block descripcion %}{% if charla %}{{ charla.sintesis.titulo }}. {% endif %}Qué piden los comentarios públicos en Córdoba y de qué hablan diez dirigentes en sus cuentas.{% endblock %}
+
+{% block contenido %}
+<section class="entrada-redes">
+  <div class="ancho">
+    <h1>¿Qué se pide en las redes y de qué hablan los dirigentes?</h1>
+    {% if charla %}
+    <div class="sintesis">
+      <h2>{{ charla.sintesis.titulo }}</h2>
+      <p>{{ charla.sintesis.texto|sin_cortes }}</p>
+    </div>
+    <p class="balance"><b>{{ plural(charla.sintesis.comentarios or 0, "comentario") }}</b> leídos en <b>{{ charla.sintesis.publicaciones }} publicaciones</b>{% if charla.sintesis.cuentas %} de {{ charla.sintesis.cuentas }}{% endif %}.</p>
+    <p class="estado"><span>Del {{ charla.desde|fecha_corta }} al {{ charla.hasta|fecha_media }}</span>{% if charla.parcial %}<a href="#leer">Lectura parcial</a>{% endif %}</p>
+    {% else %}
+    <p class="bajada">Las lecturas de redes van a aparecer acá.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if charla %}
+<div class="ancho cuerpo">
+  {% if charla.demandas %}
+  <section class="bloque" id="pedidos">
+    <h2>Lo que piden los comentarios</h2>
+    <p class="aclaracion">Pedidos con al menos tres comentarios en dos publicaciones distintas. Cada punto es un comentario.</p>
+    <ol class="lista-pedidos">
+      {% for d in charla.demandas %}
+        <li>
+          <div class="globo"><span class="asunto-globo">{{ d.titulo }}</span>{{ puntos(d.comentarios or 0) }}<b>{{ respaldo(d) }}</b></div>
+          <div>
+            <p>{{ d.texto|sin_cortes }}</p>
+            {{ originales(d) }}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if charla.cruces %}
+  <section class="bloque" id="cruces">
+    <h2>¿Los dirigentes hablaron de eso?</h2>
+    <p class="aclaracion">Comparamos los pedidos con lo que publicaron los diez dirigentes en los mismos días.</p>
+    <ul class="cruces">
+      {% for c in charla.cruces %}
+        <li><h3>{{ c.titulo }}</h3><p>{{ c.texto|sin_cortes }}</p>{{ originales(c, "Ver las publicaciones comparadas") }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if charla.dirigentes %}
+  <section class="bloque" id="dirigentes">
+    <h2>De qué hablaron los dirigentes</h2>
+    <p class="aclaracion">Lo que publicaron en sus cuentas. Son sus afirmaciones, no hechos comprobados por Síntesis.</p>
+    <ul class="voces">
+      {% for d in charla.dirigentes if d.publicaciones != 0 %}
+        <li>
+          <p class="rotulo">{{ d.dirigente }}</p>
+          <h3>{{ d.titulo }}</h3>
+          <p class="dato">{% if d.publicaciones is none %}Cantidad sin dato{% else %}{{ d.publicaciones }} {{ "publicación" if d.publicaciones == 1 else "publicaciones" }}{% endif %}{% if d.cuentas %} · {{ d.cuentas }}{% endif %}</p>
+          <p>{{ d.texto|sin_cortes }}</p>
+          {{ originales(d, "Ver algunas publicaciones" if (d.publicaciones or 0) > d.enlaces|length else "Ver las publicaciones") }}
+        </li>
+      {% endfor %}
+    </ul>
+    {% set callados = charla.dirigentes|selectattr("publicaciones", "equalto", 0)|list %}
+    {% if callados %}<p class="sin-publicar"><b>Sin publicaciones propias en estos días:</b> {{ callados|map(attribute="dirigente")|join(", ") }}.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="bloque aclaracion" id="leer">
+    <h2>Cómo leerlo</h2>
+    <p>Son comentarios públicos de las cuentas que pudimos leer. No representan a la opinión pública, no miden intención de voto y no sirven para comparar el apoyo entre dirigentes.</p>
+    {% if charla.parcial %}<p>La lectura es parcial. Cada red muestra solo una parte de los comentarios, y algunas cuentas o textos no se pudieron abrir completos.</p>{% endif %}
+    <p>En esta página no medimos si los comentarios son a favor o en contra.</p>
+    <p><a class="enlace" href="{{ url_for('metodologia') }}#redes">Cómo se hace</a></p>
+  </section>
+
+  {% if ediciones|length > 1 %}
+  <section class="bloque">
+    <h2>Otras lecturas</h2>
+    <ul class="compacta">
+      {% for e in ediciones if e.id != charla.id %}<li><a href="{{ url_for('pagina_redes', clave=e.id) }}">{{ e.sintesis.titulo }} <span>{{ e.hasta|fecha_media }}</span></a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

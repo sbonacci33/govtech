@@ -1,5 +1,6 @@
-{# La tapa: el informe del día y los temas con más notas dibujados como cinco formas geométricas.
+{# La tapa: el informe del día y los temas con más notas como los mensajes de una charla.
    Sin informe escrito, abre con el tema de más cobertura. #}
+{% from "_piezas.html" import puntos with context %}
 {% set informe = edicion.informe if periodo == "dia" else none %}
 {% set lapso = "del día" if periodo == "dia" else "de la semana" %}
 {% set primero = partes.destacados[0] %}
@@ -26,18 +27,21 @@
         <a class="enlace" href="{{ url_for('metodologia') }}">Cómo se hace</a>
       </div>
     </div>
-    <figure class="frente">
+    <figure class="charla">
+      {# Con muchas notas, cada punto pasa a valer varias. #}
+      {% set valor = (maximo / 40)|round(0, "ceil")|int %}
       <ol>
         {% for tema in partes.destacados %}
           <li>
-            <a href="#tema-{{ loop.index }}" title="{{ tema.nombre }}" aria-label="{{ tema.nombre }}: {{ plural(tema.notas|length, 'nota') }}">
-              <span class="hueco" style="height:{{ (100 * tema.notas|length / maximo)|round(1) }}%"><b>{{ tema.notas|length }}</b></span>
-              <span class="zocalo"><span>{{ tema.nombre }}</span></span>
+            <a class="globo" href="#tema-{{ loop.index }}">
+              <span class="asunto-globo">{{ tema.nombre }}</span>
+              {{ puntos(tema.notas|length, valor) }}
+              <b>{{ plural(tema.notas|length, "nota") }}</b>
             </a>
           </li>
         {% endfor %}
       </ol>
-      <figcaption>Los cinco temas con más noticias. El número indica cuántas tuvo cada uno.</figcaption>
+      <figcaption>Los cinco temas con más noticias. Cada punto {{ "es una nota" if valor == 1 else "equivale a " ~ valor ~ " notas" }}.</figcaption>
     </figure>
   </div>
 </article>

@@ -107,7 +107,7 @@ class Conteo(ConPlanilla):
             self.edicion()
             html = app.create_app(self.todo).test_client().get("/evolucion/").text
         self.assertIn("Estos gráficos llegan hasta el 14\u00a0mar", html)
-        self.assertIn('class="recova"', html)
+        self.assertIn('class="columnas"', html)
 
     def test_informe_del_dia(self):
         def con(resumen, fuentes="a", hasta=CORTE):
