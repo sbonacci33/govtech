@@ -1,4 +1,4 @@
-{# La tapa: una frase enorme que cierra con el punto rojo, lo esencial y los cinco temas con más notas.
+{# La tapa: una frase enorme que cierra con el punto rojo, lo esencial y los tres temas con más notas en Hoy.
    Sin informe escrito, abre con el tema de más cobertura. «temas_en» es la página que los desarrolla. #}
 {% from "_piezas.html" import punto, lamina with context %}
 {% set informe = edicion.informe if periodo == "dia" else none %}
@@ -24,13 +24,16 @@
         {% endif %}
         <p class="numeros">{{ plural(vista.cantidad, "nota") }}, {{ plural(vista.temas|length, "tema") }}, {{ plural(vista.medios, "medio") }}</p>
       </div>
-      <section aria-labelledby="titulo-cinco">
-        <h2 id="titulo-cinco" class="chico">Los temas con más notas</h2>
+      <section aria-labelledby="titulo-ranking">
+        <h2 id="titulo-ranking" class="chico">Los temas con más notas</h2>
         <ol class="cifras">
-          {% for tema in partes.destacados %}
+          {% for tema in (partes.destacados[:3] if ultima else partes.destacados) %}
             <li><a href="{{ temas_en }}#tema-{{ loop.index }}"><b>{{ tema.notas|length }}<span class="oculto"> notas: </span></b> <span>{{ tema.nombre }}</span></a></li>
           {% endfor %}
         </ol>
+        {% if ultima and vista.temas|length > 3 %}
+          <p><a class="enlace" href="{{ temas_en }}#temas">Ver los {{ [10, vista.temas|length]|min }} temas con más notas</a></p>
+        {% endif %}
       </section>
     </div>
   </div>

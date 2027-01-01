@@ -10,10 +10,15 @@ RAIZ = Path(__file__).resolve().parent.parent
 class Dibujos(unittest.TestCase):
     def test_cada_asunto_y_cada_seccion_tienen_su_imagen(self):
         nombres = {dibujo(area) for areas in ASUNTOS.values() for area in areas}
-        self.assertEqual(len(nombres), len(ASUNTOS))
+        self.assertEqual(len(nombres - {"agenda"}), len(ASUNTOS))
         self.assertEqual(dibujo("Área nueva"), "agenda")
         for nombre in nombres | {"agenda", "dirigentes", "opd", "informes"}:
             self.assertTrue((RAIZ / "static" / "dibujos" / f"{nombre}.png").is_file(), nombre)
+
+    def test_urna_solo_para_elecciones(self):
+        self.assertEqual(dibujo("Elecciones"), "politica")
+        for area in ("Gestión pública", "Instituciones", "Participación ciudadana"):
+            self.assertEqual(dibujo(area), "agenda")
 
     def test_la_tapa_ilustra_el_tema_del_titulo(self):
         temas = [{"nombre": "Pronóstico del viernes"}, {"nombre": "Crimen del abogado"}]

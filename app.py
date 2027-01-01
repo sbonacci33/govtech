@@ -348,7 +348,7 @@ def create_app(datos_fijos=None, *, local=False):
         if not todo:
             return en_espera()
         actores = radar_actores(todo, dias)
-        charla = next(iter(conversacion(todo)), None)
+        charla = redes.vigente(conversacion(todo), todo["ediciones"][0]["corte"])
         return render_template("dirigentes.html", actores=actores, apertura=menciones.apertura(actores, todo["temas"]),
                                charla=charla, voces={d["dirigente"]: d for d in charla["dirigentes"]} if charla else {},
                                ventanas=menciones.VENTANAS, edicion=todo["ediciones"][0])
@@ -356,11 +356,16 @@ def create_app(datos_fijos=None, *, local=False):
     @app.get("/opd/", defaults={"clave": None})
     @app.get("/opd/<clave>/")
     def pagina_opd(clave):
-        lista = conversacion(datos())
-        charla = next((e for e in lista if clave in (None, e["id"])), None)
+        todo = datos()
+        lista = conversacion(todo)
+        actual = redes.vigente(lista, todo["ediciones"][0]["corte"]) if todo else None
+        if clave:
+            charla = next((e for e in lista if e["id"] == clave), None)
+        else:
+            charla = actual or next(iter(lista), None)
         if clave and not charla:
             abort(404)
-        return render_template("opd.html", charla=charla, ediciones=lista, ultima=charla is lista[0] if lista else True)
+        return render_template("opd.html", charla=charla, ediciones=lista, ultima=charla is actual)
 
     # Direcciones de antes del 1 de enero de 2027. Siguen abiertas para no romper enlaces compartidos.
     @app.get("/menciones/", defaults={"dias": 3})

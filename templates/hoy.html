@@ -46,14 +46,16 @@
       <p><a class="enlace" href="{{ url_for('pagina_dirigentes', dias=1) }}">Qué se dijo de ellos y qué dicen en redes</a></p>
     </section>
 
-    {% if charla %}
+    {% if charla and charla.demandas %}
     <section class="s-opd">
       <a href="{{ url_for('pagina_opd') }}" tabindex="-1" aria-hidden="true">{{ lamina('opd') }}</a>
       <h2><a href="{{ url_for('pagina_opd') }}">OPD</a></h2>
       <p class="aclaracion">Opinión pública digital: qué piden los comentarios en redes, del {{ charla.desde|fecha_corta }} al {{ charla.hasta|fecha_corta }}.{% if charla.parcial %} Lectura parcial.{% endif %}</p>
       <ol class="tiras">
-        {% for d in charla.demandas[:4] %}
-          <li>{{ barra(d.titulo, d.comentarios or 0, charla.demandas[0].comentarios or 1, plural(d.comentarios or 0, "comentario")) }}</li>
+        {% set pedidos = charla.demandas[:4] %}
+        {% set maximo = pedidos|map(attribute="comentarios")|max %}
+        {% for d in pedidos %}
+          <li>{{ barra(d.titulo, d.comentarios, maximo, plural(d.comentarios, "comentario")) }}</li>
         {% endfor %}
       </ol>
       <p><a class="enlace" href="{{ url_for('pagina_opd') }}">Ver cada pedido</a></p>
