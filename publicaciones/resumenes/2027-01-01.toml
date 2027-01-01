@@ -1,0 +1,27 @@
+fecha = 2027-01-01
+corte = "2027-01-01 10:00"
+titulo = "El tiempo, los sueldos de los funcionarios y el caso Britos empataron en Año Nuevo"
+bajada = "Cada tema reunió cinco notas en Córdoba. La diferencia estuvo en cuántos medios se ocuparon de cada uno y en las preguntas que hicieron en la capital y el interior."
+texto = """
+En Río Cuarto, la pregunta del 31 era si convenía armar la mesa afuera. En San Francisco y Villa María, los primeros pronósticos del viernes anticipaban calor y tiempo estable. En la capital, después del granizo del martes, también importaba cómo iba a llegar el próximo aviso. Daniel Passerini presentó una sala de situación que funcionará las 24 horas y enviará alertas a través de MiDocta.
+El pronóstico y la prórroga del recorte salarial de las autoridades provinciales tuvieron la misma difusión, con cinco notas en cinco medios cada uno. La investigación por la muerte del abogado Diego Britos sumó otras cinco en cuatro medios. El Doce dedicó una nota a la hipótesis de la familia sobre la participación de más personas y otra a la imagen de un peaje que podría ayudar a reconstruir el recorrido del auto.
+En otra causa, la fecha de la noticia y la del hecho quedaron separadas por casi dos semanas. El jueves trascendió que un segundo estudiante de la Universidad Nacional de Córdoba está detenido desde el 19 de diciembre por presuntos accesos ilegales a cuentas de alumnas, según Hoy Día Córdoba.
+Martín Llaryora apareció en 13 de las 71 notas que se pudieron revisar en detalle y llegó al título en seis. Cuatro títulos correspondieron a su saludo de fin de año, en el que pidió unidad y defendió la inversión provincial. Cadena 3 lo nombró en el texto al explicar que el gobernador y la vicegobernadora seguirán con una reducción del 25% sobre el sueldo básico durante 2027.
+En Río Cuarto, Puntal siguió el cumplimiento de la prohibición de la pirotecnia antes y después de la medianoche. El jueves, el secretario municipal de Prevención explicó las dificultades para hacer cumplir la ordenanza. A la mañana siguiente, el diario registró estruendos en distintos barrios. El relevamiento reunió 75 notas con hora comprobada en 13 medios. Cuatro quedaron pendientes de una segunda lectura para identificar menciones.
+"""
+fuentes = [
+  "https://www.puntal.com.ar/fin-ano/cena-fin-ano-mesa-adentro-o-mesa-afuera-n270945",
+  "https://el-periodico.com.ar/local/el-2027-comienza-con-calor-y-sin-lluvias-en-san-francisco_a6b36e5d611f8c68a8820171c",
+  "https://www.puntalvillamaria.com.ar/ano-nuevo/ano-nuevo-pleno-sol-el-1-enero-llega-30-grados-y-lluvias-villa-maria-n270952",
+  "https://www.cadena3.com/noticia/viva-la-radio/alerta-cordoba-como-funcionara-el-nuevo-sistema-de-prevencion-ante-tormentas-y-emergencias_626543",
+  "https://www.cadena3.com/noticia/politica-y-economia/cordoba-mantendra-en-2027-el-recorte-de-hasta-el-25-en-los-sueldos-de-sus-funcionarios_626535",
+  "https://eldoce.tv/actualidad/2026/12/31/el-abogado-de-britos-nego-un-crimen-pasional-remarco-una-cadena-de-encubrimiento-y-aseguro-que-hay-mas-implicados/",
+  "https://eldoce.tv/actualidad/2026/12/31/una-persona-con-gorra-y-anteojos-la-imagen-clave-del-peaje-para-determinar-donde-asesinaron-al-abogado-britos/",
+  "https://hoydia.com.ar/sucesos/detienen-estudiante-robar-fotos-intimas-unc/",
+  "https://www.cba24n.com.ar/cordoba/llaryora---el-2026-fue-un-ano-dificil--pero-en-cordoba-no-miramos-para-otro-lado-_a6b368ee6dda971294b3c08fe",
+  "https://eldoce.tv/politica/2026/12/31/llaryora-hablo-del-final-de-un-ano-dificil-y-pidio-unidad-para-2027-en-cordoba-elegimos-no-detenernos/",
+  "https://www.puntal.com.ar/cordoba/cordoba-llaryora-pide-unidad-y-destaca-inversiones-su-mensaje-fin-ano-n270946",
+  "https://hoydia.com.ar/politica/cordoba/llaryora-saludo-por-el-ano-nuevo/",
+  "https://www.puntal.com.ar/conciencia/es-imposible-ir-contra-la-conciencia-las-personas-el-desafio-controlar-la-pirotecnia-n270944",
+  "https://www.puntal.com.ar/controles/pese-la-prohibicion-y-los-controles-la-pirotecnia-volvio-escucharse-distintos-sectores-la-ciudad-n270959",
+]
